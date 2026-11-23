@@ -110,6 +110,13 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .osw{height:72px;border-radius:16px;border:1px solid var(--line)}
 .cbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:var(--raised);font-weight:600}
+input.hue::-webkit-slider-runnable-track{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+input.hue::-moz-range-track{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+input.sat::-webkit-slider-runnable-track{background:linear-gradient(90deg,#fff,var(--hc,#f00))}
+input.sat::-moz-range-track{background:linear-gradient(90deg,#fff,var(--hc,#f00))}
+input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transparent}
+.presets{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.presets button{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);padding:0}
 .cbtn i{width:34px;height:34px;border-radius:50%;display:block}
 .col{display:flex;flex-direction:column;gap:8px}
 .listrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
@@ -230,6 +237,15 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
     <span class="note" id="bsInfo"></span>
   </div>
   <div class="two"><button class="ghost" data-close>Cancel</button><button class="primary" id="calSave">Save</button></div>
+</div></div>
+
+<div class="scrim" id="col" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="colT">
+  <div class="row"><h3 id="colT">Single colour</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+  <div class="osw" id="cSw"></div>
+  <div class="presets" id="cPre"></div>
+  <div class="slider"><label for="cH">Colour</label><input id="cH" class="hue" type="range" min="0" max="359"></div>
+  <div class="slider"><label for="cS">Whiter ← → richer</label><input id="cS" class="sat" type="range" min="0" max="100"></div>
+  <button class="primary" data-close>Close</button>
 </div></div>
 
 <div class="scrim" id="ord" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ordT">
@@ -383,7 +399,7 @@ function gridClick(e,isFx){
   if(e.target.closest('.tick')){const a=toggle(S[k]||[],id);if(send({t:'set',[k]:a})){S[k]=a;if(isFx&&UI.fxF!=='all')renderFx();else markGrids()}return}
   if(isFx){if(send({t:'set',fx:id})){S.fx=id;applyState({})}}
   else if(card.classList.contains('add'))openCustom();
-  else if(id==='color')card.querySelector('input').click();
+  else if(id==='color')openColor();
   else if(send({t:'set',pal:id})){S.pal=id;applyState({})}
 }
 function keyAct(e){if(e.key==='Enter'||e.key===' '){if(e.target.matches('input'))return;e.preventDefault();e.target.click()}}
@@ -403,14 +419,9 @@ function renderPal(){
   const g=UI.palF;let h=M.pal.filter(p=>g==='all'||p.group===g).map(p=>palCard(p,1)).join('');
   if(g==='all'||g==='custom'){
     (S.custom||[]).forEach((c,i)=>{if(c&&c.length)h+=palCard(palInfo('custom'+i),1)});
-    h+=`<div class="pal" data-id="color"><input class="sw" type="color" aria-label="Pick one colour" value="#${esc(S.color||'ffb347')}"><span class="name">Single colour</span></div><button class="pal add" data-id="add">+ Custom palettes</button>`;
+    h+=`<div class="pal" role="button" tabindex="0" data-id="color"><div class="sw" style="background:#${esc(S.color||'ffb347')}"></div><span class="name">Single colour</span></div><button class="pal add" data-id="add">+ Custom palettes</button>`;
   }
   $('#palGrid').innerHTML=h;
-  const ci=$('#palGrid [data-id=color] input');let last=0,tm=0;
-  const fire=()=>{last=Date.now();if(send({t:'set',pal:'color',color:ci.value.slice(1)})){S.pal='color';S.color=ci.value.slice(1);markGrids()}};
-  ci.oninput=()=>{ci._t=Date.now();clearTimeout(tm);const d=Date.now()-last;if(d>=100)fire();else tm=setTimeout(fire,100-d)};
-  ci.onchange=()=>{clearTimeout(tm);fire()};
-  ci.onclick=()=>{if(S.pal!=='color')fire()};
   markGrids();
 }
 
@@ -449,6 +460,22 @@ $('#sName').onchange=e=>{const v=e.target.value.trim();if(v)send({t:'set',name:v
 (()=>{let t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(_){}
   const set=v=>{document.documentElement.dataset.theme=v;$('#sTheme').value=v;const m=document.querySelector('meta[name=theme-color]');m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
   set(t);$('#sTheme').onchange=e=>{set(e.target.value);try{localStorage.setItem('theme',e.target.value)}catch(_){}}})();
+/* single colour: every change goes to the garland at once */
+const PRE=['ff9a3c','ffd27a','ffffff','ff0000','ff5a00','ffcc00','00ff00','00ffaa','00b4ff','0000ff','8a00ff','ff3cb4'];
+const hex2=v=>Math.round(v).toString(16).padStart(2,'0');
+function hsv(h,s){const f=n=>{const k=(n+h/60)%6;return 255*(1-s*Math.max(0,Math.min(k,4-k,1)))};return hex2(f(5))+hex2(f(3))+hex2(f(1))}
+function toHs(c){const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4),16),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return[Math.round(h),mx?Math.round(d/mx*100):0]}
+let cLast=0,cTm=0,cVal='';
+function cFire(){cLast=Date.now();if(send({t:'set',pal:'color',color:cVal})){S.pal='color';S.color=cVal;markGrids();const w=$('#palGrid [data-id=color] .sw');if(w)w.style.background='#'+cVal}}
+function cSet(c,fromSliders){cVal=c;$('#cSw').style.background='#'+c;
+  if(!fromSliders){const[h,sat]=toHs(c);$('#cH').value=h;$('#cS').value=sat}
+  $('#cS').style.setProperty('--hc','#'+hsv(+$('#cH').value,1));
+  clearTimeout(cTm);const d=Date.now()-cLast;if(d>=120)cFire();else cTm=setTimeout(cFire,120-d)}
+$('#cPre').innerHTML=PRE.map(c=>`<button data-c="${c}" style="background:#${c}" aria-label="#${c}"></button>`).join('');
+$('#cPre').onclick=e=>{const b=e.target.closest('button');if(b)cSet(b.dataset.c)};
+$('#cH').oninput=$('#cS').oninput=()=>cSet(hsv(+$('#cH').value,$('#cS').value/100),true);
+function openColor(){$('#col').hidden=false;cSet(S.color||'ffb347')}
 /* colour-order check: light each colour through the current order, ask what the strip shows */
 const CN={R:'red',G:'green',B:'blue'},CH={R:'ff0000',G:'00ff00',B:'0000ff'},CSW={R:'#f00',G:'#0c0',B:'#06f'};
 let oOrd='GRB',oStep=0,oSeen=[];
