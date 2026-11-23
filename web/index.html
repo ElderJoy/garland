@@ -62,16 +62,18 @@ section{display:flex;flex-direction:column;gap:10px}
 .filters button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:none;font-size:13px;color:var(--muted)}
 .filters button[aria-pressed="true"]{color:var(--fg);background:var(--raised)}
 .search{flex:1 1 120px;min-width:0;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fx,.pal{position:relative;text-align:left;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-width:0;cursor:pointer;user-select:none}
-.fx{padding:10px 10px 10px 12px;border-radius:14px;gap:4px;min-height:62px}
-.fx .name{font-weight:600;font-size:14px;padding-right:28px;overflow-wrap:anywhere}
-.tag{font-size:11px;color:var(--muted)}
+.fx{padding:8px 8px 8px 10px;border-radius:12px;gap:2px;min-height:52px}
+.fx .name{font-weight:600;font-size:14px;line-height:1.2;padding-right:26px;overflow-wrap:anywhere}
+.tag{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .playing{border-color:var(--bulb);box-shadow:inset 0 0 0 1px var(--bulb)}
 .tick{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center}
 .tick::before{content:"✓";width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:13px;color:transparent}
 .tick[aria-checked="true"]::before{background:var(--bulb);border-color:var(--bulb);color:var(--bulb-ink)}
-.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:480px){.pals{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pal{border-radius:12px;padding:6px;gap:6px}
 .pal .sw{height:28px;border-radius:8px;border:0;padding:0;width:100%}
 .pal .name{font-size:13px;padding:0 26px 2px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
