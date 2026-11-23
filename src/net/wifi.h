@@ -9,7 +9,8 @@
 
 namespace wifi {
 
-void begin(const char* hostname);
+void begin(const char* name);      // name → host name: "Living Room" → living-room.local
+void rename(const char* name);
 void loop();
 
 bool apActive();

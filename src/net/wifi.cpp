@@ -81,6 +81,19 @@ void join() {
     Serial.printf_P(PSTR("[wifi] joining \"%s\"%s\n"), ssid, hidden ? " (hidden)" : "");
 }
 
+void slug(const char* name, char* out, size_t size) {
+    size_t k = 0;
+    for (const char* p = name; *p && k + 1 < size; ++p) {
+        char c = *p;
+        if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) out[k++] = c;
+        else if (k && out[k - 1] != '-') out[k++] = '-';
+    }
+    while (k && out[k - 1] == '-') --k;
+    out[k] = 0;
+    if (!k) strlcpy(out, "garland", size);
+}
+
 void startMdns() {
     if (mdnsOn) MDNS.end();
     mdnsOn = MDNS.begin(host);
@@ -89,8 +102,14 @@ void startMdns() {
 
 }  // namespace
 
-void begin(const char* hostname) {
-    strlcpy(host, hostname, sizeof host);
+void rename(const char* name) {
+    slug(name, host, sizeof host);
+    WiFi.hostname(host);
+    if (connected()) startMdns();
+}
+
+void begin(const char* name) {
+    slug(name, host, sizeof host);
     snprintf_P(ap, sizeof ap, PSTR("Garland-%04X"), unsigned(ESP.getChipId() & 0xFFFF));
     WiFi.persistent(false);              // credentials live in /wifi.json, not in the SDK flash area
     WiFi.setAutoReconnect(true);

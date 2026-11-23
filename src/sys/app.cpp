@@ -379,7 +379,9 @@ void streamMeta(Print& out) {
         out.print(F("]}"));
         yield();
     }
-    out.print(F("],\"groups\":[\"xmas\",\"warm\",\"cold\",\"color\"]}"));
+    out.print(F("],\"groups\":[\"xmas\",\"warm\",\"cold\",\"color\"],\"maxLeds\":"));
+    out.print(MAX_LEDS);
+    out.print('}');
 }
 
 }  // namespace app

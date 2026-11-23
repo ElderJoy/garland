@@ -8,19 +8,7 @@
 #include "net/peers.h"
 
 namespace {
-// "Living Room Tree" → "living-room-tree" (the name.local address)
-void hostname(const char* name, char* out, size_t size) {
-    size_t k = 0;
-    for (const char* p = name; *p && k + 1 < size; ++p) {
-        char c = *p;
-        if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
-        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) out[k++] = c;
-        else if (k && out[k - 1] != '-') out[k++] = '-';
-    }
-    while (k && out[k - 1] == '-') --k;
-    out[k] = 0;
-    if (!k) strlcpy(out, "garland", size);
-}
+char lastName[24];
 }  // namespace
 
 void setup() {
@@ -28,9 +16,8 @@ void setup() {
     Serial.printf_P(PSTR("\n\ngarland %s, chip %06x, %u effects, %u palettes\n"), FW_VERSION, ESP.getChipId(),
                     fx::count(), pal::count());
     app::begin();   // LEDs, settings, first scene
-    char host[32];
-    hostname(app::config().name, host, sizeof host);
-    wifi::begin(host);
+    strlcpy(lastName, app::config().name, sizeof lastName);
+    wifi::begin(lastName);
     peers::begin();
     web::begin();
     Serial.printf_P(PSTR("[boot] heap %u\n"), ESP.getFreeHeap());
@@ -41,4 +28,8 @@ void loop() {
     web::loop();
     peers::loop(app::config().name);
     app::loop();
+    if (strcmp(lastName, app::config().name)) {   // renamed from the page: new name.local address
+        strlcpy(lastName, app::config().name, sizeof lastName);
+        wifi::rename(lastName);
+    }
 }
