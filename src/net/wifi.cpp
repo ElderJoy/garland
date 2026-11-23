@@ -23,6 +23,25 @@ char ap[20] = "";
 const IPAddress kApIp(192, 168, 4, 1);
 
 DNSServer dns;
+WiFiEventHandler onDisc, onConn;
+uint8_t lastReason = 0;      // SDK disconnect reason of the last failed attempt
+uint16_t attempts = 0;
+
+const char* reasonText(uint8_t r) {
+    switch (r) {
+    case 0: return "";
+    case WIFI_DISCONNECT_REASON_NO_AP_FOUND: return "network not found (name wrong, out of range, or 5 GHz only)";
+    case WIFI_DISCONNECT_REASON_AUTH_FAIL:
+    case WIFI_DISCONNECT_REASON_4WAY_HANDSHAKE_TIMEOUT:
+    case WIFI_DISCONNECT_REASON_HANDSHAKE_TIMEOUT:
+    case WIFI_DISCONNECT_REASON_MIC_FAILURE: return "wrong password (or WPA3-only network)";
+    case WIFI_DISCONNECT_REASON_ASSOC_FAIL:
+    case WIFI_DISCONNECT_REASON_AUTH_EXPIRE:
+    case WIFI_DISCONNECT_REASON_ASSOC_EXPIRE: return "router refused the connection";
+    case WIFI_DISCONNECT_REASON_BEACON_TIMEOUT: return "signal lost";
+    default: return "connection failed";
+    }
+}
 bool apOn = false, wasConnected = false, mdnsOn = false, bootCleared = false;
 uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0, joinAt = 0;
 
@@ -78,6 +97,7 @@ void join() {
     // no scan match needed: begin() probes for the SSID directly, so hidden networks work
     WiFi.begin(ssid, pass);
     lostSince = millis();
+    ++attempts;
     Serial.printf_P(PSTR("[wifi] joining \"%s\"%s\n"), ssid, hidden ? " (hidden)" : "");
 }
 
@@ -115,6 +135,13 @@ void begin(const char* name) {
     WiFi.setAutoReconnect(true);
     WiFi.setSleepMode(WIFI_NONE_SLEEP);  // steady latency for the page; the LEDs draw far more anyway
     WiFi.hostname(host);
+    onDisc = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected& e) {
+        if (e.reason != lastReason) Serial.printf_P(PSTR("[wifi] not connected: reason %u, %s\n"), e.reason, reasonText(e.reason));
+        lastReason = e.reason;
+    });
+    onConn = WiFi.onStationModeConnected([](const WiFiEventStationModeConnected& e) {
+        Serial.printf_P(PSTR("[wifi] associated, channel %u\n"), e.channel);
+    });
     loadCreds();
     if (quickPowerCycles()) {
         Serial.println(F("[wifi] 3 quick power cycles: Wi-Fi settings wiped"));
@@ -142,6 +169,7 @@ void loop() {
     const bool up = WiFi.status() == WL_CONNECTED;
     if (up && !wasConnected) {
         joinedAt = now;
+        lastReason = 0;
         Serial.printf_P(PSTR("[wifi] connected, %s, RSSI %d, http://%s.local\n"), WiFi.localIP().toString().c_str(),
                         WiFi.RSSI(), host);
         startMdns();
@@ -175,6 +203,9 @@ void infoJson(JsonDocument& d) {
     d["ip"] = up ? WiFi.localIP().toString() : String();
     d["rssi"] = up ? WiFi.RSSI() : 0;
     d["apName"] = ap;
+    d["attempts"] = attempts;
+    d["reason"] = lastReason;
+    d["error"] = up ? "" : reasonText(lastReason);
     d["host"] = host;
 }
 
