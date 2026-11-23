@@ -1,0 +1,188 @@
+#include "net/web.h"
+#include <ESP8266WebServer.h>
+#include <ESP8266HTTPUpdateServer.h>
+#include <WebSocketsServer.h>
+#include <ArduinoJson.h>
+
+#include "net/ui_gz.h"
+#include "net/wifi.h"
+#include "net/peers.h"
+#include "sys/app.h"
+
+namespace web {
+namespace {
+
+ESP8266WebServer server(80);
+ESP8266HTTPUpdateServer updater;
+WebSocketsServer ws(81);
+
+uint32_t sentVer = 0, sentPeers = 0, lastPush = 0, rebootAt = 0;
+constexpr uint32_t kPushMinMs = 200;      // ≤ 5 state messages per second
+constexpr uint32_t kPushIdleMs = 5000;    // refresh current / countdown now and then
+constexpr size_t kMaxMsg = 1024;
+
+// collects small prints into ~1 KB chunks for a chunked HTTP reply
+class ChunkPrint : public Print {
+public:
+    size_t write(uint8_t c) override {
+        buf_[len_++] = char(c);
+        if (len_ == sizeof buf_) flush();
+        return 1;
+    }
+    void flush() override {
+        if (len_) server.sendContent(buf_, len_);
+        len_ = 0;
+    }
+private:
+    char buf_[1024];
+    size_t len_ = 0;
+};
+
+void sendJson(const JsonDocument& d, int code = 200) {
+    String s;
+    serializeJson(d, s);
+    server.sendHeader(F("Access-Control-Allow-Origin"), F("*"));
+    server.sendHeader(F("Cache-Control"), F("no-store"));
+    server.send(code, F("application/json"), s);
+}
+
+void sendOk() {
+    JsonDocument d;
+    d["ok"] = true;
+    sendJson(d);
+}
+
+bool body(JsonDocument& d) {
+    if (!server.hasArg(F("plain")) || server.arg(F("plain")).length() > kMaxMsg) return false;
+    return !deserializeJson(d, server.arg(F("plain")));
+}
+
+void broadcastState() {
+    JsonDocument d;
+    app::stateJson(d);
+    String s;
+    serializeJson(d, s);
+    ws.broadcastTXT(s);
+    sentVer = app::version();
+    lastPush = millis();
+}
+
+void sendPeers(int num) {
+    JsonDocument d;
+    peers::listJson(d, app::config().name);
+    String s;
+    serializeJson(d, s);
+    if (num < 0) ws.broadcastTXT(s);
+    else ws.sendTXT(uint8_t(num), s);
+    sentPeers = peers::version();
+}
+
+void onWs(uint8_t num, WStype_t type, uint8_t* payload, size_t len) {
+    if (type == WStype_CONNECTED) {
+        JsonDocument d;
+        app::stateJson(d);
+        String s;
+        serializeJson(d, s);
+        ws.sendTXT(num, s);
+        sendPeers(num);
+        return;
+    }
+    if (type != WStype_TEXT || len > kMaxMsg) return;
+    JsonDocument d;
+    if (deserializeJson(d, payload, len)) return;
+    const char* t = d["t"] | "";
+    if (!strcmp(t, "set")) app::set(d.as<JsonObjectConst>());
+    else if (!strcmp(t, "next")) app::next();
+    else if (!strcmp(t, "prev")) app::prev();
+    else if (!strcmp(t, "calib")) app::calibrate(d["n"] | 0);
+    else if (!strcmp(t, "custom")) app::setCustom(d["slot"] | 0, d["c"].as<JsonArrayConst>());
+}
+
+// phones probe a known URL after joining a hotspot; any redirect makes them open the setup page
+bool captive() {
+    if (!wifi::apActive()) return false;
+    const String host = server.hostHeader();
+    if (host == wifi::apIp().toString()) return false;
+    if (wifi::connected() && host == WiFi.localIP().toString()) return false;
+    server.sendHeader(F("Location"), String(F("http://")) + wifi::apIp().toString() + '/', true);
+    server.send(302, F("text/plain"), "");
+    return true;
+}
+
+void handleRoot() {
+    if (captive()) return;
+    if (server.header(F("If-None-Match")) == F(UI_ETAG)) { server.send(304); return; }
+    server.sendHeader(F("Content-Encoding"), F("gzip"));
+    server.sendHeader(F("ETag"), F(UI_ETAG));
+    server.sendHeader(F("Cache-Control"), F("no-cache"));
+    server.send_P(200, PSTR("text/html"), reinterpret_cast<PGM_P>(kUiGz), kUiGzLen);
+}
+
+void handleMeta() {
+    server.sendHeader(F("Access-Control-Allow-Origin"), F("*"));
+    server.sendHeader(F("Cache-Control"), F("max-age=60"));
+    if (!server.chunkedResponseModeStart(200, F("application/json"))) {
+        server.send(505, F("text/plain"), F("HTTP/1.1 required"));
+        return;
+    }
+    ChunkPrint out;
+    app::streamMeta(out);
+    out.flush();
+    server.chunkedResponseFinalize();
+}
+
+}  // namespace
+
+void begin() {
+    server.collectHeaders(F("If-None-Match"));
+    server.on(F("/"), HTTP_GET, handleRoot);
+    server.on(F("/api/meta"), HTTP_GET, handleMeta);
+    server.on(F("/api/wifi"), HTTP_GET, [] {
+        JsonDocument d;
+        wifi::infoJson(d);
+        sendJson(d);
+    });
+    server.on(F("/api/wifi"), HTTP_POST, [] {
+        JsonDocument d;
+        if (!body(d) || !wifi::save(d["ssid"], d["pass"] | "", d["hidden"] | false)) {
+            JsonDocument e;
+            e["ok"] = false;
+            e["error"] = "bad network name or password";
+            sendJson(e, 400);
+            return;
+        }
+        sendOk();
+    });
+    server.on(F("/api/scan"), HTTP_GET, [] {
+        JsonDocument d;
+        wifi::scanJson(d);
+        sendJson(d);
+    });
+    server.on(F("/api/reboot"), HTTP_POST, [] { sendOk(); rebootAt = millis() + 500; });
+    server.on(F("/api/factory"), HTTP_POST, [] {
+        app::factoryReset();
+        wifi::forget();
+        sendOk();
+        rebootAt = millis() + 500;
+    });
+    server.onNotFound([] {
+        if (captive()) return;
+        server.send(404, F("text/plain"), F("not found"));
+    });
+    updater.setup(&server, "/update");   // firmware .bin upload page
+    server.begin();
+    ws.begin();
+    ws.onEvent(onWs);
+    ws.enableHeartbeat(15000, 3000, 2);  // drop phones that went to sleep
+}
+
+void loop() {
+    server.handleClient();
+    ws.loop();
+    const uint32_t now = millis();
+    if ((app::version() != sentVer && now - lastPush >= kPushMinMs) || now - lastPush >= kPushIdleMs) broadcastState();
+    if (peers::version() != sentPeers) sendPeers(-1);
+    if (rebootAt && int32_t(now - rebootAt) >= 0) ESP.restart();
+}
+
+}  // namespace web

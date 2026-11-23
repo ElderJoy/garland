@@ -10,8 +10,8 @@ root = env.subst("$PROJECT_DIR")  # noqa: F821
 src = os.path.join(root, "web", "index.html")
 dst = os.path.join(root, "src", "net", "ui_gz.h")
 
-if os.path.exists(src):
-    raw = open(src, "rb").read()
+if True:
+    raw = open(src, "rb").read() if os.path.exists(src) else b"<!doctype html><title>Garland</title><p>web/index.html was not built into this firmware."
     data = gzip.compress(raw, compresslevel=9, mtime=0)
     etag = hashlib.sha1(raw).hexdigest()[:12]
     body = ",".join(str(b) for b in data)

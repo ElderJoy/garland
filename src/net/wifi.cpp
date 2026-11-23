@@ -1,0 +1,215 @@
+#include "net/wifi.h"
+#include <ESP8266WiFi.h>
+#include <ESP8266mDNS.h>
+#include <DNSServer.h>
+#include <LittleFS.h>
+
+namespace wifi {
+namespace {
+
+constexpr char kPath[] = "/wifi.json";
+constexpr char kBootPath[] = "/boot.cnt";
+constexpr uint32_t kApAfterMs = 20000;       // saved network unreachable this long → setup hotspot
+constexpr uint32_t kRetryMs = 60000;         // with the hotspot up, retry the network this often (only when nobody is on the hotspot)
+constexpr uint32_t kApLingerMs = 120000;     // after joining, keep the hotspot so the setup page can show the new address
+constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a quick power cycle"
+constexpr uint8_t kResetCycles = 3;
+
+char ssid[33] = "";
+char pass[65] = "";
+bool hidden = false;
+char host[32] = "garland";
+char ap[20] = "";
+const IPAddress kApIp(192, 168, 4, 1);
+
+DNSServer dns;
+bool apOn = false, wasConnected = false, mdnsOn = false, bootCleared = false;
+uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0, joinAt = 0;
+
+uint32_t scanAt = 0;
+
+void loadCreds() {
+    File f = LittleFS.open(kPath, "r");
+    if (!f) return;
+    JsonDocument d;
+    if (!deserializeJson(d, f)) {
+        strlcpy(ssid, d["ssid"] | "", sizeof ssid);
+        strlcpy(pass, d["pass"] | "", sizeof pass);
+        hidden = d["hidden"] | false;
+    }
+    f.close();
+}
+
+// three boots that each die within 10 s → forget Wi-Fi (recovery without a serial cable)
+bool quickPowerCycles() {
+    uint8_t n = 0;
+    if (File f = LittleFS.open(kBootPath, "r")) { n = uint8_t(f.read()); f.close(); }
+    if (n > kResetCycles) n = 0;
+    ++n;
+    if (File f = LittleFS.open(kBootPath, "w")) { f.write(n >= kResetCycles ? 0 : n); f.close(); }
+    return n >= kResetCycles;
+}
+
+void startAp() {
+    if (apOn) return;
+    WiFi.mode(WIFI_AP_STA);
+    WiFi.softAPConfig(kApIp, kApIp, IPAddress(255, 255, 255, 0));
+    WiFi.softAP(ap);
+    dns.setErrorReplyCode(DNSReplyCode::NoError);
+    dns.start(53, "*", kApIp);
+    apOn = true;
+    apSince = millis();
+    retryAt = millis() + kRetryMs;
+    Serial.printf_P(PSTR("[wifi] setup hotspot \"%s\" at %s\n"), ap, kApIp.toString().c_str());
+}
+
+void stopAp() {
+    if (!apOn) return;
+    dns.stop();
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_STA);
+    apOn = false;
+    Serial.println(F("[wifi] setup hotspot closed"));
+}
+
+void join() {
+    if (!*ssid) return;
+    WiFi.mode(apOn ? WIFI_AP_STA : WIFI_STA);
+    // no scan match needed: begin() probes for the SSID directly, so hidden networks work
+    WiFi.begin(ssid, pass);
+    lostSince = millis();
+    Serial.printf_P(PSTR("[wifi] joining \"%s\"%s\n"), ssid, hidden ? " (hidden)" : "");
+}
+
+void startMdns() {
+    if (mdnsOn) MDNS.end();
+    mdnsOn = MDNS.begin(host);
+    if (mdnsOn) MDNS.addService("http", "tcp", 80);
+}
+
+}  // namespace
+
+void begin(const char* hostname) {
+    strlcpy(host, hostname, sizeof host);
+    snprintf_P(ap, sizeof ap, PSTR("Garland-%04X"), unsigned(ESP.getChipId() & 0xFFFF));
+    WiFi.persistent(false);              // credentials live in /wifi.json, not in the SDK flash area
+    WiFi.setAutoReconnect(true);
+    WiFi.setSleepMode(WIFI_NONE_SLEEP);  // steady latency for the page; the LEDs draw far more anyway
+    WiFi.hostname(host);
+    loadCreds();
+    if (quickPowerCycles()) {
+        Serial.println(F("[wifi] 3 quick power cycles: Wi-Fi settings wiped"));
+        forget();
+    }
+    if (*ssid) join();
+    else startAp();
+}
+
+void loop() {
+    const uint32_t now = millis();
+    if (!bootCleared && now > kBootStableMs) {
+        bootCleared = true;
+        if (File f = LittleFS.open(kBootPath, "w")) { f.write(uint8_t(0)); f.close(); }
+    }
+    if (apOn) dns.processNextRequest();
+    if (joinAt && int32_t(now - joinAt) >= 0) {
+        joinAt = 0;
+        WiFi.disconnect(false);
+        wasConnected = false;
+        join();
+    }
+    if (mdnsOn) MDNS.update();
+
+    const bool up = WiFi.status() == WL_CONNECTED;
+    if (up && !wasConnected) {
+        joinedAt = now;
+        Serial.printf_P(PSTR("[wifi] connected, %s, RSSI %d, http://%s.local\n"), WiFi.localIP().toString().c_str(),
+                        WiFi.RSSI(), host);
+        startMdns();
+    } else if (!up && wasConnected) {
+        lostSince = now;
+        Serial.println(F("[wifi] connection lost"));
+    }
+    wasConnected = up;
+
+    if (!*ssid) return;   // setup hotspot only
+    if (!up && !apOn && now - lostSince > kApAfterMs) startAp();
+    if (up && apOn && now - joinedAt > kApLingerMs && WiFi.softAPgetStationNum() == 0) stopAp();
+    // retrying moves the radio to the network's channel and drops phones on the hotspot: only when it's empty
+    if (!up && apOn && int32_t(now - retryAt) >= 0) {
+        retryAt = now + kRetryMs;
+        if (WiFi.softAPgetStationNum() == 0) join();
+    }
+}
+
+bool apActive() { return apOn; }
+bool connected() { return WiFi.status() == WL_CONNECTED; }
+const char* apName() { return ap; }
+IPAddress apIp() { return kApIp; }
+
+void infoJson(JsonDocument& d) {
+    const bool up = connected();
+    d["mode"] = apOn ? (up ? "ap+sta" : "ap") : "sta";
+    d["ssid"] = ssid;
+    d["hidden"] = hidden;
+    d["connected"] = up;
+    d["ip"] = up ? WiFi.localIP().toString() : String();
+    d["rssi"] = up ? WiFi.RSSI() : 0;
+    d["apName"] = ap;
+    d["host"] = host;
+}
+
+void scanJson(JsonDocument& d) {
+    const int8_t s = WiFi.scanComplete();
+    if (s == WIFI_SCAN_RUNNING) { d["busy"] = true; return; }
+    if (s < 0 || millis() - scanAt > 30000) {   // no results, or stale: scan again
+        WiFi.scanDelete();
+        WiFi.scanNetworks(true, false);          // async, hidden networks not listed
+        scanAt = millis();
+        d["busy"] = true;
+        return;
+    }
+    JsonArray nets = d["nets"].to<JsonArray>();
+    for (int i = 0; i < s; ++i) {
+        const String name = WiFi.SSID(i);
+        if (!name.length()) continue;
+        bool dup = false;   // one row per name (mesh networks have several access points)
+        for (JsonObject n : nets)
+            if (name == n["ssid"].as<const char*>()) {
+                dup = true;
+                if (WiFi.RSSI(i) > n["rssi"].as<int>()) n["rssi"] = WiFi.RSSI(i);
+            }
+        if (dup) continue;
+        JsonObject n = nets.add<JsonObject>();
+        n["ssid"] = name;
+        n["rssi"] = WiFi.RSSI(i);
+        n["open"] = WiFi.encryptionType(i) == ENC_TYPE_NONE;
+    }
+}
+
+bool save(const char* newSsid, const char* newPass, bool isHidden) {
+    if (!newSsid || !*newSsid || strlen(newSsid) > 32 || (newPass && strlen(newPass) > 64)) return false;
+    strlcpy(ssid, newSsid, sizeof ssid);
+    strlcpy(pass, newPass ? newPass : "", sizeof pass);
+    hidden = isHidden;
+    JsonDocument d;
+    d["ssid"] = ssid;
+    d["pass"] = pass;
+    d["hidden"] = hidden;
+    File f = LittleFS.open(kPath, "w");
+    if (!f) return false;
+    serializeJson(d, f);
+    f.close();
+    joinAt = millis() + 1000;   // let the page get its reply before the radio changes channel
+    if (!joinAt) joinAt = 1;
+    return true;
+}
+
+void forget() {
+    LittleFS.remove(kPath);
+    ssid[0] = pass[0] = 0;
+    hidden = false;
+    WiFi.disconnect(true);
+}
+
+}  // namespace wifi
