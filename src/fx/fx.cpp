@@ -10,7 +10,7 @@ void Fx::start(Rgb* buf, uint16_t count) {
     busy = false;
     stepAcc = 0;
     arenaPeak = 0;
-    memset(buf, 0, sizeof(Rgb) * count);
+    memset(static_cast<void*>(buf), 0, sizeof(Rgb) * count);
     if (arena) memset(arena, 0, arenaSize);
 }
 

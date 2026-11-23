@@ -14,8 +14,8 @@ void Scene::begin(Rgb* bufA, Rgb* bufB, uint8_t* arena, size_t arenaSize, uint16
     _fx_.pal = &_pal;
     _rng.seed_(seed);
     for (uint8_t i = 0; i < 64; ++i) _ix[i] = i < fx::count() ? fx::def(i).defIntensity : 128;
-    memset(bufA, 0, sizeof(Rgb) * maxLeds);
-    memset(bufB, 0, sizeof(Rgb) * maxLeds);
+    memset(static_cast<void*>(bufA), 0, sizeof(Rgb) * maxLeds);
+    memset(static_cast<void*>(bufB), 0, sizeof(Rgb) * maxLeds);
     loadPalette(_palIdx);
     restart(false);
 }
@@ -25,7 +25,7 @@ void Scene::setLeds(uint16_t n) {
     if (n > _max) n = _max;
     if (n == _n) return;
     _n = n;
-    memset(_snap, 0, sizeof(Rgb) * _max);
+    memset(static_cast<void*>(_snap), 0, sizeof(Rgb) * _max);
     restart(false);
 }
 
