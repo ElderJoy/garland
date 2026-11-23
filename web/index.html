@@ -107,6 +107,10 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
 .danger{border:1px solid var(--danger);background:none;color:var(--danger)}
 .sm{padding:6px 10px;border-radius:10px;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.osw{height:72px;border-radius:16px;border:1px solid var(--line)}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:var(--raised);font-weight:600}
+.cbtn i{width:34px;height:34px;border-radius:50%;display:block}
 .col{display:flex;flex-direction:column;gap:8px}
 .listrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
 .listrow:last-child{border-bottom:0}
@@ -205,7 +209,7 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
     <div class="listrow"><label for="sTheme">Theme</label><select class="select" id="sTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Like the phone</option></select></div>
     <div class="listrow"><label for="sName">Name</label><input class="inp" id="sName" maxlength="32" style="width:12em;text-align:left"></div>
     <div class="listrow"><span>LED count</span><span class="row"><span class="v" id="sLeds"></span><button class="ghost sm" id="openCal">Find</button></span></div>
-    <div class="listrow"><label for="sOrder">Colour order<small class="note" style="display:block">Change it if red shows as green</small></label><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select></div>
+    <div class="listrow"><label for="sOrder">Colour order<small class="note" style="display:block">Change it if red shows as green</small></label><span class="row"><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select><button class="ghost sm" id="openOrd">Test</button></span></div>
     <div class="listrow"><label for="sLimit">Power limit, mA<small class="note" style="display:block" id="sMa">0 = no limit</small></label><input class="inp" id="sLimit" type="number" min="0" max="20000" step="100" inputmode="numeric"></div>
     <div class="listrow"><span>Wi-Fi<small class="v" style="display:block" id="sWifi">…</small></span><button class="ghost sm" id="chWifi">Change Wi-Fi</button></div>
     <div class="listrow"><span>Firmware</span><span class="v" id="sVer"></span></div>
@@ -226,6 +230,15 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
     <span class="note" id="bsInfo"></span>
   </div>
   <div class="two"><button class="ghost" data-close>Cancel</button><button class="primary" id="calSave">Save</button></div>
+</div></div>
+
+<div class="scrim" id="ord" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ordT">
+  <div class="row"><h3 id="ordT">Check colours</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+  <p id="oQ"></p>
+  <div class="osw" id="oSw"></div>
+  <div class="three" id="oPick"><button class="cbtn" data-c="R"><i style="background:#f00"></i>Red</button><button class="cbtn" data-c="G"><i style="background:#0c0"></i>Green</button><button class="cbtn" data-c="B"><i style="background:#06f"></i>Blue</button></div>
+  <div class="two" id="oYesNo" hidden><button class="ghost" id="oNo">No — run again</button><button class="primary" id="oYes">Yes — correct</button></div>
+  <span class="note" id="oInfo"></span>
 </div></div>
 
 <div class="scrim" id="cus" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cusT">
@@ -427,7 +440,7 @@ $('#hold').onclick=()=>{if(send({t:'set',hold:!S.hold})){S.hold=!S.hold;applySta
 $('#next').onclick=()=>send({t:'next'});$('#prev').onclick=()=>send({t:'prev'});
 
 /* ---------- sheets ---------- */
-function closeSheet(s){s.hidden=true;if(s.id==='cal')send({t:'calib',n:0})}
+function closeSheet(s){s.hidden=true;if(s.id==='cal')send({t:'calib',n:0});if(s.id==='ord')send({t:'test'})}
 $$('[data-close]').forEach(b=>b.onclick=()=>closeSheet(b.closest('.scrim')));
 $$('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheet(s)}));
 addEventListener('keydown',e=>{if(e.key==='Escape')$$('.scrim').forEach(s=>{if(!s.hidden)closeSheet(s)})});
@@ -436,6 +449,24 @@ $('#sName').onchange=e=>{const v=e.target.value.trim();if(v)send({t:'set',name:v
 (()=>{let t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(_){}
   const set=v=>{document.documentElement.dataset.theme=v;$('#sTheme').value=v;const m=document.querySelector('meta[name=theme-color]');m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
   set(t);$('#sTheme').onchange=e=>{set(e.target.value);try{localStorage.setItem('theme',e.target.value)}catch(_){}}})();
+/* colour-order check: light each colour through the current order, ask what the strip shows */
+const CN={R:'red',G:'green',B:'blue'},CH={R:'ff0000',G:'00ff00',B:'0000ff'},CSW={R:'#f00',G:'#0c0',B:'#06f'};
+let oOrd='GRB',oStep=0,oSeen=[];
+function oShow(c,q){send({t:'test',c:CH[c]});$('#oSw').style.background=CSW[c];$('#oQ').innerHTML=q}
+function oAsk(){const c='RGB'[oStep];$('#oPick').hidden=false;$('#oYesNo').hidden=true;
+  oShow(c,'The whole strip should now be <b>'+CN[c].toUpperCase()+'</b>. Which colour do you see?');$('#oInfo').textContent='Step '+(oStep+1)+' of 3 · current order '+oOrd}
+function oStart(){oOrd=S.order||'GRB';oStep=0;oSeen=[];oAsk()}
+$$('#oPick .cbtn').forEach(b=>b.onclick=()=>{
+  oSeen[oOrd.indexOf('RGB'[oStep])]=b.dataset.c;   // the byte that should carry this colour shows b's colour
+  if(++oStep<3)return oAsk();
+  const n=oSeen.join('');
+  if(new Set(oSeen).size!==3||n.length!==3){$('#oInfo').textContent='Two answers were the same colour — let\'s try again.';oStep=0;oSeen=[];return setTimeout(oAsk,1200)}
+  if(n!==oOrd){send({t:'set',order:n});S.order=n;$('#sOrder').value=n}
+  oOrd=n;$('#oPick').hidden=true;$('#oYesNo').hidden=false;
+  oShow('R','Colour order set to <b>'+n+'</b>. The whole strip should be <b>RED</b> now. Is it?');$('#oInfo').textContent='Order '+n});
+$('#oYes').onclick=()=>{closeSheet($('#ord'));toast('Colour order '+oOrd+' saved')};
+$('#oNo').onclick=oStart;
+$('#openOrd').onclick=()=>{$('#set').hidden=true;$('#ord').hidden=false;oStart()};
 $('#sOrder').onchange=e=>send({t:'set',order:e.target.value});
 $('#sLimit').onchange=e=>{const v=Math.max(0,Math.round(+e.target.value||0));send({t:'set',limit:v})};
 $('#chWifi').onclick=()=>{$('#set').hidden=true;portal(false)};

@@ -180,6 +180,13 @@ void Scene::render(uint32_t nowMs) {
         return;
     }
 
+    if (_test) {
+        for (uint16_t i = 0; i < _n; ++i) _cur[i] = _testColor;
+        _fading = false;
+        _glitterN = 0;
+        return;
+    }
+
     if (_level == 0) return;   // off: skip the effect, output sends black
 
     _fx_.beginFrame();

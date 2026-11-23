@@ -34,6 +34,8 @@ public:
     void setLists(uint64_t fxMask, uint64_t palMask) { _fxMask = fxMask; _palMask = palMask; }
     void setCustom(uint8_t slot, const Custom& c);
     void calibrate(uint16_t n);                    // 0 = off; else light 1..n with n red
+    void test(bool on, Rgb c = Rgb()) { _test = on; _testColor = c; }   // whole strip one colour (colour-order check)
+    bool testing() const { return _test; }
     void setSingleColor(Rgb c);                    // palette = one colour (custom slot 3 is not used)
 
     // ---- frame ----
@@ -97,6 +99,7 @@ private:
     bool _nextDue = false;
 
     uint32_t _lastMs = 0, _fadeStart = 0, _now = 0;
-    bool _fading = false, _started = false;
+    bool _fading = false, _started = false, _test = false;
+    Rgb _testColor;
     uint32_t _changes = 0;
 };

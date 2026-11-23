@@ -18,6 +18,8 @@ Scene sc;
 Config cfg;
 uint32_t singleColor = 0xFF8000;
 uint16_t calib = 0;
+uint32_t testUntil = 0;              // the colour test ends by itself if the page goes away
+constexpr uint32_t kTestMs = 120000;
 
 uint32_t ver = 1;
 uint32_t dirtyAt = 0;
@@ -202,6 +204,7 @@ void begin() {
 void loop() {
     const uint32_t now = millis();
     if (dirty && now - dirtyAt >= kSaveDelayMs) save();
+    if (testUntil && int32_t(now - testUntil) >= 0) { testUntil = 0; sc.test(false); touch(false); }
     if (now - lastFrame < 1000 / FPS_MAX) return;
     lastFrame = now;
     sc.render(now);
@@ -274,6 +277,20 @@ void calibrate(uint16_t n) {
     calib = n > MAX_LEDS ? MAX_LEDS : n;
     sc.calibrate(calib);
     applyOutput();
+    touch(false);
+}
+
+void testColor(const char* h) {
+    uint32_t c;
+    if (h && parseHex(h, c)) {
+        sc.setPower(true);
+        sc.test(true, Rgb(c));
+        testUntil = millis() + kTestMs;
+        if (!testUntil) testUntil = 1;
+    } else {
+        sc.test(false);
+        testUntil = 0;
+    }
     touch(false);
 }
 

@@ -95,6 +95,7 @@ void onWs(uint8_t num, WStype_t type, uint8_t* payload, size_t len) {
     else if (!strcmp(t, "next")) app::next();
     else if (!strcmp(t, "prev")) app::prev();
     else if (!strcmp(t, "calib")) app::calibrate(d["n"] | 0);
+    else if (!strcmp(t, "test")) app::testColor(d["c"] | "");
     else if (!strcmp(t, "custom")) app::setCustom(d["slot"] | 0, d["c"].as<JsonArrayConst>());
 }
 

@@ -28,6 +28,7 @@ void set(JsonObjectConst in);     // {"bri":80, "fx":"stars", ...} — see docs/
 void next();
 void prev();
 void calibrate(uint16_t n);
+void testColor(const char* hex);   // nullptr / "" = end the test
 void setCustom(uint8_t slot, JsonArrayConst colors);
 void factoryReset();
 
