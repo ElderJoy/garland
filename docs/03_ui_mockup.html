@@ -1,0 +1,385 @@
+<title>Garland Control Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one phone-width control column (the real page), centred on desktop; sticky top bar; sheets slide up from the bottom.
+   No web fonts on purpose: the real page is served by the ESP with no internet. */
+:root{
+  --bg:#0d1412; --surface:#15201d; --raised:#1d2a26; --line:#2a3a35;
+  --fg:#e9efe9; --muted:#93a59d; --bulb:#ffb347; --bulb-ink:#2a1700;
+  --ok:#5fd38d; --warn:#ffcf5a; --danger:#ff6b5e;
+  --display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f3f5f1; --surface:#ffffff; --raised:#eef1ec; --line:#d9dfd8;
+  --fg:#18211e; --muted:#5d6d66; --bulb:#c96d00; --bulb-ink:#fff7ec;
+  --ok:#1f8f52; --warn:#9a6a00; --danger:#c23a2e; color-scheme: light }}
+:root[data-theme="light"]{
+  --bg:#f3f5f1; --surface:#ffffff; --raised:#eef1ec; --line:#d9dfd8;
+  --fg:#18211e; --muted:#5d6d66; --bulb:#c96d00; --bulb-ink:#fff7ec;
+  --ok:#1f8f52; --warn:#9a6a00; --danger:#c23a2e; color-scheme: light }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h2{font:600 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bulb);outline-offset:2px}
+
+/* review bar — mockup only */
+.review{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);padding-top:12px}
+.review b{color:var(--fg);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--fg)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.brand{font:700 20px/1 var(--display);letter-spacing:-.01em;flex:1}
+.brand small{display:block;font:500 12px/1.3 var(--mono);color:var(--muted);margin-top:4px;letter-spacing:0}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.power{width:48px;height:48px;border-radius:50%;border:0;background:var(--bulb);color:var(--bulb-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 4px color-mix(in srgb,var(--bulb) 25%,transparent)}
+.power[aria-pressed="false"]{background:var(--raised);color:var(--muted);box-shadow:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;white-space:nowrap;font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--bulb);background:color-mix(in srgb,var(--bulb) 14%,var(--surface))}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--muted);opacity:.5}
+.chip .n{font:12px var(--mono);color:var(--muted)}
+
+/* sliders */
+.slider{display:grid;grid-template-columns:88px 1fr 44px;align-items:center;gap:10px}
+.slider label{font-size:14px;color:var(--muted)}
+.slider output{font:13px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--bulb);height:28px}
+
+/* now playing */
+.now{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.now .title{font:700 22px/1.1 var(--display)}
+.now .meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+canvas.strip{width:100%;height:26px;border-radius:13px;background:#000;display:block}
+.timer{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.timer i{display:block;height:100%;width:40%;background:var(--bulb)}
+.now .row button{flex:1;padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--raised);cursor:pointer}
+
+/* section */
+section{display:flex;flex-direction:column;gap:10px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sechead .count{font:12px var(--mono);color:var(--muted)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;color:var(--muted)}
+.filters button[aria-pressed="true"]{color:var(--fg);background:var(--raised)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fx{position:relative;text-align:left;padding:10px 10px 10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fx .name{font-weight:600;font-size:14px;padding-right:26px}
+.fx .tag{font-size:11px;color:var(--muted)}
+.fx canvas{width:100%;height:8px;border-radius:4px;background:#000;display:block}
+.fx.playing{border-color:var(--bulb);box-shadow:inset 0 0 0 1px var(--bulb)}
+.tick{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:13px;color:transparent;cursor:pointer}
+.tick[aria-checked="true"]{background:var(--bulb);border-color:var(--bulb);color:var(--bulb-ink)}
+.new{font:600 10px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--bulb)}
+
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pal{position:relative;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px}
+.pal .sw{height:28px;border-radius:8px}
+.pal .name{font-size:13px;padding:0 2px 2px;padding-right:24px}
+.pal.playing{border-color:var(--bulb);box-shadow:inset 0 0 0 1px var(--bulb)}
+.pal .tick{top:auto;bottom:6px;right:6px;width:18px;height:18px;font-size:11px;border-radius:6px}
+.pal.add{align-items:center;justify-content:center;min-height:70px;color:var(--muted);border-style:dashed;font-size:13px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.switchrow span small{display:block;color:var(--muted);font-size:12px}
+.toggle{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--fg);transition:transform .15s}
+.toggle[aria-checked="true"]{background:var(--bulb)}
+.toggle[aria-checked="true"]::after{transform:translateX(18px);background:var(--bulb-ink)}
+.select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--fg);font:inherit}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--surface);border-radius:22px 22px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0;font:700 20px/1.2 var(--display)}
+.sheet p{margin:0;color:var(--muted);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.steps button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--raised);cursor:pointer;font:600 14px var(--mono)}
+.big{font:700 44px/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
+.big small{display:block;font:500 13px var(--body);color:var(--muted);margin-top:4px}
+.primary{padding:12px;border-radius:14px;border:0;background:var(--bulb);color:var(--bulb-ink);font-weight:700;cursor:pointer}
+.ghost{padding:12px;border-radius:14px;border:1px solid var(--line);background:none;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.listrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+.listrow:last-child{border-bottom:0}
+.listrow .v{color:var(--muted);font:13px var(--mono)}
+
+/* portal view */
+.portal{max-width:420px;margin:24px auto 0;display:flex;flex-direction:column;gap:14px}
+.portal .card{gap:0;padding:6px 14px}
+.net{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.net:last-child{border-bottom:0}
+.net .ssid{flex:1;font-weight:600}
+.bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.bars i{width:3px;background:var(--fg);border-radius:1px}
+.bars i.off{opacity:.25}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted)}
+.field input{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit}
+.note{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.toggle::after{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="review">
+    <b>Mockup for review</b> · sample data · the real page is served by each garland
+    <span class="seg" role="group" aria-label="Screen">
+      <button id="vControl" aria-pressed="true">Control page</button>
+      <button id="vPortal" aria-pressed="false">First Wi-Fi setup</button>
+    </span>
+  </div>
+
+  <!-- ============ CONTROL PAGE ============ -->
+  <div id="control" class="wrap" style="gap:18px">
+    <header class="top">
+      <div class="row">
+        <div class="brand">Garlands<small id="addr">garland.local · 192.168.1.23</small></div>
+        <button class="iconbtn" id="openSettings" aria-label="Garland settings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+        <button class="power" id="power" aria-pressed="true" aria-label="Power">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+        </button>
+      </div>
+      <div class="chips" id="garlands" role="group" aria-label="Garlands"></div>
+      <div class="slider"><label for="bri">Brightness</label><input id="bri" type="range" min="1" max="255" value="150"><output id="briO">59%</output></div>
+    </header>
+
+    <div class="now" aria-live="polite">
+      <div>
+        <div class="title" id="nowFx">TwinkleFox</div>
+        <div class="meta"><span id="nowPal">Retro C9</span><span>·</span><span id="nowNext">next scene in 18 s</span></div>
+      </div>
+      <canvas class="strip" id="live" height="26" aria-label="Live picture of the garland"></canvas>
+      <div class="timer"><i id="timerBar"></i></div>
+      <div class="row">
+        <button id="prev">◀ Previous</button>
+        <button id="hold">❚❚ Hold this</button>
+        <button id="next">Next ▶</button>
+      </div>
+    </div>
+
+    <section class="card" aria-label="Motion">
+      <div class="slider"><label for="spd">Speed</label><input id="spd" type="range" min="0" max="255" value="128"><output id="spdO">1.0×</output></div>
+      <div class="slider"><label for="ix" id="ixL">Density</label><input id="ix" type="range" min="0" max="255" value="180"><output id="ixO">71%</output></div>
+      <div class="switchrow"><span>Glitter<small>White sparks over any effect</small></span><button class="toggle" id="glitter" role="switch" aria-checked="false" aria-label="Glitter"></button></div>
+      <div class="switchrow"><span>Change scene<small>Picks from the ticked effects and palettes</small></span>
+        <select class="select" id="rot" aria-label="Change scene"><option>every 15–30 s (random)</option><option>every 1 min</option><option>every 5 min</option><option>never</option></select></div>
+    </section>
+
+    <section aria-label="Effects">
+      <div class="sechead"><h2>Effects</h2><span class="count" id="fxCount"></span></div>
+      <div class="filters" id="fxFilters"></div>
+      <div class="grid" id="fxGrid"></div>
+    </section>
+
+    <section aria-label="Palettes">
+      <div class="sechead"><h2>Palettes</h2><span class="count" id="palCount"></span></div>
+      <div class="filters" id="palFilters"></div>
+      <div class="pals" id="palGrid"></div>
+    </section>
+  </div>
+
+  <!-- ============ PORTAL ============ -->
+  <div id="portal" class="portal" hidden>
+    <div>
+      <div class="brand" style="font-size:24px">Set up your garland</div>
+      <p class="note" style="margin-top:6px">You are connected to <b>Garland-97BD</b>. Pick your home Wi-Fi. This page works without JavaScript, so it also opens in the phone's sign-in pop-up.</p>
+    </div>
+    <div class="card" id="nets"></div>
+    <div class="field"><label for="pw">Password for <b id="pickedNet">HomeNet</b></label><input id="pw" type="password" value="••••••••••"></div>
+    <div class="field"><label for="gname">Garland name</label><input id="gname" value="Tree"></div>
+    <button class="primary" id="connect">Connect</button>
+    <div class="card" id="result" hidden style="padding:14px;gap:6px">
+      <b style="color:var(--ok)">Connected to HomeNet</b>
+      <span>Open <b>http://garland.local</b> or <span style="font-family:var(--mono)">http://192.168.1.23</span> from any device on your Wi-Fi.</span>
+      <span class="note">This setup network closes in 60 s.</span>
+    </div>
+    <p class="note">To return here later: switch the garland on and off three times, each time for less than 5 seconds.</p>
+  </div>
+</div>
+
+<!-- settings sheet -->
+<div class="scrim" id="settings" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <div class="row"><h3 id="setT" style="flex:1">Tree · settings</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+    <div>
+      <div class="listrow"><span>Name</span><span class="v">Tree</span></div>
+      <div class="listrow"><span>LED count</span><span class="row"><span class="v" id="ledsV">312</span><button class="ghost" id="openCal" style="padding:6px 12px">Find</button></span></div>
+      <div class="listrow"><span>Colour order</span><span class="v">GRB</span></div>
+      <div class="listrow"><span>Power supply limit</span><span class="v">5 A</span></div>
+      <div class="listrow"><span>Auto-off</span><span class="v">after 6 h</span></div>
+      <div class="listrow"><span>Wi-Fi</span><span class="v">HomeNet · −58 dBm</span></div>
+      <div class="listrow"><span>Other garlands</span><span class="v">3 found · add by IP</span></div>
+      <div class="listrow"><span>Firmware</span><span class="v">1.0.0 · 412 KB · heap 31 KB</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- LED count sheet -->
+<div class="scrim" id="cal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="calT">
+    <div class="row"><h3 id="calT" style="flex:1">Find the LED count</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+    <p id="calHelp">The garland now lights LEDs up to the red one. Move it until the red LED is the very last LED of your strip.</p>
+    <canvas class="strip" id="calStrip" height="26" aria-label="Calibration preview"></canvas>
+    <div class="big"><span id="calN">312</span><small>LEDs</small></div>
+    <div class="steps" id="calSteps"></div>
+    <input id="calRange" type="range" min="1" max="600" value="312" aria-label="LED count">
+    <div class="two"><button class="ghost" id="bsStart">Find with yes/no taps</button><button class="primary" id="calSave">Save 312 LEDs</button></div>
+    <div id="bs" hidden class="card" style="gap:10px">
+      <b id="bsQ">Is the red LED lit?</b>
+      <div class="two"><button class="primary" id="bsYes">Yes, I see it</button><button class="ghost" id="bsNo">No, strip ends earlier</button></div>
+      <span class="note" id="bsInfo"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const hex=h=>[h>>16&255,h>>8&255,h&255];
+// ---- sample data (palettes use real values from the design doc) ----
+const PALS=[
+ {id:'retro_c9',name:'Retro C9',g:'Christmas',c:[0xB80400,0x902C02,0xB80400,0x902C02,0x902C02,0xB80400,0x902C02,0xB80400,0x046002,0x046002,0x046002,0x046002,0x070758,0x070758,0x070758,0x606820]},
+ {id:'rgw',name:'Red Green White',g:'Christmas',c:[0xFF0000,0xFF0000,0xFF0000,0xFF0000,0xFF0000,0xFF0000,0xFF0000,0xFF0000,0xFF0000,0xFF0000,0x808080,0x808080,0x008000,0x008000,0x008000,0x008000]},
+ {id:'holly',name:'Holly',g:'Christmas',c:[0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0x00580c,0xB00402]},
+ {id:'candycane',name:'Candy Cane',g:'Christmas',c:[0xFF0000,0xFF0000,0x808080,0x808080,0xFF0000,0xFF0000,0x808080,0x808080]},
+ {id:'fairy',name:'Fairy Light',g:'Christmas',c:[0xFFE42D,0xFFE42D,0x7F7216,0xFFE42D,0x3F390B,0xFFE42D,0xFFE42D]},
+ {id:'snow',name:'Snow',g:'Cold',c:[0x304048,0x304048,0x304048,0x304048,0x304048,0x304048,0x304048,0xE0F0FF]},
+ {id:'ice',name:'Ice',g:'Cold',c:[0x0C1040,0x0C1040,0x0C1040,0x182080,0x182080,0x5080C0]},
+ {id:'icefire',name:'Icefire',g:'Cold',c:[0x000000,0x00092D,0x0026FF,0x0364FF,0x17C7FF,0x64EBFF,0xFFFFFF]},
+ {id:'aurora',name:'Aurora',g:'Cold',c:[0x01052D,0x00C817,0x00FF00,0x00F32D,0x008707,0x01052D]},
+ {id:'winter',name:'Winter',g:'Cold',c:[0xCA9EB8,0xFEEACF,0xE0ECF2,0x89E1C9,0x72C3C5,0x92C1FF,0x3E6589,0x052542]},
+ {id:'lava',name:'Lava',g:'Warm',c:[0x000000,0x120000,0x710000,0xAF1101,0xD52C02,0xFF5204,0xFF9C04,0xFFFF04,0xFFFFFF]},
+ {id:'heat',name:'Heat',g:'Warm',c:[0x700070,0xFF0000,0xFFFF00,0xFFFFCC]},
+ {id:'fire',name:'Fire',g:'Warm',c:[0x300000,0x440000,0x880000,0xFF0000,0xFF6600,0xFFCC00]},
+ {id:'sun',name:'Sun',g:'Warm',c:[0xFFF95B,0xFFE048,0xFFC635,0xFFAD22,0xFF930F]},
+ {id:'autumn',name:'Autumn',g:'Warm',c:[0x8B1509,0xCE7612,0x11805D,0x801138,0x32154B,0x724C04]},
+ {id:'rainbow',name:'Rainbow',g:'Colourful',c:[0xFF0000,0xFF8000,0xFFFF00,0x00FF00,0x00FFFF,0x0000FF,0x5500AB]},
+ {id:'party',name:'Party',g:'Colourful',c:[0x5500AB,0x84007C,0xB5004B,0xE5001B,0xE81700,0xB84700,0xAB7700,0xABAB00,0xAB5500,0xDD2200,0xF2000E,0xC2003E,0x8F0071,0x5F00A1,0x2F00D0,0x0007F9]},
+ {id:'rgb',name:'RGB',g:'Colourful',c:[0xFF0000,0x00FF00,0x0000FF]},
+ {id:'pastel',name:'Pastel',g:'Colourful',c:[0x75AA68,0x5960AE,0xE4BE6C,0xCA5959,0x8366AC]},
+ {id:'summer',name:'Summer',g:'Colourful',c:[0xB81616,0xF13057,0xF68118,0xF2AB1E,0xF9CA00,0xAEF133,0x19EE9F,0x0EA7B5,0x0C457D]},
+ {id:'my1',name:'My gold & blue',g:'Custom',c:[0xFFB000,0xFFFFFF,0x0030FF]},
+];
+const FX=[
+ ['twinklefox','TwinkleFox','Twinkle','Density',1],['fairytwinkle','Fairy Twinkle','Twinkle','Blinks',1],['stars','Stars','Twinkle','',0],
+ ['twinkleup','Twinkleup','Twinkle','Density',1],['snowsparkle','Snow Sparkle','Twinkle','Sparks',1],['pixiedust','Pixie Dust','Twinkle','',0],['sparkr','Sparkr','Twinkle','',0],
+ ['candle','Candle','Fire','Flicker',1],['fire2012','Fire','Fire','Sparks',1],['salut','Salut','Festive','',0],['starburst','Starburst','Festive','Stars',1],
+ ['fireworks','Fireworks','Festive','Flares',1],['trichase','Tri-colour Chase','Festive','Block size',1],['railway','Railway','Festive','Gap',1],
+ ['comets','Comets','Movers','',0],['meteor','Meteor','Movers','Tail',1],['sinelon','Sinelon','Movers','Trail',1],['juggle','Juggle','Movers','Trail',1],
+ ['dolphins','Dolphins','Movers','',0],['fly','Fly','Movers','',0],['bouncing','Bouncing Balls','Movers','Balls',1],['popcorn','Popcorn','Movers','Kernels',1],
+ ['fountain','Fountain','Movers','',0],['randrun','Random Run','Movers','',0],
+ ['colorwaves','Colorwaves','Waves','Spread',1],['pride','Pride','Waves','',1],['pacifica','Pacifica','Waves','',1],['longwaves','Long Waves','Waves','',0],
+ ['shortwaves','Short Waves','Waves','',0],['crosswaves','Cross Waves','Waves','',0],['ripple','Ripple','Waves','Drops',1],['aurora','Aurora','Waves','Waves',1],
+ ['glow','Glow','Calm','',0],['start','Start','Calm','',0],['randcyc','Random Cycle','Calm','',0],['spread','Spread','Calm','',0],['assemble','Assemble','Calm','',0],
+];
+const GARL=[{id:'all',name:'All',n:''},{id:'tree',name:'Tree',n:'312'},{id:'window',name:'Window',n:'150'},{id:'porch',name:'Porch',n:'600'},{id:'shelf',name:'Shelf',n:'60',off:1}];
+
+let S={g:'tree',on:true,fx:'twinklefox',pal:'retro_c9',fxOn:new Set(['twinklefox','fairytwinkle','candle','trichase','meteor','colorwaves','stars','glow','comets','salut']),
+       palOn:new Set(['retro_c9','rgw','holly','fairy','snow','candycane']),fxF:'All',palF:'All',bri:150,spd:128,ix:180,glitter:false,leds:312};
+
+function lut(p){const c=p.c,out=[];for(let i=0;i<256;i++){const f=i*c.length/256,k=Math.floor(f),t=f-k,a=hex(c[k]),b=hex(c[(k+1)%c.length]);out.push(a.map((v,j)=>v+(b[j]-v)*t|0))}return out}
+const grad=p=>`linear-gradient(90deg,${p.c.map(h=>'#'+h.toString(16).padStart(6,'0')).join(',')})`;
+const palById=id=>PALS.find(p=>p.id===id);
+let L=lut(palById(S.pal));
+
+// ---- render lists ----
+function filters(el,groups,key,rerender){el.innerHTML='';['All',...groups].forEach(g=>{const b=document.createElement('button');b.textContent=g;b.setAttribute('aria-pressed',S[key]===g);b.onclick=()=>{S[key]=g;filters(el,groups,key,rerender);rerender()};el.appendChild(b)})}
+function renderFx(){const grid=$('#fxGrid');grid.innerHTML='';
+  FX.filter(f=>S.fxF==='All'||f[2]===S.fxF).forEach(([id,name,g,lab,isNew])=>{
+   const b=document.createElement('div');b.className='fx'+(S.fx===id?' playing':'');b.tabIndex=0;b.setAttribute('role','button');
+   b.innerHTML=`<span class="name">${name}</span><span class="tag">${isNew?'<span class="new">new</span> · ':''}${g}</span><canvas height="8"></canvas>
+     <span class="tick" role="checkbox" aria-checked="${S.fxOn.has(id)}" aria-label="Use ${name} in rotation" tabindex="0">✓</span>`;
+   b.onclick=e=>{if(e.target.classList.contains('tick'))return;play(id)};
+   b.onkeydown=e=>{if(e.key==='Enter')play(id)};
+   const t=b.querySelector('.tick');t.onclick=e=>{e.stopPropagation();S.fxOn.has(id)?S.fxOn.delete(id):S.fxOn.add(id);t.setAttribute('aria-checked',S.fxOn.has(id));count()};
+   b._id=id;grid.appendChild(b)});count()}
+function renderPal(){const grid=$('#palGrid');grid.innerHTML='';
+  PALS.filter(p=>S.palF==='All'||p.g===S.palF).forEach(p=>{
+   const b=document.createElement('div');b.className='pal'+(S.pal===p.id?' playing':'');b.tabIndex=0;b.setAttribute('role','button');
+   b.innerHTML=`<div class="sw" style="background:${grad(p)}"></div><span class="name">${p.name}</span><span class="tick" role="checkbox" aria-checked="${S.palOn.has(p.id)}" aria-label="Use ${p.name} in rotation" tabindex="0">✓</span>`;
+   b.onclick=e=>{if(e.target.classList.contains('tick'))return;S.pal=p.id;L=lut(p);$('#nowPal').textContent=p.name;renderPal()};
+   const t=b.querySelector('.tick');t.onclick=e=>{e.stopPropagation();S.palOn.has(p.id)?S.palOn.delete(p.id):S.palOn.add(p.id);t.setAttribute('aria-checked',S.palOn.has(p.id));count()};
+   grid.appendChild(b)});
+  if(S.palF==='All'||S.palF==='Custom'){const a=document.createElement('button');a.className='pal add';a.textContent='+ New palette';grid.appendChild(a)}count()}
+function count(){$('#fxCount').textContent=`${S.fxOn.size} of ${FX.length} in rotation`;$('#palCount').textContent=`${S.palOn.size} of ${PALS.length} in rotation`}
+function play(id){S.fx=id;const f=FX.find(x=>x[0]===id);$('#nowFx').textContent=f[1];
+  $('#ixL').textContent=f[3]||'Intensity';$('#ix').disabled=!f[3];$('#ix').parentElement.style.opacity=f[3]?1:.45;renderFx()}
+function renderGarlands(){const el=$('#garlands');el.innerHTML='';GARL.forEach(g=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',S.g===g.id);
+  b.innerHTML=g.id==='all'?'All garlands':`<span class="dot${g.off?' off':''}"></span>${g.name}<span class="n">${g.off?'offline':g.n}</span>`;
+  b.disabled=!!g.off;b.onclick=()=>{S.g=g.id;$('#addr').textContent=g.id==='all'?'4 garlands · commands go to all':`${g.name.toLowerCase()} · 192.168.1.${20+GARL.indexOf(g)}`;renderGarlands()};el.appendChild(b)})}
+
+// ---- live strip: rough browser imitation of a few effect families ----
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}}
+function rnd(i){let x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)}
+function frame(fx,i,n,t){ // returns [r,g,b] 0..255 before brightness
+  const fam=(FX.find(f=>f[0]===fx)||[])[2], k=i/n;
+  if(fam==='Twinkle'){const ph=(t*0.0008*(0.6+rnd(i)))+rnd(i+7)*6.28;const b=Math.max(0,Math.sin(ph))**3;const c=L[(rnd(i+3)*255)|0];return c.map(v=>v*b)}
+  if(fam==='Fire'){const b=0.55+0.45*Math.sin(t*0.01*(1+rnd(i))+i)*Math.sin(t*0.0037+i*0.7);return L[Math.min(255,(b*230)|0)].map(v=>v*Math.max(.15,b))}
+  if(fam==='Movers'){const head=((t*0.00025)%1)*n;let d=(head-i+n)%n;const b=d<n*0.12?(1-d/(n*0.12))**2:0;return L[(k*255)|0].map(v=>v*b)}
+  if(fam==='Festive'){const blk=Math.floor((i+t*0.004)/4)%3;return L[[0,90,180][blk]]}
+  if(fam==='Waves'){const idx=((k*255+t*0.05+40*Math.sin(t*0.0007+k*6))%256+256)%256|0;return L[idx]}
+  const b=0.5+0.5*Math.sin(t*0.0015);return L[(k*255)|0].map(v=>v*(0.3+0.7*b))
+}
+function drawStrip(c,fx,t,n,extra){fit(c);const x=c.getContext('2d'),w=c.width,h=c.height,bri=S.on?S.bri/255:0;x.fillStyle='#000';x.fillRect(0,0,w,h);
+  const px=w/n;for(let i=0;i<n;i++){let col=extra?extra(i):frame(fx,i,n,t*(0.25+S.spd/128));
+   if(S.glitter&&!extra&&rnd(i+Math.floor(t/90))>0.985)col=[255,255,255];
+   x.fillStyle=`rgb(${col.map(v=>Math.min(255,v*(extra?1:bri))|0)})`;
+   const cx=(i+.5)*px;x.beginPath();x.arc(cx,h/2,Math.max(1,Math.min(px*0.42,h*0.32)),0,7);x.fill()}}
+let t0=performance.now(),tick=0;
+function loop(t){drawStrip($('#live'),S.fx,t,60);
+  if(!$('#control').hidden){tick++;if(tick%3===0)document.querySelectorAll('.fx').forEach(el=>drawStrip(el.querySelector('canvas'),el._id,t,24))}
+  const el=(t-t0)/1000%30;$('#timerBar').style.width=(el/30*100)+'%';$('#nowNext').textContent=S.hold?'held':`next scene in ${Math.ceil(30-el)} s`;
+  if(!$('#cal').hidden)drawCal();requestAnimationFrame(loop)}
+
+// ---- calibration ----
+let bs=null;
+function setLeds(n){S.leds=Math.max(1,Math.min(600,n));$('#calN').textContent=S.leds;$('#calRange').value=S.leds;$('#calSave').textContent=`Save ${S.leds} LEDs`}
+function drawCal(){const n=S.leds,shown=Math.min(80,n);drawStrip($('#calStrip'),null,0,shown,i=>i===shown-1?[255,0,0]:[60,60,60])}
+$('#calSteps').innerHTML=[-50,-10,-1,1,10,50].map(d=>`<button data-d="${d}">${d>0?'+':''}${d}</button>`).join('');
+$('#calSteps').onclick=e=>{const d=+e.target.dataset.d;if(d)setLeds(S.leds+d)};
+$('#calRange').oninput=e=>setLeds(+e.target.value);
+$('#bsStart').onclick=()=>{bs={lo:1,hi:600,q:0};$('#bs').hidden=false;bsAsk()};
+function bsAsk(){const m=Math.ceil((bs.lo+bs.hi)/2);setLeds(m);bs.q++;$('#bsQ').textContent=`Is LED ${m} (red) lit?`;$('#bsInfo').textContent=`Question ${bs.q} of about 10 · end is between ${bs.lo} and ${bs.hi}`;
+  if(bs.lo===bs.hi){$('#bsQ').textContent=`Found it: ${bs.lo} LEDs`;$('#bsInfo').textContent='Check that the red LED is the last one, then save.';}}
+$('#bsYes').onclick=()=>{if(!bs)return;bs.lo=S.leds;if(bs.lo>=bs.hi)bs.hi=bs.lo;bsAsk()};
+$('#bsNo').onclick=()=>{if(!bs)return;bs.hi=S.leds-1;bsAsk()};
+$('#calSave').onclick=()=>{$('#ledsV').textContent=S.leds;$('#cal').hidden=true};
+
+// ---- wiring ----
+$('#power').onclick=e=>{S.on=!S.on;e.currentTarget.setAttribute('aria-pressed',S.on)};
+$('#bri').oninput=e=>{S.bri=+e.target.value;$('#briO').textContent=Math.round(S.bri/2.55)+'%'};
+$('#spd').oninput=e=>{S.spd=+e.target.value;$('#spdO').textContent=(0.25*Math.pow(16,S.spd/255)).toFixed(2).replace(/0$/,'')+'×'};
+$('#ix').oninput=e=>{S.ix=+e.target.value;$('#ixO').textContent=Math.round(S.ix/2.55)+'%'};
+$('#glitter').onclick=e=>{S.glitter=!S.glitter;e.currentTarget.setAttribute('aria-checked',S.glitter)};
+$('#next').onclick=()=>{const on=FX.filter(f=>S.fxOn.has(f[0])),i=on.findIndex(f=>f[0]===S.fx);play(on[(i+1)%on.length][0]);t0=performance.now()};
+$('#prev').onclick=()=>{const on=FX.filter(f=>S.fxOn.has(f[0])),i=on.findIndex(f=>f[0]===S.fx);play(on[(i-1+on.length)%on.length][0]);t0=performance.now()};
+$('#hold').onclick=e=>{S.hold=!S.hold;e.currentTarget.textContent=S.hold?'▶ Resume':'❚❚ Hold this'};
+$('#openSettings').onclick=()=>{$('#settings').hidden=false};
+$('#openCal').onclick=()=>{$('#settings').hidden=true;$('#cal').hidden=false;$('#bs').hidden=true;setLeds(S.leds)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.scrim').hidden=true});
+document.querySelectorAll('.scrim').forEach(s=>s.onclick=e=>{if(e.target===s)s.hidden=true});
+function view(p){$('#control').hidden=p;$('#portal').hidden=!p;$('#vControl').setAttribute('aria-pressed',!p);$('#vPortal').setAttribute('aria-pressed',p)}
+$('#vControl').onclick=()=>view(false);$('#vPortal').onclick=()=>view(true);
+const NETS=[['HomeNet',4],['HomeNet-5G?',3],['Neighbour_2.4',2],['TP-Link_A41C',1]];
+$('#nets').innerHTML=NETS.map(([s,b])=>`<button class="net" data-s="${s}"><span class="ssid">${s}</span>🔒<span class="bars">${[4,7,10,14].map((h,i)=>`<i style="height:${h}px" class="${i<b?'':'off'}"></i>`).join('')}</span></button>`).join('');
+$('#nets').onclick=e=>{const b=e.target.closest('.net');if(b)$('#pickedNet').textContent=b.dataset.s};
+$('#connect').onclick=()=>{$('#result').hidden=false};
+
+filters($('#fxFilters'),['Twinkle','Fire','Festive','Movers','Waves','Calm'],'fxF',renderFx);
+filters($('#palFilters'),['Christmas','Warm','Cold','Colourful','Custom'],'palF',renderPal);
+renderGarlands();renderFx();renderPal();play(S.fx);requestAnimationFrame(loop);
+</script>

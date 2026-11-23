@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+node_modules/
+src/net/ui_gz.h
+*.bin
