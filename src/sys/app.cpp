@@ -354,7 +354,9 @@ void streamMeta(Print& out) {
             buf[k] = 0;
             out.print(buf);
         }
-        out.print(F("\",\"own\":"));
+        out.print(F("\",\"dix\":"));
+        out.print(fx::def(i).defIntensity);
+        out.print(F(",\"own\":"));
         out.print(fx::ownPalette(i) ? F("true}") : F("false}"));
     }
     out.print(F("],\"pal\":["));

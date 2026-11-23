@@ -34,6 +34,9 @@ button{cursor:pointer}
 .chip .n{font:12px var(--mono);color:var(--muted)}
 .slider{display:grid;grid-template-columns:84px 1fr 44px;align-items:center;gap:10px}
 .slider label{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.slider.d{grid-template-columns:84px 1fr 44px 34px}
+.dflt{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
+.dflt:disabled{opacity:.35;cursor:default}
 .slider output{font:13px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--bulb);height:28px;margin:0}
 .now,.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -143,8 +146,8 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
   </div>
 
   <section class="card" aria-label="Motion">
-    <div class="slider"><label for="speed">Speed</label><input id="speed" type="range" min="0" max="255"><output></output></div>
-    <div class="slider" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="255"><output></output></div>
+    <div class="slider d"><label for="speed">Speed</label><input id="speed" type="range" min="0" max="100" step="10"><output></output><button class="dflt" id="speedD" title="Default speed" aria-label="Default speed">↺</button></div>
+    <div class="slider d" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="100" step="10"><output></output><button class="dflt" id="ixD" title="Effect default" aria-label="Effect default">↺</button></div>
     <div class="switchrow"><span>Glitter<small>White sparks over any effect</small></span><button class="toggle" id="glitter" role="switch" aria-checked="false" aria-label="Glitter"></button></div>
     <div class="slider" id="gdRow" hidden><label for="gd">Sparks</label><input id="gd" type="range" min="1" max="255"><output></output></div>
     <div class="switchrow w"><span>Change scene<small>Picks from the ticked effects and palettes</small></span>
@@ -275,7 +278,14 @@ function slider(id,key,fmt,mk){
 addEventListener('pointerup',()=>$$('input[type=range]').forEach(e=>{if(e._down){e._down=false;e._t=Date.now()}}));
 addEventListener('pointercancel',()=>$$('input[type=range]').forEach(e=>e._down=false));
 function setSl(id,v){const el=$('#'+id);if(v==null||busy(el))return;el.value=v;el._show()}
-slider('bri','bri',fmtPct);slider('speed','speed',fmtPct);slider('ix','ix',fmtPct);slider('gd','gd',fmtPct);
+slider('bri','bri',fmtPct);slider('gd','gd',fmtPct);
+/* speed and intensity: 10 % steps on the page, 0..255 on the device; ↺ = default */
+const toDev=p=>Math.round(p*2.55),toPct=v=>Math.round(v/25.5)*10,pctFmt=p=>p+'%';
+slider('speed','speed',pctFmt,p=>({t:'set',speed:toDev(p)}));slider('ix','ix',pctFmt,p=>({t:'set',ix:toDev(p)}));
+const ixDef=()=>{const f=fxInfo(S.fx);return f.dix==null?128:f.dix};
+function setPct(id,v,def){const el=$('#'+id);if(v!=null&&!busy(el)){el.value=toPct(v);el._show()}$('#'+id+'D').disabled=v===def}
+$('#speedD').onclick=()=>{send({t:'set',speed:128});S.speed=128;setPct('speed',128,128)};
+$('#ixD').onclick=()=>{const d=ixDef();send({t:'set',ix:d});S.ix=d;setPct('ix',d,d)};
 
 /* ---------- palettes / effects helpers ---------- */
 function palInfo(id){
@@ -293,7 +303,7 @@ function applyState(m){
   const prevCustom=JSON.stringify(S.custom);delete m.t;Object.assign(S,m);
   $('#gName').textContent=S.name||'Garland';document.title=(S.name||'Garland');
   $('#power').setAttribute('aria-pressed',!!S.on);$('#now').classList.toggle('off',!S.on);
-  setSl('bri',S.bri);setSl('speed',S.speed);setSl('ix',S.ix);setSl('gd',S.gd);
+  setSl('bri',S.bri);setPct('speed',S.speed,128);setPct('ix',S.ix,ixDef());setSl('gd',S.gd);
   $('#glitter').setAttribute('aria-checked',!!S.glitter);$('#gdRow').hidden=!S.glitter;
   const r=$('#rot');if(document.activeElement!==r){const v=String(S.rot==null?0:S.rot);
     if(![].some.call(r.options,o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent='every '+Math.round(v/1000)+' s';r.appendChild(o)}r.value=v}
