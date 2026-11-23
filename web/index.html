@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,7 +8,8 @@
 <style>
 :root{--bg:#0d1412;--surface:#15201d;--raised:#1d2a26;--line:#2a3a35;--fg:#e9efe9;--muted:#93a59d;--bulb:#ffb347;--bulb-ink:#2a1700;--ok:#5fd38d;--warn:#ffcf5a;--danger:#ff6b5e;
 --display:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#f3f5f1;--surface:#fff;--raised:#eef1ec;--line:#d9dfd8;--fg:#18211e;--muted:#5d6d66;--bulb:#c96d00;--bulb-ink:#fff7ec;--ok:#1f8f52;--warn:#9a6a00;--danger:#c23a2e;color-scheme:light}}
+@media (prefers-color-scheme:light){:root[data-theme=auto]{--bg:#f3f5f1;--surface:#fff;--raised:#eef1ec;--line:#d9dfd8;--fg:#18211e;--muted:#5d6d66;--bulb:#c96d00;--bulb-ink:#fff7ec;--ok:#1f8f52;--warn:#9a6a00;--danger:#c23a2e;color-scheme:light}}
+:root[data-theme=light]{--bg:#f3f5f1;--surface:#fff;--raised:#eef1ec;--line:#d9dfd8;--fg:#18211e;--muted:#5d6d66;--bulb:#c96d00;--bulb-ink:#fff7ec;--ok:#1f8f52;--warn:#9a6a00;--danger:#c23a2e;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -32,13 +33,19 @@ button{cursor:pointer}
 .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .dot.off{background:var(--danger)}.dot.wait{background:var(--warn)}
 .chip .n{font:12px var(--mono);color:var(--muted)}
-.slider{display:grid;grid-template-columns:84px 1fr 44px;align-items:center;gap:10px}
-.slider label{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.slider.d{grid-template-columns:84px 1fr 44px 34px}
-.dflt{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
+.slider{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"l l o" "r r r";align-items:center;gap:2px 10px}
+.slider label{grid-area:l}.slider input{grid-area:r}.slider output{grid-area:o}.slider .dflt{grid-area:d}
+.slider label{font-size:15px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.slider.d{grid-template-areas:"l o d" "r r r"}
+.dflt{width:44px;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
 .dflt:disabled{opacity:.35;cursor:default}
-.slider output{font:13px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--bulb);height:28px;margin:0}
+.slider output{font:15px var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(var(--bulb),var(--bulb)) 0/var(--p) 100% no-repeat,var(--raised);border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--fg);border:4px solid var(--bulb);box-shadow:0 1px 4px #0006}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--raised);border:1px solid var(--line)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--bulb)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--fg);border:4px solid var(--bulb)}
 .now,.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .now .title{font:700 22px/1.1 var(--display);overflow-wrap:anywhere}
 .now .meta{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
@@ -193,6 +200,7 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
 <div class="scrim" id="set" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="row"><h3 id="setT">Settings</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
   <div>
+    <div class="listrow"><label for="sTheme">Theme</label><select class="select" id="sTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Like the phone</option></select></div>
     <div class="listrow"><label for="sName">Name</label><input class="inp" id="sName" maxlength="32" style="width:12em;text-align:left"></div>
     <div class="listrow"><span>LED count</span><span class="row"><span class="v" id="sLeds"></span><button class="ghost sm" id="openCal">Find</button></span></div>
     <div class="listrow"><label for="sOrder">Colour order<small class="note" style="display:block">Change it if red shows as green</small></label><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select></div>
@@ -262,6 +270,8 @@ function connect(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState>1)){wsTry=0;connect()}});
 
+const fill=el=>el.style.setProperty('--p',(el.value-el.min)/((el.max-el.min)||1)*100+'%');
+document.addEventListener('input',e=>{if(e.target.type==='range')fill(e.target)});
 /* ---------- sliders: throttle ≤10/s, final value on change, no fighting while dragging ---------- */
 const fmtPct=v=>Math.round(v/2.55)+'%';
 function busy(el){return el._down||Date.now()-(el._t||0)<1200}
@@ -269,7 +279,7 @@ function slider(id,key,fmt,mk){
   const el=$('#'+id),out=el.nextElementSibling;let last=0,tm=0;
   const msg=()=>mk?mk(+el.value):{t:'set',[key]:+el.value};
   const fire=()=>{last=Date.now();send(msg())};
-  el._show=()=>{if(out)out.textContent=fmt(+el.value)};
+  el._show=()=>{if(out)out.textContent=fmt(+el.value);fill(el)};
   el.addEventListener('pointerdown',()=>el._down=true);
   el.addEventListener('input',()=>{el._t=Date.now();el._show();clearTimeout(tm);const d=Date.now()-last;if(d>=100)fire();else tm=setTimeout(fire,100-d)});
   el.addEventListener('change',()=>{clearTimeout(tm);el._t=Date.now();el._down=false;fire()});
@@ -421,6 +431,9 @@ $$('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeShee
 addEventListener('keydown',e=>{if(e.key==='Escape')$$('.scrim').forEach(s=>{if(!s.hidden)closeSheet(s)})});
 $('#openSet').onclick=()=>{$('#set').hidden=false;loadWifi()};
 $('#sName').onchange=e=>{const v=e.target.value.trim();if(v)send({t:'set',name:v})};
+(()=>{let t='dark';try{t=localStorage.getItem('theme')||'dark'}catch(_){}
+  const set=v=>{document.documentElement.dataset.theme=v;$('#sTheme').value=v;const m=document.querySelector('meta[name=theme-color]');m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
+  set(t);$('#sTheme').onchange=e=>{set(e.target.value);try{localStorage.setItem('theme',e.target.value)}catch(_){}}})();
 $('#sOrder').onchange=e=>send({t:'set',order:e.target.value});
 $('#sLimit').onchange=e=>{const v=Math.max(0,Math.round(+e.target.value||0));send({t:'set',limit:v})};
 $('#chWifi').onclick=()=>{$('#set').hidden=true;portal(false)};
@@ -432,7 +445,7 @@ function loadWifi(){api('/api/wifi').then(w=>{W=w;$('#sWifi').textContent=w.conn
 /* ---------- LED count finder ---------- */
 const MAXL=()=>M.maxLeds||600;
 let calN=0,bs=null,calLast=0,calTm=0;
-function calSet(n,quiet){calN=Math.max(1,Math.min(MAXL(),n|0));$('#calN').textContent=calN;$('#calR').value=calN;$('#calSave').textContent='Save '+calN+' LEDs';
+function calSet(n,quiet){calN=Math.max(1,Math.min(MAXL(),n|0));$('#calN').textContent=calN;$('#calR').value=calN;fill($('#calR'));$('#calSave').textContent='Save '+calN+' LEDs';
   clearTimeout(calTm);const d=Date.now()-calLast,f=()=>{calLast=Date.now();send({t:'calib',n:calN})};if(d>=100)f();else calTm=setTimeout(f,100-d);
   if(!quiet)bsReset()}
 function bsReset(){bs={lo:1,hi:MAXL(),q:0};$('#bsInfo').textContent='Answer to narrow it down: about '+Math.ceil(Math.log2(MAXL()))+' taps.'}
