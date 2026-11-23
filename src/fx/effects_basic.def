@@ -1,0 +1,3 @@
+// Simple built-ins (src/fx/effects/fx_basic.cpp)
+EFFECT(solid,    fxSolid,    "Solid@;",            rainbow, 128)
+EFFECT(gradient, fxGradient, "Gradient@Stretch;",  rainbow, 128)

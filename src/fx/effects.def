@@ -1,0 +1,10 @@
+// THE effect registry. One line per effect; order = order on the web page.
+//
+//   EFFECT(id, function, "Name@<intensity label>;<flags>", default_palette_id, default_intensity)
+//
+// id is stored in settings: never rename one. Flags: p = own colours (palette ignored),
+// r = sets fx.busy mid-cycle. Each group lives in its own file so they can grow independently.
+#include "fx/effects_basic.def"
+#include "fx/effects_legacy.def"
+#include "fx/effects_batch1.def"
+#include "fx/effects_batch2.def"

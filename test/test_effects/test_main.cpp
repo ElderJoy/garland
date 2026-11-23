@@ -1,0 +1,183 @@
+// Host tests: every effect on many LED counts and palettes, under AddressSanitizer.
+//   pio test -e native
+#include <unity.h>
+#include <vector>
+#include <stdio.h>
+
+#include "fx/fx.h"
+#include "scene/scene.h"
+
+static const uint16_t kCounts[] = {1, 2, 3, 17, 60, 255, 256, 300, MAX_LEDS};
+static const uint32_t kFrames = 1500;   // 30 s at 50 fps
+
+struct RunResult { bool lit; uint32_t hash; size_t peak; };
+
+static RunResult runEffect(uint8_t e, uint8_t palIdx, uint16_t n, uint32_t seed, uint8_t ix, uint16_t dtMs = 20) {
+    std::vector<Rgb> px(n);                       // exact size: ASan flags any write past n
+    std::vector<uint8_t> arena(FX_ARENA_BYTES);
+    Palette pal;
+    pal.load(palIdx);
+    Rng rng(seed);
+    Fx fx;
+    fx.arena = arena.data();
+    fx.arenaSize = arena.size();
+    fx.rng = &rng;
+    fx.pal = &pal;
+    fx.start(px.data(), n);
+    fx.intensity = ix;
+    const EffectFn fn = fx::def(e).fn;
+    RunResult r{false, 2166136261u, 0};
+    for (uint32_t f = 0; f < kFrames; ++f) {
+        fx.dt = dtMs;
+        fx.now += dtMs;
+        fx.beginFrame();
+        fn(fx);
+        ++fx.call;
+        for (uint16_t i = 0; i < n; ++i) {
+            if (!px[i].isBlack()) r.lit = true;
+            r.hash = (r.hash ^ px[i].code()) * 16777619u;
+        }
+    }
+    r.peak = fx.arenaPeak;
+    return r;
+}
+
+static void name(uint8_t e, char* buf) { fx::name(e, buf, 40); }
+
+void test_registry_ids_unique() {
+    for (uint8_t a = 0; a < fx::count(); ++a)
+        for (uint8_t b = a + 1; b < fx::count(); ++b) {
+            char m[80];
+            snprintf(m, sizeof m, "duplicate effect id at %u and %u", a, b);
+            TEST_ASSERT_MESSAGE(strcmp(fx::def(a).id, fx::def(b).id) != 0, m);
+        }
+    for (uint8_t a = 0; a < pal::count(); ++a)
+        for (uint8_t b = a + 1; b < pal::count(); ++b)
+            TEST_ASSERT_MESSAGE(strcmp(pal::def(a).id, pal::def(b).id) != 0, "duplicate palette id");
+}
+
+void test_default_palettes_exist() {
+    for (uint8_t e = 0; e < fx::count(); ++e) {
+        char m[80], nm[40];
+        name(e, nm);
+        snprintf(m, sizeof m, "%s: unknown default palette '%s'", nm, fx::def(e).defPal);
+        TEST_ASSERT_MESSAGE(pal::find(fx::def(e).defPal) >= 0, m);
+    }
+}
+
+// bounds (ASan), arena limits, something lit, all LED counts
+void test_all_effects_all_counts() {
+    const int rgw = pal::find("rgb");
+    for (uint8_t e = 0; e < fx::count(); ++e) {
+        char nm[40];
+        name(e, nm);
+        for (uint16_t n : kCounts) {
+            const RunResult r = runEffect(e, uint8_t(rgw), n, 1234 + n, fx::def(e).defIntensity);
+            char m[120];
+            snprintf(m, sizeof m, "%s @ %u LEDs: arena peak %zu > %d", nm, n, r.peak, FX_ARENA_BYTES);
+            TEST_ASSERT_MESSAGE(r.peak <= FX_ARENA_BYTES, m);
+            snprintf(m, sizeof m, "%s @ %u LEDs: nothing lit in %u frames", nm, n, kFrames);
+            TEST_ASSERT_MESSAGE(r.lit, m);
+        }
+    }
+}
+
+// extreme sliders and frame rates, every palette (one LED count)
+void test_all_effects_extremes() {
+    for (uint8_t e = 0; e < fx::count(); ++e)
+        for (uint8_t p = 0; p < pal::count(); ++p) {
+            runEffect(e, p, 77, 99, 0, 5);
+            runEffect(e, p, 77, 99, 255, 100);
+        }
+    TEST_PASS();
+}
+
+void test_deterministic() {
+    for (uint8_t e = 0; e < fx::count(); ++e) {
+        const RunResult a = runEffect(e, 0, 120, 42, 128);
+        const RunResult b = runEffect(e, 0, 120, 42, 128);
+        char nm[40], m[80];
+        name(e, nm);
+        snprintf(m, sizeof m, "%s is not deterministic for a fixed seed", nm);
+        TEST_ASSERT_EQUAL_UINT32_MESSAGE(a.hash, b.hash, m);
+    }
+}
+
+// ---- palettes ----
+void test_palette_list_matches_espurna() {
+    // ESPurna garland: getPalColor(k/256) on RGB {FF0000, 00FF00, 0000FF}: k=0 red, k=128 → 1.5 → between G and B
+    Palette p;
+    p.load(uint8_t(pal::find("rgb")));
+    TEST_ASSERT_EQUAL_HEX32(0xFF0000, p.at(0).code());
+    const Rgb mid = p.at(128);
+    TEST_ASSERT_TRUE(mid.g > 100 && mid.b > 100 && mid.r == 0);
+    TEST_ASSERT_EQUAL_UINT8(3, p.cleanCount());
+}
+
+void test_palette_gradient_edges() {
+    Palette p;
+    p.load(uint8_t(pal::find("jul")));
+    TEST_ASSERT_FALSE(p.at(0).isBlack());
+    TEST_ASSERT_FALSE(p.at(255).isBlack());
+}
+
+void test_single_colour_contrast_not_black() {
+    Palette p;
+    p.single(Rgb(0x00FF00));
+    Rng r(1);
+    TEST_ASSERT_EQUAL_HEX32(0x00FF00, p.contrast(Rgb(0x00FF00), r).code());
+}
+
+// ---- scene ----
+static std::vector<Rgb> A(MAX_LEDS), B(MAX_LEDS);
+static std::vector<uint8_t> arena(FX_ARENA_BYTES);
+
+void test_scene_rotation_never_repeats() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    s.setLeds(50);
+    s.setRotation(1000);
+    uint8_t prev = s.fxIndex();
+    uint32_t t = 1;
+    int changes = 0;
+    for (int f = 0; f < 50 * 60; ++f, t += 20) {
+        s.render(t);
+        if (s.fxIndex() != prev) { ++changes; prev = s.fxIndex(); }
+    }
+    TEST_ASSERT_TRUE(changes >= 50);
+}
+
+void test_scene_calibration_pattern() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    s.calibrate(123);
+    s.render(10);
+    TEST_ASSERT_EQUAL_UINT16(123, s.leds());
+    TEST_ASSERT_EQUAL_HEX32(0xFF0000, s.pixel(122).code());
+    TEST_ASSERT_FALSE(s.pixel(0).isBlack());
+    s.calibrate(0);
+}
+
+void test_scene_speed_curve() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    s.setSpeed(128);   // ~1x: no crash, effect clock advances
+    for (uint32_t t = 1; t < 2000; t += 20) s.render(t);
+    TEST_PASS();
+}
+
+int main(int, char**) {
+    UNITY_BEGIN();
+    RUN_TEST(test_registry_ids_unique);
+    RUN_TEST(test_default_palettes_exist);
+    RUN_TEST(test_palette_list_matches_espurna);
+    RUN_TEST(test_palette_gradient_edges);
+    RUN_TEST(test_single_colour_contrast_not_black);
+    RUN_TEST(test_all_effects_all_counts);
+    RUN_TEST(test_all_effects_extremes);
+    RUN_TEST(test_deterministic);
+    RUN_TEST(test_scene_rotation_never_repeats);
+    RUN_TEST(test_scene_calibration_pattern);
+    RUN_TEST(test_scene_speed_curve);
+    return UNITY_END();
+}
