@@ -9,5 +9,6 @@ namespace audio {
 void loop();
 const AudioFrame& frame();
 bool active();          // a packet within the last second
+void feed(const uint8_t* p, size_t len);   // a packet from a page's microphone (WebSocket binary frame)
 
 }  // namespace audio

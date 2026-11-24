@@ -53,6 +53,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .off .strip,.off .title{opacity:.35}
 .snd{font:600 13px/1 var(--body);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);vertical-align:middle;white-space:nowrap}
 .snd.on{border-color:var(--ok);color:var(--ok)}
+.miclvl{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.miclvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .05s}
+.michelp ol{margin:6px 0 0;padding-left:20px}.michelp li{margin:4px 0}.michelp .inp{width:100%;text-align:left;margin-top:4px}
 .timer{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 .timer i{display:block;height:100%;width:0;background:var(--bulb);transition:width .25s linear}
 .now .row button{flex:1;min-width:0;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--raised);white-space:nowrap}
@@ -193,6 +195,16 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
     <div class="sets" id="sets"></div>
   </section>
 
+  <section aria-label="Sound" data-ia="sound">
+    <div class="sechead"><h2 data-i="sound">Sound</h2><span class="snd" id="sndState"></span></div>
+    <div class="card">
+      <div class="switchrow"><span><span data-i="micUse">This phone's microphone</span><small data-i="micUseD">Keep this page open and the screen on</small></span><button class="toggle" id="mic" role="switch" aria-checked="false" data-ia="micUse"></button></div>
+      <div class="miclvl" id="micLvl" hidden><i></i></div>
+      <div class="note michelp" id="micHelp" hidden></div>
+    </div>
+    <div class="grid" id="sndGrid"></div>
+  </section>
+
   <section aria-label="Effects" data-ia="effects">
     <div class="sechead"><h2 data-i="effects">Effects</h2><span class="count" id="fxCount"></span></div>
     <div class="filters" id="fxF"><button data-f="all" aria-pressed="true" data-i="all">All</button><button data-f="on" aria-pressed="false" data-i="inRot">In rotation</button><button data-f="off" aria-pressed="false" data-i="notRot">Not in rotation</button><input class="search" id="fxQ" type="search" placeholder="Search" aria-label="Search effects" data-ip="search" data-ia="searchFx"></div>
@@ -307,7 +319,7 @@ chScene:'Change scene',chSceneD:'Picks from the ticked effects and palettes',rot
 quickSets:'Quick sets',quickSetsD:'one tap fills the scene change',effects:'Effects',all:'All',inRot:'In rotation',notRot:'Not in rotation',search:'Search',searchFx:'Search effects',
 order:'Order',look:'Look',mood:'Mood',lit:'Lit',any:'Any',
 s_calm:'Calm → busy',s_busy:'Busy → calm',s_az:'A–Z',s_orig:'Original',
-l_st:'Still',l_wv:'Waves',l_tw:'Twinkle',l_mv:'Moving',l_fi:'Fire & water',l_bu:'Bursts',l_so:'Sound',snd_on:'♪ sound',snd_off:'♪ no sound source',snd_hint:'Sound effects need a sender on the same Wi-Fi (WLED Audio Sync), e.g. a WLED device with a microphone',
+sound:'Sound',micUse:'This phone\'s microphone',micUseD:'Keep this page open and the screen on',srcPhone:'♪ this phone',micDenied:'Microphone permission was refused. Allow it in the browser\'s site settings (the icon left of the address), then turn the switch on again.',micErr:'Microphone error: {e}',micInsecure:'The browser gives the microphone only to secure pages, and this page is plain http. One-time setup in Chrome on Android:<ol><li>Copy this into the address bar and open it:<input class="inp cp" readonly value="chrome://flags/#unsafely-treat-insecure-origin-as-secure"></li><li>Set it to <b>Enabled</b> and paste into its text box:<input class="inp cp" readonly value="{o}"></li><li>Tap <b>Relaunch</b>, open this page again and turn the switch on.</li></ol>iPhone and iPad do not allow this; use the PC sender there.',copied:'Copied',l_st:'Still',l_wv:'Waves',l_tw:'Twinkle',l_mv:'Moving',l_fi:'Fire & water',l_bu:'Bursts',l_so:'Sound',snd_on:'♪ sound',snd_off:'♪ no sound source',snd_hint:'Sound effects need a sender on the same Wi-Fi (WLED Audio Sync), e.g. a WLED device with a microphone',
 m_cz:'Cozy',m_xm:'Christmas',m_pt:'Party',m_sp:'Spooky',m_fn:'Funny',lit_full:'Whole strip',lit_d:'Dots on dark',
 lv1:'Calm',lv2:'Gentle',lv3:'Lively',lv4:'Fast',lv5:'Chaotic',lvd1:'still and slow waves',lvd2:'soft twinkles and drifts',lvd3:'steady motion',lvd4:'quick and sharp',lvd5:'bursts and chaos',
 set_evening:'Calm evening',set_cozy:'Cozy',set_xmascalm:'Quiet Christmas',set_xmas:'Christmas',set_twinkle:'Twinkles',set_waves:'Slow waves',set_night:'Night dots',set_party:'Party',set_spooky:'Spooky',set_funny:'Funny',set_all:'Everything',
@@ -347,7 +359,7 @@ chScene:'Зміна сцени',chSceneD:'Обирає з позначених �
 quickSets:'Готові набори',quickSetsD:'зміна сцен одним дотиком',effects:'Ефекти',all:'Усі',inRot:'Обрані',notRot:'Не обрані',search:'Пошук',searchFx:'Пошук ефектів',
 order:'Порядок',look:'Вигляд',mood:'Настрій',lit:'Світіння',any:'Усі',
 s_calm:'Спокійні → жваві',s_busy:'Жваві → спокійні',s_az:'А–Я',s_orig:'Як у прошивці',
-l_st:'Статичні',l_wv:'Хвилі',l_tw:'Мерехтіння',l_mv:'Рух',l_fi:'Вогонь і вода',l_bu:'Спалахи',l_so:'Звук',snd_on:'♪ звук',snd_off:'♪ немає джерела звуку',snd_hint:'Звуковим ефектам потрібен передавач у тій самій Wi-Fi мережі (WLED Audio Sync), напр. пристрій WLED з мікрофоном',
+sound:'Звук',micUse:'Мікрофон цього телефона',micUseD:'Тримайте сторінку відкритою, а екран увімкненим',srcPhone:'♪ цей телефон',micDenied:'Доступ до мікрофона заборонено. Дозвольте його в налаштуваннях сайту в браузері (значок ліворуч від адреси) і знову увімкніть перемикач.',micErr:'Помилка мікрофона: {e}',micInsecure:'Браузер дає мікрофон лише захищеним сторінкам, а ця сторінка — звичайний http. Одноразове налаштування в Chrome на Android:<ol><li>Скопіюйте це в адресний рядок і відкрийте:<input class="inp cp" readonly value="chrome://flags/#unsafely-treat-insecure-origin-as-secure"></li><li>Оберіть <b>Enabled</b> і вставте в текстове поле:<input class="inp cp" readonly value="{o}"></li><li>Натисніть <b>Relaunch</b>, знову відкрийте цю сторінку й увімкніть перемикач.</li></ol>iPhone та iPad цього не дозволяють; там користуйтеся передавачем з ПК.',copied:'Скопійовано',l_st:'Статичні',l_wv:'Хвилі',l_tw:'Мерехтіння',l_mv:'Рух',l_fi:'Вогонь і вода',l_bu:'Спалахи',l_so:'Звук',snd_on:'♪ звук',snd_off:'♪ немає джерела звуку',snd_hint:'Звуковим ефектам потрібен передавач у тій самій Wi-Fi мережі (WLED Audio Sync), напр. пристрій WLED з мікрофоном',
 m_cz:'Затишок',m_xm:'Різдво',m_pt:'Вечірка',m_sp:'Моторошне',m_fn:'Кумедні',lit_full:'Уся стрічка',lit_d:'Вогники в темряві',
 lv1:'Спокійні',lv2:'М’які',lv3:'Жваві',lv4:'Швидкі',lv5:'Хаотичні',lvd1:'нерухомі та повільні хвилі',lvd2:'м’яке мерехтіння й плавний рух',lvd3:'рівний рух',lvd4:'швидкі й різкі',lvd5:'спалахи й хаос',
 set_evening:'Тихий вечір',set_cozy:'Затишок',set_xmascalm:'Тихе Різдво',set_xmas:'Різдво',set_twinkle:'Мерехтіння',set_waves:'Повільні хвилі',set_night:'Нічні вогники',set_party:'Вечірка',set_spooky:'Моторошно',set_funny:'Кумедні',set_all:'Усе',
@@ -387,7 +399,7 @@ chScene:'Смена сцены',chSceneD:'Выбирает из отмеченн
 quickSets:'Готовые наборы',quickSetsD:'смена сцен одним касанием',effects:'Эффекты',all:'Все',inRot:'Выбранные',notRot:'Не выбранные',search:'Поиск',searchFx:'Поиск эффектов',
 order:'Порядок',look:'Вид',mood:'Настроение',lit:'Свечение',any:'Все',
 s_calm:'Спокойные → активные',s_busy:'Активные → спокойные',s_az:'А–Я',s_orig:'Как в прошивке',
-l_st:'Статичные',l_wv:'Волны',l_tw:'Мерцание',l_mv:'Движение',l_fi:'Огонь и вода',l_bu:'Вспышки',l_so:'Звук',snd_on:'♪ звук',snd_off:'♪ нет источника звука',snd_hint:'Звуковым эффектам нужен передатчик в той же Wi-Fi сети (WLED Audio Sync), напр. устройство WLED с микрофоном',
+sound:'Звук',micUse:'Микрофон этого телефона',micUseD:'Держите страницу открытой, а экран включённым',srcPhone:'♪ этот телефон',micDenied:'Доступ к микрофону запрещён. Разрешите его в настройках сайта в браузере (значок слева от адреса) и снова включите переключатель.',micErr:'Ошибка микрофона: {e}',micInsecure:'Браузер даёт микрофон только защищённым страницам, а эта страница — обычный http. Однократная настройка в Chrome на Android:<ol><li>Скопируйте это в адресную строку и откройте:<input class="inp cp" readonly value="chrome://flags/#unsafely-treat-insecure-origin-as-secure"></li><li>Выберите <b>Enabled</b> и вставьте в текстовое поле:<input class="inp cp" readonly value="{o}"></li><li>Нажмите <b>Relaunch</b>, снова откройте эту страницу и включите переключатель.</li></ol>iPhone и iPad этого не позволяют; там используйте передатчик с ПК.',copied:'Скопировано',l_st:'Статичные',l_wv:'Волны',l_tw:'Мерцание',l_mv:'Движение',l_fi:'Огонь и вода',l_bu:'Вспышки',l_so:'Звук',snd_on:'♪ звук',snd_off:'♪ нет источника звука',snd_hint:'Звуковым эффектам нужен передатчик в той же Wi-Fi сети (WLED Audio Sync), напр. устройство WLED с микрофоном',
 m_cz:'Уют',m_xm:'Новый год',m_pt:'Вечеринка',m_sp:'Жуткое',m_fn:'Забавные',lit_full:'Вся лента',lit_d:'Огоньки в темноте',
 lv1:'Спокойные',lv2:'Мягкие',lv3:'Живые',lv4:'Быстрые',lv5:'Хаотичные',lvd1:'неподвижные и медленные волны',lvd2:'мягкое мерцание и плавный дрейф',lvd3:'ровное движение',lvd4:'быстрые и резкие',lvd5:'вспышки и хаос',
 set_evening:'Тихий вечер',set_cozy:'Уют',set_xmascalm:'Тихий Новый год',set_xmas:'Новый год',set_twinkle:'Мерцание',set_waves:'Медленные волны',set_night:'Ночные огоньки',set_party:'Вечеринка',set_spooky:'Жутко',set_funny:'Забавные',set_all:'Всё',
@@ -460,6 +472,7 @@ function connect(){
   const s=MOCK?new Mock.WS(host):new WebSocket('ws://'+host+':81/');
   ws=s;setDot('wait');
   s.onopen=()=>{wsTry=0;setDot('on')};
+  s.binaryType='arraybuffer';
   s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.t==='state')applyState(m);else if(m.t==='peers')setPeers(m.list||[])};
   s.onclose=()=>{if(ws!==s)return;setDot('off');wsTimer=setTimeout(connect,Math.min(15000,500*Math.pow(2,wsTry++))+Math.random()*300)};
@@ -548,7 +561,7 @@ setInterval(tick,250);
 /* ---------- effects grid ---------- */
 /* effect tags (firmware effects.def): "<level><look> [d] [cz xm pt sp]" */
 /* chip rows: tag → dictionary key prefix */
-const LOOK=['st','wv','tw','mv','fi','bu','so'],MOOD=['cz','xm','pt','sp','fn'],LIT=['full','d'],SORT=['calm','busy','az','orig'];
+const LOOK=['st','wv','tw','mv','fi','bu'],MOOD=['cz','xm','pt','sp','fn'],LIT=['full','d'],SORT=['calm','busy','az','orig'];
 const mapOf=(ks,p)=>{const o={};ks.forEach(k=>o[k]=t(p+k));return o};
 function tagsOf(f){if(f._t)return f._t;const w=String(f.tags||'').split(' ').filter(Boolean),h=w[0]||'3mv';
   return f._t={lvl:+h[0]||3,look:h.slice(1),d:w.indexOf('d')>=0,moods:w.slice(1).filter(x=>has(MOOD,x))}}
@@ -566,7 +579,8 @@ const SETS=[
   {id:'spooky',rule:{mood:'sp'},pal:['warm']},
   {id:'funny',rule:{mood:'fn'},pal:null},
   {id:'all',rule:{},pal:null}];
-const setLists=st=>({fx:M.fx.filter(f=>match(f,st.rule)).map(f=>f.id),pal:M.pal.filter(p=>!st.pal||has(st.pal,p.group)).map(p=>p.id)});
+const isSnd=f=>tagsOf(f).look==='so';
+const setLists=st=>({fx:M.fx.filter(f=>!isSnd(f)&&match(f,st.rule)).map(f=>f.id),pal:M.pal.filter(p=>!st.pal||has(st.pal,p.group)).map(p=>p.id)});
 const sameSet=(a,b)=>a.length===(b||[]).length&&a.every(x=>has(b,x));
 function renderSets(){if(!M.fx.length)return;
   $('#sets').innerHTML=SETS.map(st=>{const l=setLists(st);return `<button class="set" data-s="${st.id}" aria-pressed="${sameSet(l.fx,S.fxOn)&&sameSet(l.pal,S.palOn)}"><b>${esc(t('set_'+st.id))}</b><small>${pl('nFx',l.fx.length)} · ${pl('nPal',l.pal.length)}</small></button>`}).join('')}
@@ -579,9 +593,11 @@ function chipRow(sel,key,map,anyLabel){
 function chipRows(){chipRow('#fxSort','sort',mapOf(SORT,'s_'));chipRow('#fxLook','look',mapOf(LOOK,'l_'),t('any'));chipRow('#fxMood','mood',mapOf(MOOD,'m_'),t('any'));chipRow('#fxLit','lit',mapOf(LIT,'lit_'),t('any'))}
 chipRows();
 const dots=n=>'<span class="lvl" title="'+t('lv'+n)+'">'+'●'.repeat(n)+'<i>'+'●'.repeat(5-n)+'</i></span>';
+function fxCard(f,grouped){const tg=tagsOf(f);
+  return `<div class="fx" role="button" tabindex="0" data-id="${esc(f.id)}"><span class="name">${esc(f.name)}</span><span class="tag">${grouped?'':dots(tg.lvl)+' '}${esc(has(LOOK,tg.look)?t('l_'+tg.look):'')}${tg.d?' · '+t('dots'):''}${f.own?' · '+t('own'):''}</span><span class="tick" role="checkbox" tabindex="0" aria-label="${esc(t('inRotA',{name:f.name}))}"></span></div>`}
 function renderFx(){
   const q=UI.q.toLowerCase(),on=S.fxOn||[];
-  let list=M.fx.map((f,i)=>(f._i=i,f)).filter(f=>(UI.fxF==='all'||(UI.fxF==='on')===has(on,f.id))&&(!q||f.name.toLowerCase().indexOf(q)>=0)&&match(f,UI));
+  let list=M.fx.map((f,i)=>(f._i=i,f)).filter(f=>!isSnd(f)&&(UI.fxF==='all'||(UI.fxF==='on')===has(on,f.id))&&(!q||f.name.toLowerCase().indexOf(q)>=0)&&match(f,UI));
   const L=f=>tagsOf(f).lvl;
   if(UI.sort==='calm')list.sort((a,b)=>L(a)-L(b)||a._i-b._i);
   else if(UI.sort==='busy')list.sort((a,b)=>L(b)-L(a)||a._i-b._i);
@@ -589,15 +605,17 @@ function renderFx(){
   const grouped=UI.sort==='calm'||UI.sort==='busy';let last=0,h='';
   list.forEach(f=>{const tg=tagsOf(f);
     if(grouped&&tg.lvl!==last){last=tg.lvl;h+=`<div class="ghead">${dots(tg.lvl)} ${t('lv'+tg.lvl)}<small>${t('lvd'+tg.lvl)}</small></div>`}
-    h+=`<div class="fx" role="button" tabindex="0" data-id="${esc(f.id)}"><span class="name">${esc(f.name)}</span><span class="tag">${grouped?'':dots(tg.lvl)+' '}${esc(has(LOOK,tg.look)?t('l_'+tg.look):'')}${tg.d?' · '+t('dots'):''}${f.own?' · '+t('own'):''}</span><span class="tick" role="checkbox" tabindex="0" aria-label="${esc(t('inRotA',{name:f.name}))}"></span></div>`});
+    h+=fxCard(f,grouped)});
   $('#fxGrid').innerHTML=h||'<p class="note">'+t('noMatch')+'</p>';
+  $('#sndGrid').innerHTML=M.fx.filter(isSnd).map(f=>fxCard(f,false)).join('');
   markGrids();
 }
 function markGrids(){
-  $$('#fxGrid .fx').forEach(e=>{const id=e.dataset.id;e.classList.toggle('playing',id===S.fx);e.lastChild.setAttribute('aria-checked',has(S.fxOn,id))});
+  $$('#fxGrid .fx,#sndGrid .fx').forEach(e=>{const id=e.dataset.id;e.classList.toggle('playing',id===S.fx);e.lastChild.setAttribute('aria-checked',has(S.fxOn,id))});
   $$('#palGrid .pal[data-id]').forEach(e=>{const id=e.dataset.id;e.classList.toggle('playing',id===S.pal);const t=e.querySelector('.tick');if(t)t.setAttribute('aria-checked',has(S.palOn,id))});
   const sc=$('#palGrid [data-id=color] input');if(sc&&S.color&&document.activeElement!==sc&&!busy(sc))sc.value='#'+S.color;
-  $('#fxCount').textContent=M.fx.length?t('fxCount',{a:(S.fxOn||[]).length,b:M.fx.length}):'';
+  {const g=M.fx.filter(f=>!isSnd(f));$('#fxCount').textContent=g.length?t('fxCount',{a:g.filter(f=>has(S.fxOn,f.id)).length,b:g.length}):''}
+  sndState();
   $('#palCount').textContent=M.pal.length?t('palCount',{a:(S.palOn||[]).length}):'';
   renderSets();
 }
@@ -605,16 +623,53 @@ function gridClick(e,isFx){
   const card=e.target.closest('[data-id]');if(!card||e.target.closest('input'))return;
   const id=card.dataset.id,k=isFx?'fxOn':'palOn';
   if(e.target.closest('.tick')){const a=toggle(S[k]||[],id);if(send({t:'set',[k]:a})){S[k]=a;if(isFx&&UI.fxF!=='all')renderFx();else markGrids()}return}
-  if(isFx){if(send({t:'set',fx:id})){S.fx=id;applyState({})}}
+  if(isFx){const hold=isSnd(fxInfo(id));if(send(hold?{t:'set',fx:id,hold:true}:{t:'set',fx:id})){S.fx=id;if(hold)S.hold=true;applyState({})}}
   else if(card.classList.contains('add'))openCustom();
   else if(id==='color')openColor();
   else if(send({t:'set',pal:id})){S.pal=id;applyState({})}
 }
 function keyAct(e){if(e.key==='Enter'||e.key===' '){if(e.target.matches('input'))return;e.preventDefault();e.target.click()}}
-$('#fxGrid').onclick=e=>gridClick(e,true);$('#palGrid').onclick=e=>gridClick(e,false);
+$('#fxGrid').onclick=$('#sndGrid').onclick=e=>gridClick(e,true);$('#sndGrid').onkeydown=keyAct;$('#palGrid').onclick=e=>gridClick(e,false);
 $('#fxGrid').onkeydown=$('#palGrid').onkeydown=keyAct;
 $('#fxF').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.fxF=b.dataset.f;$$('#fxF button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFx()};
 $('#fxQ').oninput=e=>{UI.q=e.target.value.trim();renderFx()};
+
+/* ---------- sound: this phone's microphone → WLED Audio Sync packets over the WebSocket ---------- */
+var MIC={on:false};
+function sndState(){const e=$('#sndState');if(!e)return;e.classList.toggle('on',!!S.audio);
+  e.textContent=S.audio?(MIC.on?t('srcPhone'):t('snd_on')):t('snd_off');e.title=S.audio?'':t('snd_hint')}
+function micHelp(html){const h=$('#micHelp');h.hidden=!html;h.innerHTML=html||''}
+$('#micHelp').onclick=e=>{const i=e.target.closest('input.cp');if(!i)return;i.select();try{if(document.execCommand('copy'))toast(t('copied'))}catch(_){}};
+async function micStart(){
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micHelp(t('micInsecure',{o:esc(location.origin)+(location.hostname!==host?','+esc('http://'+host):'')}));return false}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){micHelp(e&&e.name==='NotAllowedError'?t('micDenied'):esc(t('micErr',{e:e&&e.message||e})));return false}
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  const an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(st).connect(an);
+  const N=an.fftSize,hz=ctx.sampleRate/N,edge=i=>60*Math.pow(10000/60,i/16),bins=[];
+  for(let i=0;i<16;i++){const a=Math.max(1,Math.round(edge(i)/hz));bins.push([a,Math.max(a+1,Math.round(edge(i+1)/hz))])}
+  Object.assign(MIC,{on:true,st,ctx,an,bins,hz,td:new Float32Array(N),fd:new Float32Array(N/2),env:1e-3,benv:1e-4,smooth:0,bavg:0,last:0,n:0});
+  MIC.timer=setInterval(micTick,25);micLock();micHelp('');$('#micLvl').hidden=false;return true}
+/* same maths as tools/audio_sender.py --mic: automatic gain, 16 log bands 60 Hz … 10 kHz, bass beat */
+function micTick(){const m=MIC,td=m.td,fd=m.fd;m.an.getFloatTimeDomainData(td);m.an.getFloatFrequencyData(fd);
+  let q=0;for(let i=0;i<td.length;i++)q+=td[i]*td[i];const rms=Math.sqrt(q/td.length);
+  m.env=Math.max(rms,m.env*0.998,2e-3);const raw=rms>1e-4?Math.min(255,240*rms/m.env):0;m.smooth=m.smooth*0.8+raw*0.2;
+  const lin=m.bins.map(([a,b])=>{let v=0;for(let i=a;i<b&&i<fd.length;i++)v+=Math.pow(10,fd[i]/20);return v/(b-a)});
+  m.benv=Math.max(Math.max.apply(null,lin),m.benv*0.998,1e-4);
+  const bands=lin.map(v=>Math.max(0,Math.min(255,255+128*Math.log10(Math.max(v,1e-9)/m.benv))));
+  const bass=(bands[0]+bands[1]+bands[2])/3,now=performance.now(),peak=bass>m.bavg*1.35+8&&now-m.last>150;
+  if(peak)m.last=now;m.bavg=m.bavg*0.95+bass*0.05;
+  let k=1;for(let i=2;i<fd.length;i++)if(fd[i]>fd[k])k=i;
+  const b=new ArrayBuffer(44),v=new DataView(b),u=new Uint8Array(b);u.set([48,48,48,48,50,0]);
+  v.setFloat32(8,raw,true);v.setFloat32(12,m.smooth,true);u[16]=peak?1:0;u[17]=m.n++&255;
+  let sum=0;bands.forEach((x,i)=>{u[18+i]=x|0;sum+=x|0});v.setFloat32(36,sum,true);v.setFloat32(40,k*m.hz,true);
+  if(ws&&ws.readyState===1&&ws.bufferedAmount<2048)ws.send(b);
+  $('#micLvl i').style.width=(m.smooth/2.55)+'%'}
+async function micLock(){try{if(MIC.on&&navigator.wakeLock&&!document.hidden)MIC.lock=await navigator.wakeLock.request('screen')}catch(_){}}
+function micStop(){clearInterval(MIC.timer);try{MIC.st.getTracks().forEach(x=>x.stop());MIC.ctx.close()}catch(_){}try{MIC.lock&&MIC.lock.release()}catch(_){}
+  MIC.on=false;$('#micLvl').hidden=true;$('#mic').setAttribute('aria-checked',false);sndState()}
+$('#mic').onclick=async()=>{if(MIC.on)return micStop();$('#mic').setAttribute('aria-checked',true);if(!await micStart())$('#mic').setAttribute('aria-checked',false);sndState()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)micLock()});
 
 /* ---------- palettes grid ---------- */
 function palFilters(){
@@ -790,8 +845,8 @@ function start(){loadMeta();connect();
 /* ---------- mock mode (file:// or ?mock; ?mock=ap shows Wi-Fi setup) ---------- */
 const Mock=MOCK?(()=>{
   const C=s=>s.split(' '),
-  MT={twinklefox:'2tw cz xm',stars:'2tw cz xm',candle:'3fi cz sp',fire:'3fi cz sp',meteor:'4mv d pt',comets:'3mv d xm',colorwaves:'2wv cz pt',pride:'2wv pt',pacifica:'1wv cz',salut:'4bu d xm pt',bouncing:'4mv d pt',curiouseyes:'3mv d fn sp',sleepyface:'1st fn cz'},
-  fx=[['twinklefox','TwinkleFox','Density'],['stars','Stars',''],['candle','Candle','Flicker'],['fire','Fire 2012','Sparks'],['meteor','Meteor','Tail'],['comets','Comets',''],['colorwaves','Colorwaves','Spread'],['pride','Pride','',1],['pacifica','Pacifica','',1],['salut','Salut',''],['bouncing','Bouncing Balls','Balls'],['curiouseyes','Curious Eyes','Eyes & moods'],['sleepyface','Sleepy Face','Peeks']].map(a=>({id:a[0],name:a[1],ix:a[2],own:!!a[3],tags:MT[a[0]]})),
+  MT={twinklefox:'2tw cz xm',stars:'2tw cz xm',candle:'3fi cz sp',fire:'3fi cz sp',meteor:'4mv d pt',comets:'3mv d xm',colorwaves:'2wv cz pt',pride:'2wv pt',pacifica:'1wv cz',salut:'4bu d xm pt',bouncing:'4mv d pt',curiouseyes:'3mv d fn sp',sleepyface:'1st fn cz',vumeter:'4so',spectrum:'3so'},
+  fx=[['vumeter','VU Meter','Sensitivity'],['spectrum','Spectrum','Sensitivity'],['twinklefox','TwinkleFox','Density'],['stars','Stars',''],['candle','Candle','Flicker'],['fire','Fire 2012','Sparks'],['meteor','Meteor','Tail'],['comets','Comets',''],['colorwaves','Colorwaves','Spread'],['pride','Pride','',1],['pacifica','Pacifica','',1],['salut','Salut',''],['bouncing','Bouncing Balls','Balls'],['curiouseyes','Curious Eyes','Eyes & moods'],['sleepyface','Sleepy Face','Peeks']].map(a=>({id:a[0],name:a[1],ix:a[2],own:!!a[3],tags:MT[a[0]]})),
   pal=[['c9','Retro C9','xmas','b80400 902c02 b80400 046002 046002 070758 606820'],['rgw','Red Green White','xmas','ff0000 ff0000 808080 008000 008000'],['candy','Candy Cane','xmas','ff0000 808080 ff0000 808080'],['fairy','Fairy Light','warm','ffe42d 7f7216 ffe42d 3f390b ffe42d'],['lava','Lava','warm','000000 710000 d52c02 ff9c04 ffff04 ffffff'],['heat','Heat','warm','700070 ff0000 ffff00 ffffcc'],['ice','Ice','cold','0c1040 182080 5080c0'],['icefire','Icefire','cold','000000 0026ff 17c7ff ffffff'],['aurora','Aurora','cold','01052d 00c817 00ff00 008707 01052d'],['rainbow','Rainbow','color','ff0000 ff8000 ffff00 00ff00 00ffff 0000ff 5500ab'],['rgb','RGB','color','ff0000 00ff00 0000ff']].map(a=>({id:a[0],name:a[1],group:a[2],c:C(a[3])})),
   meta={fx,pal,groups:['xmas','warm','cold','color']},
   peerL=[{id:'51bd',name:'Garland',ip:'garland.local',self:true},{id:'a2f0',name:'Tree',ip:'192.168.1.51',self:false}],
@@ -804,7 +859,7 @@ const Mock=MOCK?(()=>{
     scene(d){d.next=d.rot>0?d.rot:15000+Math.random()*15000|0}
     emit(o){this.onmessage&&this.onmessage({data:JSON.stringify(o)})}
     push(){this.emit(dev(this.h))}
-    send(s){const m=JSON.parse(s),d=dev(this.h);
+    send(s){if(typeof s!=='string'){dev(this.h).audio=true;return}const m=JSON.parse(s),d=dev(this.h);
       if(m.t==='set'){delete m.t;Object.assign(d,m);if('rot'in m||'fx'in m||d.next<=0)this.scene(d);if(d.hold||d.rot===-1)d.next=-1}
       else if(m.t==='next'||m.t==='prev'){const i=d.fxOn.indexOf(d.fx),n=d.fxOn.length;d.fx=d.fxOn[((i<0?0:i)+(m.t==='next'?1:n-1))%n];this.scene(d)}
       else if(m.t==='calib')d.calib=m.n;else if(m.t==='custom')d.custom[m.slot]=m.c;

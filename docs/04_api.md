@@ -32,6 +32,7 @@ Page → server: one message per user action.
 - `{"t":"set", …any subset of state keys…}` — e.g. `{"t":"set","bri":80}`, `{"t":"set","fx":"stars"}`, `{"t":"set","pal":"jul"}`, `{"t":"set","fxOn":["stars","run"]}`, `{"t":"set","color":"ff8800"}`, `{"t":"set","leds":150}`, `{"t":"set","name":"Tree"}`
 - `{"t":"next"}` / `{"t":"prev"}` — next / previous scene
 - `{"t":"test","c":"ff0000"}` — whole strip one colour through the current colour order (colour-order check); `{"t":"test"}` ends it, and it ends by itself after 2 min
+- binary frame, 44 bytes — one WLED Audio Sync v2 packet (same layout as the UDP one, docs/07_ideas_sound.md §4.1). The page sends these from the phone microphone (Sound → "This phone's microphone"), about 40 per second; sound effects treat them like UDP packets
 - `{"t":"calib","n":120}` — light LEDs 1..n, n-th red; `n:0` ends
 - `{"t":"custom","slot":0,"c":["ff0000","ffffff"]}` — 1..6 colours; `[]` clears
 

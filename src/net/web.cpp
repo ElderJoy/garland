@@ -1,4 +1,5 @@
 #include "net/web.h"
+#include "net/audio.h"
 #include <ESP8266WebServer.h>
 #include <ESP8266HTTPUpdateServer.h>
 #include <WebSocketsServer.h>
@@ -94,6 +95,7 @@ void onWs(uint8_t num, WStype_t type, uint8_t* payload, size_t len) {
         sendPeers(num);
         return;
     }
+    if (type == WStype_BIN) { audio::feed(payload, len); return; }   // phone microphone, same packet as UDP
     if (type != WStype_TEXT || len > kMaxMsg) return;
     if (viaAp(ws.remoteIP(num))) wifi::setupActivity();
     JsonDocument d;

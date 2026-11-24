@@ -37,6 +37,8 @@ void loop() {
     fr.active = act;
 }
 
+void feed(const uint8_t* p, size_t len) { if (parse(p, len, fr)) lastAt = millis(); }
+
 const AudioFrame& frame() { return fr; }
 bool active() { return fr.active; }
 
