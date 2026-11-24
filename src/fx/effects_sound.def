@@ -1,0 +1,6 @@
+// Sound-reactive effects (src/fx/effects/sound.cpp). Intensity = sensitivity. Without a sender they
+// show a calm idle animation. Kept out of the mood sets on purpose: they need a sender to shine.
+EFFECT(vumeter,     fxVuMeter,     "VU Meter@Sensitivity;;4so",        rainbow, 128)
+EFFECT(spectrum,    fxSpectrum,    "Spectrum@Sensitivity;;3so",        rainbow, 128)
+EFFECT(beatripple,  fxBeatRipple,  "Beat Ripple@Sensitivity;;4so d",   party,   128)
+EFFECT(basssparkle, fxBassSparkle, "Bass & Sparkle@Sensitivity;;3so",  party,   128)

@@ -147,6 +147,16 @@ Estimate: **3–5 evenings** in total (medium — not attempted).
 - **Test:** WledSRServer on Windows or `feed_my_wled` on Linux.
 - **Effort:** 1–2 evenings. **Why first:** it is needed by path 2 too, and it proves the effects before any soldering.
 
+### Path 1 — built (2026-11-24): how to test
+- **Receiver:** `src/net/audio.cpp` joins 239.0.0.1:11988 while on the home Wi-Fi (unicast to the garland's IP on port 11988 works too). It accepts v2 packets only (44 bytes, header `00002`). "Sound present" = a packet within the last 1 s; the state JSON carries `"audio": true/false`.
+- **Effects** (look "Sound" in the filter): VU Meter (bar from the centre), Spectrum (16 bands, bass → treble), Beat Ripple (a ring per beat), Bass & Sparkle (bass pulse, treble sparks). The Sensitivity slider is the gain. With no sender each one shows a calm idle animation, and the page shows "♪ no sound source" next to the effect name.
+- **Synthetic sender, no extra installs** — 120 BPM beat with sweeping bands:
+  `python3 tools/audio_sender.py --seconds 30`
+- **Real sound from the PC** (microphone, or a monitor/loopback input for music playing on the PC):
+  `pip install sounddevice numpy` then `python3 tools/audio_sender.py --mic`
+- If multicast does not reach the garland (some routers drop it on Wi-Fi), send to it directly: `--to 192.168.0.77`.
+- A WLED device with a microphone and Audio Sync "Send" enabled works the same way, without the PC.
+
 ### Path 2 — "Ear" box: ESP32-C3 SuperMini + INMP441 with stock WLED (recommended hardware)
 **Parts:**
 

@@ -199,6 +199,7 @@ void Scene::render(uint32_t nowMs) {
 
     if (_level == 0) return;   // off: skip the effect, output sends black
 
+    _fx_.audio = _audio;
     _fx_.beginFrame();
     const EffectDef d = fx::def(_fx);
     d.fn(_fx_);

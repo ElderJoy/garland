@@ -6,6 +6,7 @@
 #include "net/wifi.h"
 #include "net/web.h"
 #include "net/peers.h"
+#include "net/audio.h"
 
 namespace {
 char lastName[24];
@@ -27,6 +28,7 @@ void loop() {
     wifi::loop();
     web::loop();
     peers::loop(app::config().name);
+    audio::loop();
     app::loop();
     if (strcmp(lastName, app::config().name)) {   // renamed from the page: new name.local address
         strlcpy(lastName, app::config().name, sizeof lastName);

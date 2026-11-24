@@ -17,6 +17,7 @@
 #include "fx/rng.h"
 #include "fx/math8.h"
 #include "pal/palette.h"
+#include "fx/audio.h"
 
 struct Fx {
     Rgb* px = nullptr;
@@ -27,6 +28,7 @@ struct Fx {
     uint8_t intensity = 128;
     const Palette* pal = nullptr;
     Rng* rng = nullptr;
+    const AudioFrame* audio = nullptr;   // sound from a sender; nullptr or !active = silence
 
     uint32_t call = 0;          // 0 on the first frame
     uint32_t step = 0;          // free scratch, zeroed at start

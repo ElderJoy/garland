@@ -5,7 +5,8 @@
 // id is stored in settings: never rename one. Flags: p = own colours (palette ignored),
 // r = sets fx.busy mid-cycle.
 // Tags (the page sorts, filters and builds one-tap sets from them), space separated:
-//   <level><look>  level 1 calm … 5 chaotic; look st still, wv waves, tw twinkle, mv moving, fi fire & water, bu bursts
+//   <level><look>  level 1 calm … 5 chaotic; look st still, wv waves, tw twinkle, mv moving, fi fire & water, bu bursts,
+//                  so sound (needs a sender, see docs/07_ideas_sound.md; shows a calm idle look without one)
 //   d              sparse: mostly dark with a few lit dots
 //   cz xm pt sp    moods: cozy, Christmas, party, spooky
 // Level comes from measurement: pio test -e native -f test_metrics -v (activity per lit LED). Each group lives in its own file so they can grow independently.
@@ -13,3 +14,4 @@
 #include "fx/effects_legacy.def"
 #include "fx/effects_batch1.def"
 #include "fx/effects_batch2.def"
+#include "fx/effects_sound.def"

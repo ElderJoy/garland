@@ -36,6 +36,7 @@ public:
     void calibrate(uint16_t n);                    // 0 = off; else light 1..n with n red
     void test(bool on, Rgb c = Rgb()) { _test = on; _testColor = c; }   // whole strip one colour (colour-order check)
     bool testing() const { return _test; }
+    void setAudio(const AudioFrame* a) { _audio = a; }
     void setSingleColor(Rgb c);                    // palette = one colour (custom slot 3 is not used)
 
     // ---- frame ----
@@ -101,5 +102,6 @@ private:
     uint32_t _lastMs = 0, _fadeStart = 0, _now = 0;
     bool _fading = false, _started = false, _test = false, _paused = false;
     Rgb _testColor;
+    const AudioFrame* _audio = nullptr;
     uint32_t _changes = 0;
 };

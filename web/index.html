@@ -51,6 +51,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .now .meta{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
 .strip{height:26px;border-radius:13px;background:#000;border:1px solid var(--line)}
 .off .strip,.off .title{opacity:.35}
+.snd{font:600 13px/1 var(--body);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);vertical-align:middle;white-space:nowrap}
+.snd.on{border-color:var(--ok);color:var(--ok)}
 .timer{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 .timer i{display:block;height:100%;width:0;background:var(--bulb);transition:width .25s linear}
 .now .row button{flex:1;min-width:0;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--raised);white-space:nowrap}
@@ -171,7 +173,7 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
   </header>
 
   <div class="now" id="now" aria-live="polite">
-    <div><div class="title" id="nowFx">…</div><div class="meta"><span id="nowPal"></span><span>·</span><span id="nowNext"></span></div></div>
+    <div><div class="title"><span id="nowFx">…</span> <span id="nowSnd" class="snd" hidden></span></div><div class="meta"><span id="nowPal"></span><span>·</span><span id="nowNext"></span></div></div>
     <div class="strip" id="nowSw"></div>
     <div class="timer"><i id="bar"></i></div>
     <div class="row"><button id="prev" data-i="prev">◀ Prev</button><button id="hold" aria-pressed="false">❚❚ Hold</button><button id="next" data-i="next">Next ▶</button></div>
@@ -305,7 +307,7 @@ chScene:'Change scene',chSceneD:'Picks from the ticked effects and palettes',rot
 quickSets:'Quick sets',quickSetsD:'one tap fills the scene change',effects:'Effects',all:'All',inRot:'In rotation',notRot:'Not in rotation',search:'Search',searchFx:'Search effects',
 order:'Order',look:'Look',mood:'Mood',lit:'Lit',any:'Any',
 s_calm:'Calm → busy',s_busy:'Busy → calm',s_az:'A–Z',s_orig:'Original',
-l_st:'Still',l_wv:'Waves',l_tw:'Twinkle',l_mv:'Moving',l_fi:'Fire & water',l_bu:'Bursts',
+l_st:'Still',l_wv:'Waves',l_tw:'Twinkle',l_mv:'Moving',l_fi:'Fire & water',l_bu:'Bursts',l_so:'Sound',snd_on:'♪ sound',snd_off:'♪ no sound source',snd_hint:'Sound effects need a sender on the same Wi-Fi (WLED Audio Sync), e.g. a WLED device with a microphone',
 m_cz:'Cozy',m_xm:'Christmas',m_pt:'Party',m_sp:'Spooky',lit_full:'Whole strip',lit_d:'Dots on dark',
 lv1:'Calm',lv2:'Gentle',lv3:'Lively',lv4:'Fast',lv5:'Chaotic',lvd1:'still and slow waves',lvd2:'soft twinkles and drifts',lvd3:'steady motion',lvd4:'quick and sharp',lvd5:'bursts and chaos',
 set_evening:'Calm evening',set_cozy:'Cozy',set_xmascalm:'Quiet Christmas',set_xmas:'Christmas',set_twinkle:'Twinkles',set_waves:'Slow waves',set_night:'Night dots',set_party:'Party',set_spooky:'Spooky',set_all:'Everything',
@@ -345,7 +347,7 @@ chScene:'Зміна сцени',chSceneD:'Обирає з позначених �
 quickSets:'Готові набори',quickSetsD:'зміна сцен одним дотиком',effects:'Ефекти',all:'Усі',inRot:'Обрані',notRot:'Не обрані',search:'Пошук',searchFx:'Пошук ефектів',
 order:'Порядок',look:'Вигляд',mood:'Настрій',lit:'Світіння',any:'Усі',
 s_calm:'Спокійні → жваві',s_busy:'Жваві → спокійні',s_az:'А–Я',s_orig:'Як у прошивці',
-l_st:'Статичні',l_wv:'Хвилі',l_tw:'Мерехтіння',l_mv:'Рух',l_fi:'Вогонь і вода',l_bu:'Спалахи',
+l_st:'Статичні',l_wv:'Хвилі',l_tw:'Мерехтіння',l_mv:'Рух',l_fi:'Вогонь і вода',l_bu:'Спалахи',l_so:'Звук',snd_on:'♪ звук',snd_off:'♪ немає джерела звуку',snd_hint:'Звуковим ефектам потрібен передавач у тій самій Wi-Fi мережі (WLED Audio Sync), напр. пристрій WLED з мікрофоном',
 m_cz:'Затишок',m_xm:'Різдво',m_pt:'Вечірка',m_sp:'Моторошне',lit_full:'Уся стрічка',lit_d:'Вогники в темряві',
 lv1:'Спокійні',lv2:'М’які',lv3:'Жваві',lv4:'Швидкі',lv5:'Хаотичні',lvd1:'нерухомі та повільні хвилі',lvd2:'м’яке мерехтіння й плавний рух',lvd3:'рівний рух',lvd4:'швидкі й різкі',lvd5:'спалахи й хаос',
 set_evening:'Тихий вечір',set_cozy:'Затишок',set_xmascalm:'Тихе Різдво',set_xmas:'Різдво',set_twinkle:'Мерехтіння',set_waves:'Повільні хвилі',set_night:'Нічні вогники',set_party:'Вечірка',set_spooky:'Моторошно',set_all:'Усе',
@@ -385,7 +387,7 @@ chScene:'Смена сцены',chSceneD:'Выбирает из отмеченн
 quickSets:'Готовые наборы',quickSetsD:'смена сцен одним касанием',effects:'Эффекты',all:'Все',inRot:'Выбранные',notRot:'Не выбранные',search:'Поиск',searchFx:'Поиск эффектов',
 order:'Порядок',look:'Вид',mood:'Настроение',lit:'Свечение',any:'Все',
 s_calm:'Спокойные → активные',s_busy:'Активные → спокойные',s_az:'А–Я',s_orig:'Как в прошивке',
-l_st:'Статичные',l_wv:'Волны',l_tw:'Мерцание',l_mv:'Движение',l_fi:'Огонь и вода',l_bu:'Вспышки',
+l_st:'Статичные',l_wv:'Волны',l_tw:'Мерцание',l_mv:'Движение',l_fi:'Огонь и вода',l_bu:'Вспышки',l_so:'Звук',snd_on:'♪ звук',snd_off:'♪ нет источника звука',snd_hint:'Звуковым эффектам нужен передатчик в той же Wi-Fi сети (WLED Audio Sync), напр. устройство WLED с микрофоном',
 m_cz:'Уют',m_xm:'Новый год',m_pt:'Вечеринка',m_sp:'Жуткое',lit_full:'Вся лента',lit_d:'Огоньки в темноте',
 lv1:'Спокойные',lv2:'Мягкие',lv3:'Живые',lv4:'Быстрые',lv5:'Хаотичные',lvd1:'неподвижные и медленные волны',lvd2:'мягкое мерцание и плавный дрейф',lvd3:'ровное движение',lvd4:'быстрые и резкие',lvd5:'вспышки и хаос',
 set_evening:'Тихий вечер',set_cozy:'Уют',set_xmascalm:'Тихий Новый год',set_xmas:'Новый год',set_twinkle:'Мерцание',set_waves:'Медленные волны',set_night:'Ночные огоньки',set_party:'Вечеринка',set_spooky:'Жутко',set_all:'Всё',
@@ -419,7 +421,7 @@ noNets:'Сети не найдены. Воспользуйтесь пункто�
 connecting:'Подключение к {s}…',joinTxt:'Гирлянда подключается к вашему Wi-Fi. Переключите телефон обратно на <b>{s}</b> и откройте <b>{url}</b> — или найдите IP-адрес гирлянды в роутере.',
 joinFail:'Если не получится, сеть настройки {ap} снова появится примерно через минуту.',notAccepted:'Гирлянда не приняла данные — попробуйте ещё раз',metaFail:'Не удалось загрузить список эффектов'}};
 /* intensity-slider labels come from the firmware in English: [uk, ru] */
-const IXL={'Tail':['Хвіст','Хвост'],'Colour change':['Зміна кольору','Смена цвета'],'Dust width':['Ширина пилу','Ширина пыли'],'Sparks':['Іскри','Искры'],'Density':['Щільність','Плотность'],
+const IXL={'Sensitivity':['Чутливість','Чувствительность'],'Tail':['Хвіст','Хвост'],'Colour change':['Зміна кольору','Смена цвета'],'Dust width':['Ширина пилу','Ширина пыли'],'Sparks':['Іскри','Искры'],'Density':['Щільність','Плотность'],
 'Drops':['Краплі','Капли'],'Flies':['Мушки','Мушки'],'Comets':['Комети','Кометы'],'Pace':['Темп','Темп'],'Dolphins':['Дельфіни','Дельфины'],'Fountains':['Фонтани','Фонтаны'],
 'Run speed':['Швидкість бігу','Скорость бега'],'Wave length':['Довжина хвилі','Длина волны'],'Tail length':['Довжина хвоста','Длина хвоста'],'Blink rate':['Частота блимання','Частота мигания'],
 'Flicker depth':['Сила мерехтіння','Сила мерцания'],'Flicker':['Мерехтіння','Мерцание'],'Block size':['Розмір блоків','Размер блоков'],'Smoothness':['Плавність','Плавность'],'Hue spread':['Розкид кольорів','Разброс цветов'],
@@ -518,7 +520,7 @@ function applyState(m){
     lastNext=S.next;
   }
   const f=fxInfo(S.fx),p=palInfo(S.pal);
-  $('#nowFx').textContent=f.name;$('#nowPal').textContent=f.own?t('own'):p.name;
+  $('#nowFx').textContent=f.name;{const e=$('#nowSnd'),so=tagsOf(f).look==='so';e.hidden=!so;e.classList.toggle('on',!!S.audio);e.textContent=t(S.audio?'snd_on':'snd_off');e.title=S.audio?'':t('snd_hint')}$('#nowPal').textContent=f.own?t('own'):p.name;
   $('#nowSw').style.background=f.own?'linear-gradient(90deg,#333,#777,#333)':grad(p.c);
   $('#ixRow').hidden=!f.ix;$('#ixL').textContent=f.ix?ixName(f.ix):t('intensity');
   $('#ownNote').hidden=!f.own;$('#palGrid').classList.toggle('dim',!!f.own);
@@ -546,7 +548,7 @@ setInterval(tick,250);
 /* ---------- effects grid ---------- */
 /* effect tags (firmware effects.def): "<level><look> [d] [cz xm pt sp]" */
 /* chip rows: tag → dictionary key prefix */
-const LOOK=['st','wv','tw','mv','fi','bu'],MOOD=['cz','xm','pt','sp'],LIT=['full','d'],SORT=['calm','busy','az','orig'];
+const LOOK=['st','wv','tw','mv','fi','bu','so'],MOOD=['cz','xm','pt','sp'],LIT=['full','d'],SORT=['calm','busy','az','orig'];
 const mapOf=(ks,p)=>{const o={};ks.forEach(k=>o[k]=t(p+k));return o};
 function tagsOf(f){if(f._t)return f._t;const w=String(f.tags||'').split(' ').filter(Boolean),h=w[0]||'3mv';
   return f._t={lvl:+h[0]||3,look:h.slice(1),d:w.indexOf('d')>=0,moods:w.slice(1).filter(x=>has(MOOD,x))}}

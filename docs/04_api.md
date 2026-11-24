@@ -23,6 +23,7 @@ Server → page (JSON text frames):
 - `{"t":"state", "on":true,"bri":150,"fx":"stars","pal":"rgb","speed":128,"ix":128,"glitter":false,"gd":64,"rot":0,"hold":false,"next":12000,"leds":150,"order":"GRB","limit":0,"name":"Garland","ver":"0.1.0","mA":140,"fxOn":["stars",…],"palOn":["rgb",…],"custom":[["ff0000","ffffff"],[],[],[]],"calib":0}`
   - `rot`: scene duration in ms; `0` = random 15–30 s; `-1` = never change. `next`: ms until the next change (`-1` none / on hold).
   - `pal` may be `"custom0"`..`"custom3"` (user palettes) or `"color"` with `"color":"ff8800"` (one colour).
+  - `audio`: `true` while WLED Audio Sync packets arrive (one within the last second); the sound effects react only then.
   - sent on connect and whenever anything changes (≤ 5/s).
 - `{"t":"peers","list":[{"id":"51bd","name":"Garland","ip":"192.168.1.50","self":true},{"id":"a2f0","name":"Tree","ip":"192.168.1.51","self":false}]}` — other garlands on the LAN; sent on connect and on change.
 

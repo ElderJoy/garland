@@ -6,6 +6,7 @@
 
 #include "fx/fx.h"
 #include "scene/scene.h"
+#include "fx/audio.h"
 
 static const uint16_t kCounts[] = {1, 2, 3, 17, 60, 255, 256, 300, MAX_LEDS};
 static const uint32_t kFrames = 1500;   // 30 s at 50 fps
@@ -44,6 +45,94 @@ static RunResult runEffect(uint8_t e, uint8_t palIdx, uint16_t n, uint32_t seed,
 
 static void name(uint8_t e, char* buf) { fx::name(e, buf, 40); }
 
+// ---- sound: WLED Audio Sync parser and the sound effects with fake audio ----
+static void packet(uint8_t* p, float raw, float smth, uint8_t peak, uint8_t band, float hz) {
+    memset(p, 0, audio::kPacketV2);
+    memcpy(p, "00002", 6);
+    memcpy(p + 8, &raw, 4);
+    memcpy(p + 12, &smth, 4);
+    p[16] = peak;
+    for (uint8_t b = 0; b < 16; ++b) p[18 + b] = uint8_t(band + b * 7);
+    memcpy(p + 40, &hz, 4);
+}
+
+void test_audio_parse() {
+    uint8_t p[96];
+    AudioFrame f;
+    packet(p, 300.0f, 120.5f, 1, 10, 440.0f);
+    TEST_ASSERT_TRUE(audio::parse(p, audio::kPacketV2, f));
+    TEST_ASSERT_EQUAL_UINT8(255, f.volRaw);   // clamped
+    TEST_ASSERT_EQUAL_UINT8(120, f.vol);
+    TEST_ASSERT_TRUE(f.peak);
+    TEST_ASSERT_EQUAL_UINT8(10, f.bands[0]);
+    TEST_ASSERT_EQUAL_UINT8(115, f.bands[15]);
+    TEST_ASSERT_EQUAL_UINT16(440, f.peakHz);
+    TEST_ASSERT_EQUAL_UINT32(1, f.seq);
+    TEST_ASSERT_FALSE(audio::parse(p, 43, f));                 // short
+    TEST_ASSERT_FALSE(audio::parse(p, 88, f));                 // v1 size / junk
+    TEST_ASSERT_FALSE(audio::parse(nullptr, audio::kPacketV2, f));
+    p[4] = '1';
+    TEST_ASSERT_FALSE(audio::parse(p, audio::kPacketV2, f));   // v1 header
+    TEST_ASSERT_EQUAL_UINT32(1, f.seq);                        // rejected packets change nothing
+    TEST_ASSERT_EQUAL_UINT8(120, f.vol);
+    packet(p, __builtin_nanf(""), -5.0f, 0, 0, __builtin_nanf(""));
+    TEST_ASSERT_TRUE(audio::parse(p, audio::kPacketV2, f));
+    TEST_ASSERT_EQUAL_UINT8(0, f.volRaw);
+    TEST_ASSERT_EQUAL_UINT8(0, f.vol);
+    TEST_ASSERT_EQUAL_UINT16(0, f.peakHz);
+}
+
+// every sound effect at every LED count with changing fake audio, sender dropouts included (ASan
+// catches out-of-range writes); without audio the generic all-effects test runs them with fx.audio null
+void test_sound_effects_with_audio() {
+    const char* ids[] = {"vumeter", "spectrum", "beatripple", "basssparkle"};
+    for (const char* id : ids) {
+        const int e = fx::find(id);
+        TEST_ASSERT_TRUE_MESSAGE(e >= 0, id);
+        for (uint16_t n : kCounts) {
+            std::vector<Rgb> px(n);
+            std::vector<uint8_t> arena(FX_ARENA_BYTES);
+            Palette pal;
+            pal.load(0);
+            Rng rng(5);
+            AudioFrame a;
+            Fx fx;
+            fx.arena = arena.data();
+            fx.arenaSize = arena.size();
+            fx.rng = &rng;
+            fx.pal = &pal;
+            fx.audio = &a;
+            fx.start(px.data(), n);
+            bool lit = false;
+            uint32_t changes = 0, prev = 0;
+            for (uint32_t f = 0; f < kFrames; ++f) {
+                a.active = (f / 300) % 3 != 2;
+                a.vol = uint8_t((f * 7) & 0xFF);
+                a.volRaw = uint8_t(255 - a.vol);
+                a.peak = f % 25 == 0;
+                for (uint8_t b = 0; b < 16; ++b) a.bands[b] = uint8_t(f * (b + 1));
+                ++a.seq;
+                fx.intensity = uint8_t(f / 6);
+                fx.dt = 20;
+                fx.now += 20;
+                fx.beginFrame();
+                fx::def(uint8_t(e)).fn(fx);
+                ++fx.call;
+                uint32_t h = 2166136261u;
+                for (uint16_t i = 0; i < n; ++i) {
+                    lit |= !px[i].isBlack();
+                    h = (h ^ px[i].code()) * 16777619u;
+                }
+                changes += h != prev;
+                prev = h;
+            }
+            TEST_ASSERT_TRUE_MESSAGE(lit, id);
+            TEST_ASSERT_TRUE_MESSAGE(changes > kFrames / 4, id);   // it reacts, not a still picture
+            TEST_ASSERT_TRUE_MESSAGE(fx.arenaPeak <= FX_ARENA_BYTES, id);
+        }
+    }
+}
+
 void test_registry_ids_unique() {
     for (uint8_t a = 0; a < fx::count(); ++a)
         for (uint8_t b = a + 1; b < fx::count(); ++b) {
@@ -58,7 +147,7 @@ void test_registry_ids_unique() {
 
 // every effect carries "<level 1-5><look>" as its first tag (the page relies on it)
 void test_tags() {
-    static const char* looks[] = {"st", "wv", "tw", "mv", "fi", "bu"};
+    static const char* looks[] = {"st", "wv", "tw", "mv", "fi", "bu", "so"};
     for (uint8_t e = 0; e < fx::count(); ++e) {
         const char* p = fx::def(e).meta;
         uint8_t semis = 0;
@@ -209,6 +298,8 @@ int main(int, char**) {
     RUN_TEST(test_registry_ids_unique);
     RUN_TEST(test_default_palettes_exist);
     RUN_TEST(test_tags);
+    RUN_TEST(test_audio_parse);
+    RUN_TEST(test_sound_effects_with_audio);
     RUN_TEST(test_palette_list_matches_espurna);
     RUN_TEST(test_palette_gradient_edges);
     RUN_TEST(test_single_colour_contrast_not_black);

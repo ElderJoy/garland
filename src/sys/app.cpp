@@ -1,5 +1,6 @@
 #include "sys/app.h"
 #include "led/output.h"
+#include "net/audio.h"
 #include <LittleFS.h>
 
 namespace app {
@@ -189,6 +190,7 @@ void begin() {
     // LEDs first: a strip powered together with the ESP shows garbage until its first frame
     output::begin(DEFAULT_LEDS);
     sc.begin(bufA, bufB, arena, sizeof arena, MAX_LEDS, RANDOM_REG32);
+    sc.setAudio(&audio::frame());
     sc.setSpeed(DEFAULT_SPEED);
     if (!LittleFS.begin()) Serial.println(F("[fs] mount failed"));
     load();
@@ -205,6 +207,8 @@ void loop() {
     const uint32_t now = millis();
     if (dirty && now - dirtyAt >= kSaveDelayMs) save();
     if (testUntil && int32_t(now - testUntil) >= 0) { testUntil = 0; sc.test(false); touch(false); }
+    static bool hearing = false;   // sender appeared / went away: the page shows it
+    if (audio::active() != hearing) { hearing = audio::active(); touch(false); }
     if (now - lastFrame < 1000 / FPS_MAX) return;
     lastFrame = now;
     sc.render(now);
@@ -314,6 +318,7 @@ void factoryReset() {
 void stateJson(JsonDocument& d) {
     d["t"] = "state";
     d["on"] = sc.power();
+    d["audio"] = audio::active();
     d["bri"] = cfg.bri;
     d["fx"] = fxId(sc.fxIndex());
     d["pal"] = palId(sc.palIndex());
