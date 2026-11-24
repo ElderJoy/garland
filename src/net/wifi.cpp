@@ -16,6 +16,11 @@ constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a qui
 constexpr uint8_t kResetCycles = 3;
 constexpr uint32_t kSetupIdleMs = 180000;   // hotspot counts as "in use" this long after the last page request on it
 constexpr uint32_t kTrialMs = 15000;         // a retry runs with the hotspot off this long, then the hotspot returns
+constexpr uint32_t kStuckMs = 180000;        // offline this long (nobody setting up) → restart; doubles per restart, up to 24 min
+// Seen 2026-11-24 (2 of 2): once papa lost Nemesis, retries without a restart kept failing (reason 2, then 204),
+// and a restart joined within 5 s. The restart count survives in RTC memory (not a power cut).
+constexpr uint32_t kRtcSlot = 96, kRtcMagic = 0x6A71F00D;
+struct RtcCount { uint32_t magic, n; };
 
 char ssid[33] = "";
 char pass[65] = "";
@@ -50,7 +55,9 @@ const char* reasonText(uint8_t r) {
 bool apOn = false, wasConnected = false, mdnsOn = false, bootCleared = false;
 uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0, joinAt = 0;
 
-uint32_t scanAt = 0, setupAt = 0;
+uint32_t scanAt = 0, setupAt = 0, offSince = 0;
+RtcCount rtc{};
+void rtcSave() { ESP.rtcUserMemoryWrite(kRtcSlot, reinterpret_cast<uint32_t*>(&rtc), sizeof rtc); }
 
 // phones that once used the hotspot rejoin it by themselves, so "a station is attached" does not
 // mean someone is setting up; only real page requests over the hotspot hold off retries and closing
@@ -153,6 +160,8 @@ void begin(const char* name) {
     onConn = WiFi.onStationModeConnected([](const WiFiEventStationModeConnected& e) {
         Serial.printf_P(PSTR("[wifi] associated, channel %u\n"), e.channel);
     });
+    if (!ESP.rtcUserMemoryRead(kRtcSlot, reinterpret_cast<uint32_t*>(&rtc), sizeof rtc) || rtc.magic != kRtcMagic) rtc = {kRtcMagic, 0};
+    offSince = millis();
     loadCreds();
     if (quickPowerCycles()) {
         Serial.println(F("[wifi] 3 quick power cycles: Wi-Fi settings wiped"));
@@ -185,13 +194,22 @@ void loop() {
         Serial.printf_P(PSTR("[wifi] connected, %s, RSSI %d, http://%s.local\n"), WiFi.localIP().toString().c_str(),
                         WiFi.RSSI(), host);
         startMdns();
+        if (rtc.n) { rtc.n = 0; rtcSave(); }
     } else if (!up && wasConnected) {
         lostSince = now;
+        offSince = now;
         Serial.println(F("[wifi] connection lost"));
     }
     wasConnected = up;
 
     if (!*ssid) return;   // setup hotspot only
+    if (!up && !apTrial && !setupBusy() && now - offSince > (kStuckMs << (rtc.n < 3 ? rtc.n : 3))) {
+        ++rtc.n;
+        rtcSave();
+        Serial.printf_P(PSTR("[wifi] offline for %u s: restarting (%u)\n"), unsigned((now - offSince) / 1000), unsigned(rtc.n));
+        delay(50);
+        ESP.restart();
+    }
     if (apTrial && up) apTrial = false;   // joined: the hotspot stays off
     if (apTrial && now - lostSince > kTrialMs) { apTrial = false; startAp(); }
     if (!up && !apOn && !apTrial && now - lostSince > kApAfterMs) startAp();
