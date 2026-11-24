@@ -15,6 +15,7 @@ constexpr uint32_t kApLingerMs = 120000;     // after joining, keep the hotspot 
 constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a quick power cycle"
 constexpr uint8_t kResetCycles = 3;
 constexpr uint32_t kSetupIdleMs = 180000;   // hotspot counts as "in use" this long after the last page request on it
+constexpr uint32_t kTrialMs = 15000;         // a retry runs with the hotspot off this long, then the hotspot returns
 
 char ssid[33] = "";
 char pass[65] = "";
@@ -27,6 +28,9 @@ DNSServer dns;
 WiFiEventHandler onDisc, onConn;
 uint8_t lastReason = 0;      // SDK disconnect reason of the last failed attempt
 uint16_t attempts = 0;
+// A router (seen on an ASUS, 2026-11-24) refused every join while our hotspot was up (reason 2) and
+// accepted the first one with it off, so retries switch the hotspot off for a short trial.
+bool apTrial = false, joinSta = false;
 
 const char* reasonText(uint8_t r) {
     switch (r) {
@@ -96,8 +100,9 @@ void stopAp() {
     Serial.println(F("[wifi] setup hotspot closed"));
 }
 
-void join() {
+void join(bool staOnly = false) {
     if (!*ssid) return;
+    if (staOnly && apOn) { stopAp(); apTrial = true; }
     WiFi.mode(apOn ? WIFI_AP_STA : WIFI_STA);
     // no scan match needed: begin() probes for the SSID directly, so hidden networks work
     WiFi.begin(ssid, pass);
@@ -141,6 +146,7 @@ void begin(const char* name) {
     WiFi.setSleepMode(WIFI_NONE_SLEEP);  // steady latency for the page; the LEDs draw far more anyway
     WiFi.hostname(host);
     onDisc = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected& e) {
+        if (e.reason == WIFI_DISCONNECT_REASON_ASSOC_LEAVE) return;   // our own disconnect before a retry: keep the real reason
         if (e.reason != lastReason) Serial.printf_P(PSTR("[wifi] not connected: reason %u, %s\n"), e.reason, reasonText(e.reason));
         lastReason = e.reason;
     });
@@ -167,7 +173,8 @@ void loop() {
         joinAt = 0;
         WiFi.disconnect(false);
         wasConnected = false;
-        join();
+        join(joinSta);
+        joinSta = false;
     }
     if (mdnsOn) MDNS.update();
 
@@ -185,12 +192,14 @@ void loop() {
     wasConnected = up;
 
     if (!*ssid) return;   // setup hotspot only
-    if (!up && !apOn && now - lostSince > kApAfterMs) startAp();
+    if (apTrial && up) apTrial = false;   // joined: the hotspot stays off
+    if (apTrial && now - lostSince > kTrialMs) { apTrial = false; startAp(); }
+    if (!up && !apOn && !apTrial && now - lostSince > kApAfterMs) startAp();
     if (up && apOn && now - joinedAt > kApLingerMs && !setupBusy()) stopAp();
     // retrying moves the radio to the network's channel and drops phones on the hotspot: not while someone sets up
     if (!up && apOn && int32_t(now - retryAt) >= 0) {
         retryAt = now + kRetryMs;
-        if (!setupBusy()) join();
+        if (!setupBusy()) join(true);
     }
 }
 
@@ -262,6 +271,7 @@ bool save(const char* newSsid, const char* newPass, bool isHidden) {
 }
 
 void retry() {
+    joinSta = true;
     joinAt = millis() + 1000;
     if (!joinAt) joinAt = 1;
 }
