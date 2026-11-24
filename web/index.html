@@ -650,7 +650,8 @@ function micSetup(b){const o=esc(location.origin)+(location.hostname!==host?','+
   micHelp(t('micIntro')+'<div class="tabs filters">'+BROWSERS.map(([k,n])=>`<button data-b="${k}" aria-pressed="${k===b}">${n}</button>`).join('')+'</div>'+t({chrome:'micChrome',firefox:'micFirefox',ios:'micIos'}[b],{o}))}
 $('#micHelp').onclick=e=>{const tb=e.target.closest('[data-b]');if(tb)return micSetup(tb.dataset.b);const i=e.target.closest('input.cp');if(!i)return;i.select();try{if(document.execCommand('copy'))toast(t('copied'))}catch(_){}};
 async function micStart(){
-  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micSetup(myBrowser());return false}
+  /* not isSecureContext: Firefox's about:config switches give the microphone while the page still counts as insecure */
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micSetup(myBrowser());return false}
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){micHelp(e&&e.name==='NotAllowedError'?t('micDenied'):esc(t('micErr',{e:e&&e.message||e})));return false}
   const ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
