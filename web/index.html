@@ -535,7 +535,8 @@ $('#peers').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.dataset.id===
 let pick=null,scanN=0;
 function portal(forced){$('#control').hidden=true;$('#portal').hidden=false;$('#back').hidden=forced;$('#result').hidden=true;
   $('#apInfo').innerHTML=W&&W.mode!=='sta'&&W.apName?'You are connected to the garland\'s setup network <b>'+esc(W.apName)+'</b>. Pick your home Wi-Fi.':'Pick the Wi-Fi network for '+esc(S.name||'the garland')+'.';
-  if(W&&W.ssid&&!W.connected&&W.error)$('#apInfo').innerHTML+='<br><b style="color:var(--bad,#e5484d)">Could not join '+esc(W.ssid)+': '+esc(W.error)+'</b> (tries: '+(W.attempts||0)+')';
+  if(W&&W.ssid&&!W.connected&&W.error)$('#apInfo').innerHTML+='<br><b style="color:var(--bad,#e5484d)">Could not join '+esc(W.ssid)+': '+esc(W.error)+'</b> (tries: '+(W.attempts||0)+(W.reason?', code '+W.reason:'')+') <button class="ghost sm" id="apRetry">Try again</button><br><span class="note">It also retries by itself every minute once this page is closed for 3 minutes.</span>';
+  const rb=$('#apRetry');if(rb)rb.onclick=()=>api('/api/retry',{}).then(()=>{rb.disabled=true;rb.textContent='Trying…';toast('Trying '+W.ssid+' — this page may drop for a few seconds')},()=>{});
   $('#pName').value=S.name||'';scan()}
 $('#back').onclick=()=>{$('#portal').hidden=true;$('#control').hidden=false};
 function scan(){const n=++scanN;$('#nets').innerHTML='<div class="net note">Scanning…</div>';let tries=0;

@@ -77,6 +77,13 @@ void sendPeers(int num) {
     sentPeers = peers::version();
 }
 
+// request from a phone on the setup hotspot (192.168.4.x)
+bool viaAp(const IPAddress& ip) {
+    const IPAddress a = wifi::apIp();
+    return wifi::apActive() && ip[0] == a[0] && ip[1] == a[1] && ip[2] == a[2];
+}
+void noteSetup() { if (viaAp(server.client().remoteIP())) wifi::setupActivity(); }
+
 void onWs(uint8_t num, WStype_t type, uint8_t* payload, size_t len) {
     if (type == WStype_CONNECTED) {
         JsonDocument d;
@@ -88,6 +95,7 @@ void onWs(uint8_t num, WStype_t type, uint8_t* payload, size_t len) {
         return;
     }
     if (type != WStype_TEXT || len > kMaxMsg) return;
+    if (viaAp(ws.remoteIP(num))) wifi::setupActivity();
     JsonDocument d;
     if (deserializeJson(d, payload, len)) return;
     const char* t = d["t"] | "";
@@ -112,6 +120,7 @@ bool captive() {
 
 void handleRoot() {
     if (captive()) return;
+    noteSetup();
     if (server.header(F("If-None-Match")) == F(UI_ETAG)) { server.send(304); return; }
     server.sendHeader(F("Content-Encoding"), F("gzip"));
     server.sendHeader(F("ETag"), F(UI_ETAG));
@@ -139,6 +148,7 @@ void begin() {
     server.on(F("/"), HTTP_GET, handleRoot);
     server.on(F("/api/meta"), HTTP_GET, handleMeta);
     server.on(F("/api/wifi"), HTTP_GET, [] {
+        noteSetup();
         JsonDocument d;
         wifi::infoJson(d);
         sendJson(d);
@@ -155,10 +165,12 @@ void begin() {
         sendOk();
     });
     server.on(F("/api/scan"), HTTP_GET, [] {
+        noteSetup();
         JsonDocument d;
         wifi::scanJson(d);
         sendJson(d);
     });
+    server.on(F("/api/retry"), HTTP_POST, [] { wifi::retry(); sendOk(); });
     server.on(F("/api/reboot"), HTTP_POST, [] { sendOk(); rebootAt = millis() + 500; });
     server.on(F("/api/factory"), HTTP_POST, [] {
         app::factoryReset();

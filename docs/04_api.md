@@ -12,6 +12,7 @@ Ids (effect, palette) are stable strings; indexes are never sent.
 | GET | `/api/wifi` | `{"mode":"ap"\|"sta"\|"ap+sta","ssid":"…","hidden":false,"connected":true,"ip":"192.168.1.50","rssi":-61,"apName":"Garland-51BD"}` |
 | GET | `/api/scan` | `{"busy":true}` while scanning (poll every 1 s), then `{"nets":[{"ssid":"Home","rssi":-60,"open":false}]}` — hidden networks are not listed |
 | POST | `/api/wifi` | `{"ssid":"Home","pass":"…","hidden":true}` → `{"ok":true}`; the device then joins; in AP mode the page shows "connecting — open http://<name>.local or check your router" |
+| POST | `/api/retry` | `{}` — join the saved network again now (setup hotspot stays up) |
 | POST | `/api/reboot` | `{}` |
 | POST | `/api/factory` | `{}` — wipes settings and Wi-Fi |
 

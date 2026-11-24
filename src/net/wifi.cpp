@@ -14,6 +14,7 @@ constexpr uint32_t kRetryMs = 60000;         // with the hotspot up, retry the n
 constexpr uint32_t kApLingerMs = 120000;     // after joining, keep the hotspot so the setup page can show the new address
 constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a quick power cycle"
 constexpr uint8_t kResetCycles = 3;
+constexpr uint32_t kSetupIdleMs = 180000;   // hotspot counts as "in use" this long after the last page request on it
 
 char ssid[33] = "";
 char pass[65] = "";
@@ -45,7 +46,11 @@ const char* reasonText(uint8_t r) {
 bool apOn = false, wasConnected = false, mdnsOn = false, bootCleared = false;
 uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0, joinAt = 0;
 
-uint32_t scanAt = 0;
+uint32_t scanAt = 0, setupAt = 0;
+
+// phones that once used the hotspot rejoin it by themselves, so "a station is attached" does not
+// mean someone is setting up; only real page requests over the hotspot hold off retries and closing
+bool setupBusy() { return setupAt && millis() - setupAt < kSetupIdleMs; }
 
 void loadCreds() {
     File f = LittleFS.open(kPath, "r");
@@ -181,11 +186,11 @@ void loop() {
 
     if (!*ssid) return;   // setup hotspot only
     if (!up && !apOn && now - lostSince > kApAfterMs) startAp();
-    if (up && apOn && now - joinedAt > kApLingerMs && WiFi.softAPgetStationNum() == 0) stopAp();
-    // retrying moves the radio to the network's channel and drops phones on the hotspot: only when it's empty
+    if (up && apOn && now - joinedAt > kApLingerMs && !setupBusy()) stopAp();
+    // retrying moves the radio to the network's channel and drops phones on the hotspot: not while someone sets up
     if (!up && apOn && int32_t(now - retryAt) >= 0) {
         retryAt = now + kRetryMs;
-        if (WiFi.softAPgetStationNum() == 0) join();
+        if (!setupBusy()) join();
     }
 }
 
@@ -204,8 +209,9 @@ void infoJson(JsonDocument& d) {
     d["rssi"] = up ? WiFi.RSSI() : 0;
     d["apName"] = ap;
     d["attempts"] = attempts;
-    d["reason"] = lastReason;
+    d["reason"] = lastReason;   // SDK code, for anything reasonText() calls "connection failed"
     d["error"] = up ? "" : reasonText(lastReason);
+    d["setupBusy"] = setupBusy();
     d["host"] = host;
 }
 
@@ -254,6 +260,13 @@ bool save(const char* newSsid, const char* newPass, bool isHidden) {
     if (!joinAt) joinAt = 1;
     return true;
 }
+
+void retry() {
+    joinAt = millis() + 1000;
+    if (!joinAt) joinAt = 1;
+}
+
+void setupActivity() { setupAt = millis(); if (!setupAt) setupAt = 1; }
 
 void forget() {
     LittleFS.remove(kPath);
