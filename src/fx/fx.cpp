@@ -82,7 +82,10 @@ bool ownPalette(uint8_t index) {
     for (size_t i = 0;; ++i) {
         const char c = char(pgm_read_byte(m + i));
         if (c == 0) return false;
-        if (c == ';') inFlags = true;
+        if (c == ';') {
+            if (inFlags) return false;   // second ';' starts the tags
+            inFlags = true;
+        }
         else if (inFlags && c == 'p') return true;
     }
 }

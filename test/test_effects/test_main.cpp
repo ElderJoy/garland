@@ -56,6 +56,22 @@ void test_registry_ids_unique() {
             TEST_ASSERT_MESSAGE(strcmp(pal::def(a).id, pal::def(b).id) != 0, "duplicate palette id");
 }
 
+// every effect carries "<level 1-5><look>" as its first tag (the page relies on it)
+void test_tags() {
+    static const char* looks[] = {"st", "wv", "tw", "mv", "fi", "bu"};
+    for (uint8_t e = 0; e < fx::count(); ++e) {
+        const char* p = fx::def(e).meta;
+        uint8_t semis = 0;
+        for (; *p && semis < 2; ++p) if (*p == ';') ++semis;
+        char m[64];
+        fx::name(e, m, sizeof m);
+        TEST_ASSERT_MESSAGE(semis == 2 && p[0] >= '1' && p[0] <= '5', m);
+        bool ok = false;
+        for (const char* l : looks) ok |= p[1] == l[0] && p[2] == l[1] && (p[3] == ' ' || !p[3]);
+        TEST_ASSERT_MESSAGE(ok, m);
+    }
+}
+
 void test_default_palettes_exist() {
     for (uint8_t e = 0; e < fx::count(); ++e) {
         char m[80], nm[40];
@@ -170,6 +186,7 @@ int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_registry_ids_unique);
     RUN_TEST(test_default_palettes_exist);
+    RUN_TEST(test_tags);
     RUN_TEST(test_palette_list_matches_espurna);
     RUN_TEST(test_palette_gradient_edges);
     RUN_TEST(test_single_colour_contrast_not_black);

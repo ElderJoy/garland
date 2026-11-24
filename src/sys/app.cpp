@@ -371,6 +371,13 @@ void streamMeta(Print& out) {
             buf[k] = 0;
             out.print(buf);
         }
+        out.print(F("\",\"tags\":\""));
+        {   // the part after the second ';'
+            const char* p = fx::def(i).meta;
+            for (uint8_t semis = 0; pgm_read_byte(p) && semis < 2; ++p)
+                if (pgm_read_byte(p) == ';') ++semis;
+            out.print(FPSTR(p));
+        }
         out.print(F("\",\"dix\":"));
         out.print(fx::def(i).defIntensity);
         out.print(F(",\"own\":"));

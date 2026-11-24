@@ -1,9 +1,14 @@
 // THE effect registry. One line per effect; order = order on the web page.
 //
-//   EFFECT(id, function, "Name@<intensity label>;<flags>", default_palette_id, default_intensity)
+//   EFFECT(id, function, "Name@<intensity label>;<flags>;<tags>", default_palette_id, default_intensity)
 //
 // id is stored in settings: never rename one. Flags: p = own colours (palette ignored),
-// r = sets fx.busy mid-cycle. Each group lives in its own file so they can grow independently.
+// r = sets fx.busy mid-cycle.
+// Tags (the page sorts, filters and builds one-tap sets from them), space separated:
+//   <level><look>  level 1 calm … 5 chaotic; look st still, wv waves, tw twinkle, mv moving, fi fire & water, bu bursts
+//   d              sparse: mostly dark with a few lit dots
+//   cz xm pt sp    moods: cozy, Christmas, party, spooky
+// Level comes from measurement: pio test -e native -f test_metrics -v (activity per lit LED). Each group lives in its own file so they can grow independently.
 #include "fx/effects_basic.def"
 #include "fx/effects_legacy.def"
 #include "fx/effects_batch1.def"

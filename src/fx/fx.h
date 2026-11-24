@@ -61,6 +61,7 @@ using EffectFn = void (*)(Fx&);
 // UI metadata, WLED style: "Name@<intensity label>;<flags>"
 //   intensity label empty → the page hides the intensity slider
 //   flags: 'p' = uses its own colours (palette ignored), 'r' = may set busy (rotation waits)
+//   then ";<tags>" for the page (see effects.def)
 struct EffectDef {
     const char* id;          // PROGMEM, stable, stored in settings
     const char* meta;        // PROGMEM

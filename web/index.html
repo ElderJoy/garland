@@ -67,6 +67,18 @@ section{display:flex;flex-direction:column;gap:10px}
 .fx,.pal{position:relative;text-align:left;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-width:0;cursor:pointer;user-select:none}
 .fx{padding:8px 8px 8px 10px;border-radius:12px;gap:2px;min-height:52px}
 .fx .name{font-weight:600;font-size:14px;line-height:1.2;padding-right:26px;overflow-wrap:anywhere}
+.lvl{letter-spacing:1px;color:var(--bulb)}
+.lvl i{font-style:normal;color:var(--line)}
+.ghead{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:8px 2px 0;font:600 13px var(--body);color:var(--fg)}
+.ghead small{color:var(--muted);font-weight:400}
+.frow{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.frow>span{flex:none;font-size:12px;color:var(--muted);min-width:44px}
+.frow button{flex:none}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:480px){.sets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.set{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:2px;min-width:0}
+.set b{font-size:14px}.set small{font-size:11px;color:var(--muted)}
+.set[aria-pressed="true"]{border-color:var(--bulb);box-shadow:inset 0 0 0 1px var(--bulb)}
 .tag{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .playing{border-color:var(--bulb);box-shadow:inset 0 0 0 1px var(--bulb)}
 .tick{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center}
@@ -166,17 +178,26 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
   </div>
 
   <section class="card" aria-label="Motion">
-    <div class="slider d"><label for="speed">Speed</label><input id="speed" type="range" min="0" max="100" step="10"><output></output><button class="dflt" id="speedD" title="Default speed" aria-label="Default speed">↺</button></div>
-    <div class="slider d" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="100" step="10"><output></output><button class="dflt" id="ixD" title="Effect default" aria-label="Effect default">↺</button></div>
+    <div class="slider d"><label for="speed">Speed</label><input id="speed" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="speedD" title="Default speed" aria-label="Default speed">↺</button></div>
+    <div class="slider d" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="ixD" title="Effect default" aria-label="Effect default">↺</button></div>
     <div class="switchrow"><span>Glitter<small>White sparks over any effect</small></span><button class="toggle" id="glitter" role="switch" aria-checked="false" aria-label="Glitter"></button></div>
     <div class="slider" id="gdRow" hidden><label for="gd">Sparks</label><input id="gd" type="range" min="1" max="255"><output></output></div>
     <div class="switchrow w"><span>Change scene<small>Picks from the ticked effects and palettes</small></span>
       <select class="select" id="rot" aria-label="Change scene"><option value="0">random 15–30 s</option><option value="30000">every 30 s</option><option value="60000">every 1 min</option><option value="120000">every 2 min</option><option value="300000">every 5 min</option><option value="-1">never</option></select></div>
   </section>
 
+  <section aria-label="Quick sets">
+    <div class="sechead"><h2>Quick sets</h2><span class="count">one tap fills the scene change</span></div>
+    <div class="sets" id="sets"></div>
+  </section>
+
   <section aria-label="Effects">
     <div class="sechead"><h2>Effects</h2><span class="count" id="fxCount"></span></div>
     <div class="filters" id="fxF"><button data-f="all" aria-pressed="true">All</button><button data-f="on" aria-pressed="false">In rotation</button><button data-f="off" aria-pressed="false">Not in rotation</button><input class="search" id="fxQ" type="search" placeholder="Search" aria-label="Search effects"></div>
+    <div class="frow filters" id="fxSort"><span>Order</span></div>
+    <div class="frow filters" id="fxLook"><span>Look</span></div>
+    <div class="frow filters" id="fxMood"><span>Mood</span></div>
+    <div class="frow filters" id="fxLit"><span>Lit</span></div>
     <div class="grid" id="fxGrid"></div>
   </section>
 
@@ -274,7 +295,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'
 const HOME=MOCK?'garland.local':location.hostname;
 let host=HOME,curId=null,M={fx:[],pal:[],groups:[]},S={fxOn:[],palOn:[],custom:[[],[],[],[]]},W=null,peers=[];
 let ws=null,wsTry=0,wsTimer=0,nextAt=0,nextTotal=0,lastNext=-1;
-const UI={fxF:'all',palF:'all',q:''};
+const UI={fxF:'all',palF:'all',q:'',sort:'calm',look:'',mood:'',lit:''};
 const GN={xmas:'Christmas',warm:'Warm',cold:'Cold',color:'Colourful',custom:'Custom'};
 const gname=g=>GN[g]||g.charAt(0).toUpperCase()+g.slice(1);
 
@@ -321,7 +342,7 @@ addEventListener('pointercancel',()=>$$('input[type=range]').forEach(e=>e._down=
 function setSl(id,v){const el=$('#'+id);if(v==null||busy(el))return;el.value=v;el._show()}
 slider('bri','bri',fmtPct);slider('gd','gd',fmtPct);
 /* speed and intensity: 10 % steps on the page, 0..255 on the device; ↺ = default */
-const toDev=p=>Math.round(p*2.55),toPct=v=>Math.round(v/25.5)*10,pctFmt=p=>p+'%';
+const toDev=p=>Math.round(p*2.55),toPct=v=>Math.round(v/2.55),pctFmt=p=>p+'%';
 slider('speed','speed',pctFmt,p=>({t:'set',speed:toDev(p)}));slider('ix','ix',pctFmt,p=>({t:'set',ix:toDev(p)}));
 const ixDef=()=>{const f=fxInfo(S.fx);return f.dix==null?128:f.dix};
 function setPct(id,v,def){const el=$('#'+id);if(v!=null&&!busy(el)){el.value=toPct(v);el._show()}$('#'+id+'D').disabled=v===def}
@@ -380,10 +401,51 @@ function tick(){
 setInterval(tick,250);
 
 /* ---------- effects grid ---------- */
+/* effect tags (firmware effects.def): "<level><look> [d] [cz xm pt sp]" */
+const LOOK={st:'Still',wv:'Waves',tw:'Twinkle',mv:'Moving',fi:'Fire & water',bu:'Bursts'};
+const MOOD={cz:'Cozy',xm:'Christmas',pt:'Party',sp:'Spooky'};
+const LIT={full:'Whole strip',d:'Dots on dark'};
+const LVL=['','Calm','Gentle','Lively','Fast','Chaotic'],LVLD=['','still and slow waves','soft twinkles and drifts','steady motion','quick and sharp','bursts and chaos'];
+const SORT={calm:'Calm → busy',busy:'Busy → calm',az:'A–Z',orig:'Original'};
+function tagsOf(f){if(f._t)return f._t;const w=String(f.tags||'').split(' ').filter(Boolean),h=w[0]||'3mv';
+  return f._t={lvl:+h[0]||3,look:h.slice(1),d:w.indexOf('d')>=0,moods:w.slice(1).filter(x=>MOOD[x])}}
+const match=(f,r)=>{const t=tagsOf(f);return(!r.look||t.look===r.look)&&(!r.mood||has(t.moods,r.mood))&&(!r.lit||(r.lit==='d')===t.d)&&(!r.min||t.lvl>=r.min)&&(!r.max||t.lvl<=r.max)};
+/* one-tap sets: a rule over the tags picks the effects, palette groups pick the palettes */
+const SETS=[
+  {id:'evening',name:'Calm evening',rule:{mood:'cz',max:2},pal:['warm']},
+  {id:'cozy',name:'Cozy',rule:{mood:'cz'},pal:['warm','xmas']},
+  {id:'xmascalm',name:'Quiet Christmas',rule:{mood:'xm',max:2},pal:['xmas']},
+  {id:'xmas',name:'Christmas',rule:{mood:'xm'},pal:['xmas']},
+  {id:'twinkle',name:'Twinkles',rule:{look:'tw'},pal:['xmas','warm']},
+  {id:'waves',name:'Slow waves',rule:{look:'wv',max:3},pal:['cold','color']},
+  {id:'night',name:'Night dots',rule:{lit:'d',max:3},pal:['warm','cold']},
+  {id:'party',name:'Party',rule:{mood:'pt',min:3},pal:['color']},
+  {id:'spooky',name:'Spooky',rule:{mood:'sp'},pal:['warm']},
+  {id:'all',name:'Everything',rule:{},pal:null}];
+const setLists=st=>({fx:M.fx.filter(f=>match(f,st.rule)).map(f=>f.id),pal:M.pal.filter(p=>!st.pal||has(st.pal,p.group)).map(p=>p.id)});
+const sameSet=(a,b)=>a.length===(b||[]).length&&a.every(x=>has(b,x));
+function renderSets(){if(!M.fx.length)return;
+  $('#sets').innerHTML=SETS.map(st=>{const l=setLists(st);return `<button class="set" data-s="${st.id}" aria-pressed="${sameSet(l.fx,S.fxOn)&&sameSet(l.pal,S.palOn)}"><b>${esc(st.name)}</b><small>${l.fx.length} effects · ${l.pal.length} palettes</small></button>`}).join('')}
+$('#sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;const st=SETS.find(x=>x.id===b.dataset.s),l=setLists(st);
+  if(!l.fx.length||!l.pal.length)return toast('This set is empty');
+  if(send({t:'set',fxOn:l.fx,palOn:l.pal})){S.fxOn=l.fx;S.palOn=l.pal;send({t:'next'});renderFx();renderSets();toast(st.name+': '+l.fx.length+' effects, '+l.pal.length+' palettes')}};
+function chipRow(sel,key,map,anyLabel){
+  $(sel).innerHTML=$(sel).firstElementChild.outerHTML+(anyLabel?`<button data-v="" aria-pressed="${!UI[key]}">${anyLabel}</button>`:'')+Object.keys(map).map(k=>`<button data-v="${k}" aria-pressed="${UI[key]===k}">${esc(map[k])}</button>`).join('');
+  $(sel).onclick=e=>{const b=e.target.closest('button');if(!b)return;UI[key]=b.dataset.v;chipRow(sel,key,map,anyLabel);renderFx()}}
+chipRow('#fxSort','sort',SORT);chipRow('#fxLook','look',LOOK,'Any');chipRow('#fxMood','mood',MOOD,'Any');chipRow('#fxLit','lit',LIT,'Any');
+const dots=n=>'<span class="lvl" title="'+LVL[n]+'">'+'●'.repeat(n)+'<i>'+'●'.repeat(5-n)+'</i></span>';
 function renderFx(){
   const q=UI.q.toLowerCase(),on=S.fxOn||[];
-  $('#fxGrid').innerHTML=M.fx.filter(f=>(UI.fxF==='all'||(UI.fxF==='on')===has(on,f.id))&&(!q||f.name.toLowerCase().indexOf(q)>=0)).map(f=>
-    `<div class="fx" role="button" tabindex="0" data-id="${esc(f.id)}"><span class="name">${esc(f.name)}</span><span class="tag">${f.own?'own colours':f.ix?esc(f.ix):'&nbsp;'}</span><span class="tick" role="checkbox" tabindex="0" aria-label="${esc(f.name)} in rotation"></span></div>`).join('')||'<p class="note">No effects match.</p>';
+  let list=M.fx.map((f,i)=>(f._i=i,f)).filter(f=>(UI.fxF==='all'||(UI.fxF==='on')===has(on,f.id))&&(!q||f.name.toLowerCase().indexOf(q)>=0)&&match(f,UI));
+  const L=f=>tagsOf(f).lvl;
+  if(UI.sort==='calm')list.sort((a,b)=>L(a)-L(b)||a._i-b._i);
+  else if(UI.sort==='busy')list.sort((a,b)=>L(b)-L(a)||a._i-b._i);
+  else if(UI.sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
+  const grouped=UI.sort==='calm'||UI.sort==='busy';let last=0,h='';
+  list.forEach(f=>{const t=tagsOf(f);
+    if(grouped&&t.lvl!==last){last=t.lvl;h+=`<div class="ghead">${dots(t.lvl)} ${LVL[t.lvl]}<small>${LVLD[t.lvl]}</small></div>`}
+    h+=`<div class="fx" role="button" tabindex="0" data-id="${esc(f.id)}"><span class="name">${esc(f.name)}</span><span class="tag">${grouped?'':dots(t.lvl)+' '}${esc(LOOK[t.look]||'')}${t.d?' · dots':''}${f.own?' · own colours':''}</span><span class="tick" role="checkbox" tabindex="0" aria-label="${esc(f.name)} in rotation"></span></div>`});
+  $('#fxGrid').innerHTML=h||'<p class="note">No effects match.</p>';
   markGrids();
 }
 function markGrids(){
@@ -392,6 +454,7 @@ function markGrids(){
   const sc=$('#palGrid [data-id=color] input');if(sc&&S.color&&document.activeElement!==sc&&!busy(sc))sc.value='#'+S.color;
   $('#fxCount').textContent=M.fx.length?(S.fxOn||[]).length+' of '+M.fx.length+' in rotation':'';
   $('#palCount').textContent=M.pal.length?(S.palOn||[]).length+' in rotation':'';
+  renderSets();
 }
 function gridClick(e,isFx){
   const card=e.target.closest('[data-id]');if(!card||e.target.closest('input'))return;
@@ -573,7 +636,8 @@ function start(){loadMeta();connect();
 /* ---------- mock mode (file:// or ?mock; ?mock=ap shows Wi-Fi setup) ---------- */
 const Mock=MOCK?(()=>{
   const C=s=>s.split(' '),
-  fx=[['twinklefox','TwinkleFox','Density'],['stars','Stars',''],['candle','Candle','Flicker'],['fire','Fire 2012','Sparks'],['meteor','Meteor','Tail'],['comets','Comets',''],['colorwaves','Colorwaves','Spread'],['pride','Pride','',1],['pacifica','Pacifica','',1],['salut','Salut',''],['bouncing','Bouncing Balls','Balls']].map(a=>({id:a[0],name:a[1],ix:a[2],own:!!a[3]})),
+  MT={twinklefox:'2tw cz xm',stars:'2tw cz xm',candle:'3fi cz sp',fire:'3fi cz sp',meteor:'4mv d pt',comets:'3mv d xm',colorwaves:'2wv cz pt',pride:'2wv pt',pacifica:'1wv cz',salut:'4bu d xm pt',bouncing:'4mv d pt'},
+  fx=[['twinklefox','TwinkleFox','Density'],['stars','Stars',''],['candle','Candle','Flicker'],['fire','Fire 2012','Sparks'],['meteor','Meteor','Tail'],['comets','Comets',''],['colorwaves','Colorwaves','Spread'],['pride','Pride','',1],['pacifica','Pacifica','',1],['salut','Salut',''],['bouncing','Bouncing Balls','Balls']].map(a=>({id:a[0],name:a[1],ix:a[2],own:!!a[3],tags:MT[a[0]]})),
   pal=[['c9','Retro C9','xmas','b80400 902c02 b80400 046002 046002 070758 606820'],['rgw','Red Green White','xmas','ff0000 ff0000 808080 008000 008000'],['candy','Candy Cane','xmas','ff0000 808080 ff0000 808080'],['fairy','Fairy Light','warm','ffe42d 7f7216 ffe42d 3f390b ffe42d'],['lava','Lava','warm','000000 710000 d52c02 ff9c04 ffff04 ffffff'],['heat','Heat','warm','700070 ff0000 ffff00 ffffcc'],['ice','Ice','cold','0c1040 182080 5080c0'],['icefire','Icefire','cold','000000 0026ff 17c7ff ffffff'],['aurora','Aurora','cold','01052d 00c817 00ff00 008707 01052d'],['rainbow','Rainbow','color','ff0000 ff8000 ffff00 00ff00 00ffff 0000ff 5500ab'],['rgb','RGB','color','ff0000 00ff00 0000ff']].map(a=>({id:a[0],name:a[1],group:a[2],c:C(a[3])})),
   meta={fx,pal,groups:['xmas','warm','cold','color']},
   peerL=[{id:'51bd',name:'Garland',ip:'garland.local',self:true},{id:'a2f0',name:'Tree',ip:'192.168.1.51',self:false}],
