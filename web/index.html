@@ -163,124 +163,125 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
   <header class="top">
     <div class="row">
       <div class="brand"><span id="gName">Garland</span><small><i class="dot wait" id="conn"></i><span id="addr"></span></small></div>
-      <button class="iconbtn" id="openSet" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
-      <button class="power" id="power" aria-pressed="true" aria-label="Power"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
+      <button class="iconbtn" id="openSet" aria-label="Settings" title="Settings" data-ia="settings" data-it="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+      <button class="power" id="power" aria-pressed="true" aria-label="Power" data-ia="power"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
     </div>
-    <div class="chips" id="peers" role="group" aria-label="Garlands" hidden></div>
-    <div class="slider"><label for="bri">Brightness</label><input id="bri" type="range" min="1" max="255" value="128"><output></output></div>
+    <div class="chips" id="peers" role="group" aria-label="Garlands" data-ia="garlands" hidden></div>
+    <div class="slider"><label for="bri" data-i="bri">Brightness</label><input id="bri" type="range" min="1" max="255" value="128"><output></output></div>
   </header>
 
   <div class="now" id="now" aria-live="polite">
     <div><div class="title" id="nowFx">…</div><div class="meta"><span id="nowPal"></span><span>·</span><span id="nowNext"></span></div></div>
     <div class="strip" id="nowSw"></div>
     <div class="timer"><i id="bar"></i></div>
-    <div class="row"><button id="prev">◀ Prev</button><button id="hold" aria-pressed="false">❚❚ Hold</button><button id="next">Next ▶</button></div>
+    <div class="row"><button id="prev" data-i="prev">◀ Prev</button><button id="hold" aria-pressed="false">❚❚ Hold</button><button id="next" data-i="next">Next ▶</button></div>
   </div>
 
-  <section class="card" aria-label="Motion">
-    <div class="slider d"><label for="speed">Speed</label><input id="speed" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="speedD" title="Default speed" aria-label="Default speed">↺</button></div>
-    <div class="slider d" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="ixD" title="Effect default" aria-label="Effect default">↺</button></div>
-    <div class="switchrow"><span>Glitter<small>White sparks over any effect</small></span><button class="toggle" id="glitter" role="switch" aria-checked="false" aria-label="Glitter"></button></div>
-    <div class="slider" id="gdRow" hidden><label for="gd">Sparks</label><input id="gd" type="range" min="1" max="255"><output></output></div>
-    <div class="switchrow w"><span>Change scene<small>Picks from the ticked effects and palettes</small></span>
-      <select class="select" id="rot" aria-label="Change scene"><option value="0">random 15–30 s</option><option value="30000">every 30 s</option><option value="60000">every 1 min</option><option value="120000">every 2 min</option><option value="300000">every 5 min</option><option value="-1">never</option></select></div>
+  <section class="card" aria-label="Motion" data-ia="motion">
+    <div class="slider d"><label for="speed" data-i="speed">Speed</label><input id="speed" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="speedD" title="Default speed" aria-label="Default speed" data-it="speedDef" data-ia="speedDef">↺</button></div>
+    <div class="slider d" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="ixD" title="Effect default" aria-label="Effect default" data-it="ixDef" data-ia="ixDef">↺</button></div>
+    <div class="switchrow"><span><span data-i="glitter">Glitter</span><small data-i="glitterD">White sparks over any effect</small></span><button class="toggle" id="glitter" role="switch" aria-checked="false" aria-label="Glitter" data-ia="glitter"></button></div>
+    <div class="slider" id="gdRow" hidden><label for="gd" data-i="sparks">Sparks</label><input id="gd" type="range" min="1" max="255"><output></output></div>
+    <div class="switchrow w"><span><span data-i="chScene">Change scene</span><small data-i="chSceneD">Picks from the ticked effects and palettes</small></span>
+      <select class="select" id="rot" aria-label="Change scene" data-ia="chScene"><option value="0" data-i="rot0">random 15–30 s</option><option value="30000" data-i="rot30">every 30 s</option><option value="60000" data-i="rot60">every 1 min</option><option value="120000" data-i="rot120">every 2 min</option><option value="300000" data-i="rot300">every 5 min</option><option value="-1" data-i="rotNever">never</option></select></div>
   </section>
 
-  <section aria-label="Quick sets">
-    <div class="sechead"><h2>Quick sets</h2><span class="count">one tap fills the scene change</span></div>
+  <section aria-label="Quick sets" data-ia="quickSets">
+    <div class="sechead"><h2 data-i="quickSets">Quick sets</h2><span class="count" data-i="quickSetsD">one tap fills the scene change</span></div>
     <div class="sets" id="sets"></div>
   </section>
 
-  <section aria-label="Effects">
-    <div class="sechead"><h2>Effects</h2><span class="count" id="fxCount"></span></div>
-    <div class="filters" id="fxF"><button data-f="all" aria-pressed="true">All</button><button data-f="on" aria-pressed="false">In rotation</button><button data-f="off" aria-pressed="false">Not in rotation</button><input class="search" id="fxQ" type="search" placeholder="Search" aria-label="Search effects"></div>
-    <div class="frow filters" id="fxSort"><span>Order</span></div>
-    <div class="frow filters" id="fxLook"><span>Look</span></div>
-    <div class="frow filters" id="fxMood"><span>Mood</span></div>
-    <div class="frow filters" id="fxLit"><span>Lit</span></div>
+  <section aria-label="Effects" data-ia="effects">
+    <div class="sechead"><h2 data-i="effects">Effects</h2><span class="count" id="fxCount"></span></div>
+    <div class="filters" id="fxF"><button data-f="all" aria-pressed="true" data-i="all">All</button><button data-f="on" aria-pressed="false" data-i="inRot">In rotation</button><button data-f="off" aria-pressed="false" data-i="notRot">Not in rotation</button><input class="search" id="fxQ" type="search" placeholder="Search" aria-label="Search effects" data-ip="search" data-ia="searchFx"></div>
+    <div class="frow filters" id="fxSort"><span data-i="order">Order</span></div>
+    <div class="frow filters" id="fxLook"><span data-i="look">Look</span></div>
+    <div class="frow filters" id="fxMood"><span data-i="mood">Mood</span></div>
+    <div class="frow filters" id="fxLit"><span data-i="lit">Lit</span></div>
     <div class="grid" id="fxGrid"></div>
   </section>
 
-  <section aria-label="Palettes">
-    <div class="sechead"><h2>Palettes</h2><span class="count" id="palCount"></span></div>
+  <section aria-label="Palettes" data-ia="palettes">
+    <div class="sechead"><h2 data-i="palettes">Palettes</h2><span class="count" id="palCount"></span></div>
     <div class="filters" id="palF"></div>
-    <p class="note" id="ownNote" hidden>This effect draws its own colours — palettes don't apply to it.</p>
+    <p class="note" id="ownNote" data-i="ownNote" hidden>This effect draws its own colours — palettes don't apply to it.</p>
     <div class="pals" id="palGrid"></div>
   </section>
 </div>
 
 <div id="portal" class="portal" hidden>
   <div>
-    <div class="brand" style="font-size:24px;white-space:normal">Connect to Wi-Fi</div>
+    <div class="brand" style="font-size:24px;white-space:normal" data-i="wifiT">Connect to Wi-Fi</div>
     <p class="note" style="margin-top:6px" id="apInfo">Pick your home Wi-Fi network.</p>
   </div>
-  <div class="sechead"><h2>Networks</h2><button class="ghost sm" id="rescan">Scan again</button></div>
+  <div class="sechead"><h2 data-i="networks">Networks</h2><button class="ghost sm" id="rescan" data-i="rescan">Scan again</button></div>
   <div class="card" id="nets"></div>
-  <button class="other" id="hiddenNet" aria-pressed="false"><b>Hidden network / other…</b><span class="note">Your network is not in the list? Type its name.</span></button>
+  <button class="other" id="hiddenNet" aria-pressed="false"><b data-i="hiddenNet">Hidden network / other…</b><span class="note" data-i="hiddenNetD">Your network is not in the list? Type its name.</span></button>
   <div class="col" id="form" hidden>
-    <div class="field" id="ssidF"><label for="ssid">Network name (SSID)</label><input id="ssid" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32"></div>
+    <div class="field" id="ssidF"><label for="ssid" data-i="ssid">Network name (SSID)</label><input id="ssid" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32"></div>
     <p class="note" id="picked"></p>
-    <div class="field" id="pwF"><label for="pw">Password</label><input id="pw" type="password" autocomplete="off" maxlength="64"></div>
-    <label class="note"><input type="checkbox" id="pwShow"> show password</label>
-    <div class="field"><label for="pName">Garland name</label><input id="pName" maxlength="32"></div>
-    <button class="primary" id="join">Connect</button>
+    <div class="field" id="pwF"><label for="pw" data-i="password">Password</label><input id="pw" type="password" autocomplete="off" maxlength="64"></div>
+    <label class="note"><input type="checkbox" id="pwShow"> <span data-i="showPw">show password</span></label>
+    <div class="field"><label for="pName" data-i="gName">Garland name</label><input id="pName" maxlength="32"></div>
+    <button class="primary" id="join" data-i="connect">Connect</button>
   </div>
   <div class="card" id="result" hidden style="padding:14px;gap:6px"></div>
-  <button class="ghost" id="back" hidden>Back to controls</button>
-  <p class="note">To come back here later, open Settings → Change Wi-Fi.</p>
+  <button class="ghost" id="back" data-i="back" hidden>Back to controls</button>
+  <p class="note" data-i="comeBack">To come back here later, open Settings → Change Wi-Fi.</p>
 </div>
 </div>
 
 <div class="scrim" id="set" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
-  <div class="row"><h3 id="setT">Settings</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+  <div class="row"><h3 id="setT" data-i="settings">Settings</h3><button class="iconbtn" data-close aria-label="Close" data-ia="close">✕</button></div>
   <div>
-    <div class="listrow"><label for="sTheme">Theme</label><select class="select" id="sTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Like the phone</option></select></div>
-    <div class="listrow"><label for="sName">Name</label><input class="inp" id="sName" maxlength="32" style="width:12em;text-align:left"></div>
-    <div class="listrow"><span>LED count</span><span class="row"><span class="v" id="sLeds"></span><button class="ghost sm" id="openCal">Find</button></span></div>
-    <div class="listrow"><label for="sOrder">Colour order<small class="note" style="display:block">Change it if red shows as green</small></label><span class="row"><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select><button class="ghost sm" id="openOrd">Test</button></span></div>
-    <div class="listrow"><label for="sLimit">Power limit, mA<small class="note" style="display:block" id="sMa">0 = no limit</small></label><input class="inp" id="sLimit" type="number" min="0" max="20000" step="100" inputmode="numeric"></div>
-    <div class="listrow"><span>Wi-Fi<small class="v" style="display:block" id="sWifi">…</small></span><button class="ghost sm" id="chWifi">Change Wi-Fi</button></div>
-    <div class="listrow"><span>Firmware</span><span class="v" id="sVer"></span></div>
+    <div class="listrow"><label for="sTheme" data-i="theme">Theme</label><select class="select" id="sTheme"><option value="dark" data-i="dark">Dark</option><option value="light" data-i="light">Light</option><option value="auto" data-i="auto">Like the phone</option></select></div>
+    <div class="listrow"><label for="sLang" data-i="lang">Language</label><select class="select langSel" id="sLang"><option value="en">English</option><option value="uk">Українська</option><option value="ru">Русский</option></select></div>
+    <div class="listrow"><label for="sName" data-i="name">Name</label><input class="inp" id="sName" maxlength="32" style="width:12em;text-align:left"></div>
+    <div class="listrow"><span data-i="leds">LED count</span><span class="row"><span class="v" id="sLeds"></span><button class="ghost sm" id="openCal" data-i="find">Find</button></span></div>
+    <div class="listrow"><label for="sOrder"><span data-i="cOrder">Colour order</span><small class="note" style="display:block" data-i="cOrderD">Change it if red shows as green</small></label><span class="row"><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select><button class="ghost sm" id="openOrd" data-i="test">Test</button></span></div>
+    <div class="listrow"><label for="sLimit"><span data-i="limit">Power limit, mA</span><small class="note" style="display:block" id="sMa">0 = no limit</small></label><input class="inp" id="sLimit" type="number" min="0" max="20000" step="100" inputmode="numeric"></div>
+    <div class="listrow"><span>Wi-Fi<small class="v" style="display:block" id="sWifi">…</small></span><button class="ghost sm" id="chWifi" data-i="chWifi">Change Wi-Fi</button></div>
+    <div class="listrow"><span data-i="firmware">Firmware</span><span class="v" id="sVer"></span></div>
   </div>
-  <div class="two"><button class="ghost" id="reboot">Reboot</button><button class="danger" id="factory">Factory reset</button></div>
+  <div class="two"><button class="ghost" id="reboot" data-i="reboot">Reboot</button><button class="danger" id="factory" data-i="factory">Factory reset</button></div>
 </div></div>
 
 <div class="scrim" id="cal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="calT">
-  <div class="row"><h3 id="calT">Find the LED count</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
-  <p>The garland lights LEDs up to the red one. Move the red LED until it is the very last LED of your strip.</p>
-  <div class="big"><span id="calN">0</span><small>LEDs</small></div>
+  <div class="row"><h3 id="calT" data-i="calT">Find the LED count</h3><button class="iconbtn" data-close aria-label="Close" data-ia="close">✕</button></div>
+  <p data-i="calP">The garland lights LEDs up to the red one. Move the red LED until it is the very last LED of your strip.</p>
+  <div class="big"><span id="calN">0</span><small id="calW">LEDs</small></div>
   <div class="steps" id="calSteps"><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>
-  <input id="calR" type="range" min="1" max="600" aria-label="LED count">
+  <input id="calR" type="range" min="1" max="600" aria-label="LED count" data-ia="leds">
   <div class="card" style="gap:10px">
-    <b id="bsQ">Is the red LED the last LED at the end of the strip?</b>
-    <button class="primary" id="bsYes">Yes — red is the last LED</button>
-    <div class="two"><button class="ghost" id="bsShort">Too short — more LEDs after red</button><button class="ghost" id="bsLong">Too long — no red LED lit</button></div>
+    <b id="bsQ" data-i="bsQ">Is the red LED the last LED at the end of the strip?</b>
+    <button class="primary" id="bsYes" data-i="bsYes">Yes — red is the last LED</button>
+    <div class="two"><button class="ghost" id="bsShort" data-i="bsShort">Too short — more LEDs after red</button><button class="ghost" id="bsLong" data-i="bsLong">Too long — no red LED lit</button></div>
     <span class="note" id="bsInfo"></span>
   </div>
-  <div class="two"><button class="ghost" data-close>Cancel</button><button class="primary" id="calSave">Save</button></div>
+  <div class="two"><button class="ghost" data-close data-i="cancel">Cancel</button><button class="primary" id="calSave">Save</button></div>
 </div></div>
 
 <div class="scrim" id="col" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="colT">
-  <div class="row"><h3 id="colT">Single colour</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+  <div class="row"><h3 id="colT" data-i="single">Single colour</h3><button class="iconbtn" data-close aria-label="Close" data-ia="close">✕</button></div>
   <div class="osw" id="cSw"></div>
   <div class="presets" id="cPre"></div>
-  <div class="slider"><label for="cH">Colour</label><input id="cH" class="hue" type="range" min="0" max="359"></div>
-  <div class="slider"><label for="cS">Whiter ← → richer</label><input id="cS" class="sat" type="range" min="0" max="100"></div>
-  <button class="primary" data-close>Close</button>
+  <div class="slider"><label for="cH" data-i="colour">Colour</label><input id="cH" class="hue" type="range" min="0" max="359"></div>
+  <div class="slider"><label for="cS" data-i="whiter">Whiter ← → richer</label><input id="cS" class="sat" type="range" min="0" max="100"></div>
+  <button class="primary" data-close data-i="close">Close</button>
 </div></div>
 
 <div class="scrim" id="ord" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ordT">
-  <div class="row"><h3 id="ordT">Check colours</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+  <div class="row"><h3 id="ordT" data-i="ordT">Check colours</h3><button class="iconbtn" data-close aria-label="Close" data-ia="close">✕</button></div>
   <p id="oQ"></p>
   <div class="osw" id="oSw"></div>
-  <div class="three" id="oPick"><button class="cbtn" data-c="R"><i style="background:#f00"></i>Red</button><button class="cbtn" data-c="G"><i style="background:#0c0"></i>Green</button><button class="cbtn" data-c="B"><i style="background:#06f"></i>Blue</button></div>
-  <div class="two" id="oYesNo" hidden><button class="ghost" id="oNo">No — run again</button><button class="primary" id="oYes">Yes — correct</button></div>
+  <div class="three" id="oPick"><button class="cbtn" data-c="R"><i style="background:#f00"></i><span data-i="red">Red</span></button><button class="cbtn" data-c="G"><i style="background:#0c0"></i><span data-i="green">Green</span></button><button class="cbtn" data-c="B"><i style="background:#06f"></i><span data-i="blue">Blue</span></button></div>
+  <div class="two" id="oYesNo" hidden><button class="ghost" id="oNo" data-i="oNo">No — run again</button><button class="primary" id="oYes" data-i="oYes">Yes — correct</button></div>
   <span class="note" id="oInfo"></span>
 </div></div>
 
 <div class="scrim" id="cus" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cusT">
-  <div class="row"><h3 id="cusT">Custom palettes</h3><button class="iconbtn" data-close aria-label="Close">✕</button></div>
-  <p>Up to 6 colours each. Save sends the palette to the garland.</p>
+  <div class="row"><h3 id="cusT" data-i="cusT">Custom palettes</h3><button class="iconbtn" data-close aria-label="Close" data-ia="close">✕</button></div>
+  <p data-i="cusP">Up to 6 colours each. Save sends the palette to the garland.</p>
   <div class="col" id="slots"></div>
 </div></div>
 
@@ -296,8 +297,150 @@ const HOME=MOCK?'garland.local':location.hostname;
 let host=HOME,curId=null,M={fx:[],pal:[],groups:[]},S={fxOn:[],palOn:[],custom:[[],[],[],[]]},W=null,peers=[];
 let ws=null,wsTry=0,wsTimer=0,nextAt=0,nextTotal=0,lastNext=-1;
 const UI={fxF:'all',palF:'all',q:'',sort:'calm',look:'',mood:'',lit:''};
-const GN={xmas:'Christmas',warm:'Warm',cold:'Cold',color:'Colourful',custom:'Custom'};
-const gname=g=>GN[g]||g.charAt(0).toUpperCase()+g.slice(1);
+/* ---------- translations: en is the fallback for any missing key; arrays are plural forms (en: one, other · uk/ru: one, few, many) ---------- */
+const I18N={
+en:{garland:'Garland',settings:'Settings',power:'Power',garlands:'Garlands',bri:'Brightness',prev:'◀ Prev',next:'Next ▶',hold:'❚❚ Hold',resume:'▶ Resume',motion:'Motion',
+speed:'Speed',speedDef:'Default speed',ixDef:'Effect default',intensity:'Intensity',glitter:'Glitter',glitterD:'White sparks over any effect',sparks:'Sparks',
+chScene:'Change scene',chSceneD:'Picks from the ticked effects and palettes',rot0:'random 15–30 s',rot30:'every 30 s',rot60:'every 1 min',rot120:'every 2 min',rot300:'every 5 min',rotNever:'never',rotSec:'every {n} s',
+quickSets:'Quick sets',quickSetsD:'one tap fills the scene change',effects:'Effects',all:'All',inRot:'In rotation',notRot:'Not in rotation',search:'Search',searchFx:'Search effects',
+order:'Order',look:'Look',mood:'Mood',lit:'Lit',any:'Any',
+s_calm:'Calm → busy',s_busy:'Busy → calm',s_az:'A–Z',s_orig:'Original',
+l_st:'Still',l_wv:'Waves',l_tw:'Twinkle',l_mv:'Moving',l_fi:'Fire & water',l_bu:'Bursts',
+m_cz:'Cozy',m_xm:'Christmas',m_pt:'Party',m_sp:'Spooky',lit_full:'Whole strip',lit_d:'Dots on dark',
+lv1:'Calm',lv2:'Gentle',lv3:'Lively',lv4:'Fast',lv5:'Chaotic',lvd1:'still and slow waves',lvd2:'soft twinkles and drifts',lvd3:'steady motion',lvd4:'quick and sharp',lvd5:'bursts and chaos',
+set_evening:'Calm evening',set_cozy:'Cozy',set_xmascalm:'Quiet Christmas',set_xmas:'Christmas',set_twinkle:'Twinkles',set_waves:'Slow waves',set_night:'Night dots',set_party:'Party',set_spooky:'Spooky',set_all:'Everything',
+nFx:['effect','effects'],nPal:['palette','palettes'],nLed:['LED','LEDs'],nCol:['colour','colours'],
+setEmpty:'This set is empty',dots:'dots',own:'own colours',inRotA:'{name} in rotation',noMatch:'No effects match.',fxCount:'{a} of {b} in rotation',palCount:'{a} in rotation',
+palettes:'Palettes',ownNote:'This effect draws its own colours — palettes don\'t apply to it.',
+g_xmas:'Christmas',g_warm:'Warm',g_cold:'Cold',g_color:'Colourful',g_custom:'Custom',customN:'Custom {n}',single:'Single colour',addCustom:'+ Custom palettes',
+cusT:'Custom palettes',cusP:'Up to 6 colours each. Save sends the palette to the garland.',empty:'empty',colourN:'Colour {n}',addColour:'Add colour',delColour:'Remove last colour',
+save:'Save',useNow:'Use now',clear:'Clear',cleared:'Custom {n} cleared',addOne:'Add at least one colour',saved:'Custom {n} saved',
+notConn:'Not connected to the garland',st_on:'connected',st_off:'disconnected',st_wait:'connecting',
+stays:'scene stays',onHold:'on hold',nextIn:'next scene in {t}',sec:'{n} s',
+theme:'Theme',dark:'Dark',light:'Light',auto:'Like the phone',lang:'Language',name:'Name',leds:'LED count',find:'Find',
+cOrder:'Colour order',cOrderD:'Change it if red shows as green',test:'Test',limit:'Power limit, mA',noLimit:'0 = no limit',nowMa:' · now ≈ {n} mA',
+chWifi:'Change Wi-Fi',firmware:'Firmware',reboot:'Reboot',factory:'Factory reset',close:'Close',cancel:'Cancel',
+hiddenTag:' (hidden)',notConnAp:'not connected · setup network {ap}',unknown:'unknown',theGarland:'the garland',
+rebootQ:'Reboot {name}?',rebooting:'Rebooting…',factoryQ:'Factory reset {name}? All settings and Wi-Fi are erased; it will start its own setup network.',erased:'Settings erased — rebooting',
+calT:'Find the LED count',calP:'The garland lights LEDs up to the red one. Move the red LED until it is the very last LED of your strip.',
+bsQ:'Is the red LED the last LED at the end of the strip?',bsYes:'Yes — red is the last LED',bsShort:'Too short — more LEDs after red',bsLong:'Too long — no red LED lit',
+saveN:'Save {n}',bsStart:'Answer to narrow it down: about {n} taps.',bsBad:'Answers did not add up — starting over.',bsProb:'Probably {n} — check the red LED is the last one, then save.',
+bsRange:'Tap {q} · the end is between {lo} and {hi}.',bsGreat:'Great — tap Save to keep {n}.',savedN:'Saved {n}',
+colour:'Colour',whiter:'Whiter ← → richer',ordT:'Check colours',red:'Red',green:'Green',blue:'Blue',c_R:'RED',c_G:'GREEN',c_B:'BLUE',
+oAsk:'The whole strip should now be <b>{c}</b>. Which colour do you see?',oStep:'Step {a} of 3 · current order {o}',oSame:'Two answers were the same colour — let\'s try again.',
+oSet:'Colour order set to <b>{n}</b>. The whole strip should be <b>RED</b> now. Is it?',oOrder:'Order {n}',oNo:'No — run again',oYes:'Yes — correct',oSaved:'Colour order {n} saved',
+wifiT:'Connect to Wi-Fi',pickHome:'Pick your home Wi-Fi network.',apInfoAp:'You are connected to the garland\'s setup network <b>{ap}</b>. Pick your home Wi-Fi.',apInfoName:'Pick the Wi-Fi network for {name}.',
+couldNot:'Could not join {ssid}: {err}',tries:'tries: {n}',code:'code {c}',tryAgain:'Try again',autoRetry:'It also retries by itself every minute once this page is closed for 3 minutes.',
+trying:'Trying…',tryingT:'Trying {ssid} — this page may drop for a few seconds',
+e_notfound:'network not found (name wrong, out of range, or 5 GHz only)',e_pass:'wrong password (or WPA3-only network)',e_refused:'router refused the connection',e_lost:'signal lost',e_failed:'connection failed',
+networks:'Networks',rescan:'Scan again',hiddenNet:'Hidden network / other…',hiddenNetD:'Your network is not in the list? Type its name.',ssid:'Network name (SSID)',password:'Password',showPw:'show password',
+gName:'Garland name',connect:'Connect',back:'Back to controls',comeBack:'To come back here later, open Settings → Change Wi-Fi.',scanning:'Scanning…',scanLong:'Scan took too long.',
+noNets:'No networks found. Use “Hidden network / other…” below.',network:'Network: <b>{s}</b>',typeName:'Type the network name',pw8:'Wi-Fi passwords are at least 8 characters',
+connecting:'Connecting to {s}…',joinTxt:'The garland is joining your Wi-Fi. Switch your phone back to <b>{s}</b>, then open <b>{url}</b> — or find the garland\'s IP address in your router.',
+joinFail:'If it can\'t join, its setup network {ap} comes back in about a minute.',notAccepted:'The garland did not accept it — try again',metaFail:'Could not load the effect list'},
+
+uk:{garland:'Гірлянда',settings:'Налаштування',power:'Живлення',garlands:'Гірлянди',bri:'Яскравість',prev:'◀ Назад',next:'Далі ▶',hold:'❚❚ Пауза',resume:'▶ Продовжити',motion:'Рух',
+speed:'Швидкість',speedDef:'Стандартна швидкість',ixDef:'Як задумано в ефекті',intensity:'Інтенсивність',glitter:'Блискітки',glitterD:'Білі іскри поверх будь-якого ефекту',sparks:'Іскри',
+chScene:'Зміна сцени',chSceneD:'Обирає з позначених ефектів і палітр',rot0:'випадково, 15–30 с',rot30:'кожні 30 с',rot60:'щохвилини',rot120:'кожні 2 хв',rot300:'кожні 5 хв',rotNever:'ніколи',rotSec:'кожні {n} с',
+quickSets:'Готові набори',quickSetsD:'зміна сцен одним дотиком',effects:'Ефекти',all:'Усі',inRot:'Обрані',notRot:'Не обрані',search:'Пошук',searchFx:'Пошук ефектів',
+order:'Порядок',look:'Вигляд',mood:'Настрій',lit:'Світіння',any:'Усі',
+s_calm:'Спокійні → жваві',s_busy:'Жваві → спокійні',s_az:'А–Я',s_orig:'Як у прошивці',
+l_st:'Статичні',l_wv:'Хвилі',l_tw:'Мерехтіння',l_mv:'Рух',l_fi:'Вогонь і вода',l_bu:'Спалахи',
+m_cz:'Затишок',m_xm:'Різдво',m_pt:'Вечірка',m_sp:'Моторошне',lit_full:'Уся стрічка',lit_d:'Вогники в темряві',
+lv1:'Спокійні',lv2:'М’які',lv3:'Жваві',lv4:'Швидкі',lv5:'Хаотичні',lvd1:'нерухомі та повільні хвилі',lvd2:'м’яке мерехтіння й плавний рух',lvd3:'рівний рух',lvd4:'швидкі й різкі',lvd5:'спалахи й хаос',
+set_evening:'Тихий вечір',set_cozy:'Затишок',set_xmascalm:'Тихе Різдво',set_xmas:'Різдво',set_twinkle:'Мерехтіння',set_waves:'Повільні хвилі',set_night:'Нічні вогники',set_party:'Вечірка',set_spooky:'Моторошно',set_all:'Усе',
+nFx:['ефект','ефекти','ефектів'],nPal:['палітра','палітри','палітр'],nLed:['світлодіод','світлодіоди','світлодіодів'],nCol:['колір','кольори','кольорів'],
+setEmpty:'Цей набір порожній',dots:'вогники',own:'власні кольори',inRotA:'{name}: обрано',noMatch:'Таких ефектів немає.',fxCount:'обрано {a} з {b}',palCount:'обрано {a}',
+palettes:'Палітри',ownNote:'Цей ефект має власні кольори — палітри на нього не діють.',
+g_xmas:'Різдвяні',g_warm:'Теплі',g_cold:'Холодні',g_color:'Різнобарвні',g_custom:'Власні',customN:'Власна {n}',single:'Один колір',addCustom:'+ Власні палітри',
+cusT:'Власні палітри',cusP:'До 6 кольорів у кожній. «Зберегти» надсилає палітру на гірлянду.',empty:'порожня',colourN:'Колір {n}',addColour:'Додати колір',delColour:'Прибрати останній колір',
+save:'Зберегти',useNow:'Увімкнути',clear:'Очистити',cleared:'Власну {n} очищено',addOne:'Додайте хоча б один колір',saved:'Власну {n} збережено',
+notConn:'Немає зв’язку з гірляндою',st_on:'підключено',st_off:'немає зв’язку',st_wait:'підключення…',
+stays:'сцена не змінюється',onHold:'на паузі',nextIn:'наступна сцена через {t}',sec:'{n} с',
+theme:'Тема',dark:'Темна',light:'Світла',auto:'Як у телефоні',lang:'Мова',name:'Назва',leds:'Кількість світлодіодів',find:'Визначити',
+cOrder:'Порядок кольорів',cOrderD:'Змініть, якщо червоний світить зеленим',test:'Перевірити',limit:'Обмеження струму, мА',noLimit:'0 — без обмеження',nowMa:' · зараз ≈ {n} мА',
+chWifi:'Змінити Wi-Fi',firmware:'Прошивка',reboot:'Перезавантажити',factory:'Скинути все',close:'Закрити',cancel:'Скасувати',
+hiddenTag:' (прихована)',notConnAp:'не підключено · мережа налаштування {ap}',unknown:'невідомо',theGarland:'гірлянду',
+rebootQ:'Перезавантажити {name}?',rebooting:'Перезавантаження…',factoryQ:'Скинути {name} до заводських налаштувань? Усі налаштування й Wi-Fi буде стерто, гірлянда створить власну мережу для налаштування.',erased:'Налаштування стерто — перезавантаження',
+calT:'Скільки світлодіодів',calP:'Гірлянда світить до червоного світлодіода. Пересувайте його, доки він не стане останнім на стрічці.',
+bsQ:'Червоний світлодіод — останній на стрічці?',bsYes:'Так, червоний — останній',bsShort:'Замало — після червоного ще є',bsLong:'Забагато — червоного не видно',
+saveN:'Зберегти: {n}',bsStart:'Відповідайте — це звузить пошук (кроків: ~{n}).',bsBad:'Відповіді не сходяться — починаємо спочатку.',bsProb:'Імовірно, {n} — перевірте, що червоний останній, і збережіть.',
+bsRange:'Крок {q} · кінець між {lo} і {hi}.',bsGreat:'Чудово — натисніть «Зберегти», щоб залишити {n}.',savedN:'Збережено: {n}',
+colour:'Колір',whiter:'Біліший ← → насиченіший',ordT:'Перевірка кольорів',red:'Червоний',green:'Зелений',blue:'Синій',c_R:'ЧЕРВОНИЙ',c_G:'ЗЕЛЕНИЙ',c_B:'СИНІЙ',
+oAsk:'Зараз гірлянда показує <b>{c}</b> колір. Який колір ви бачите?',oStep:'Крок {a} з 3 · поточний порядок {o}',oSame:'Дві відповіді однакові — спробуймо ще раз.',
+oSet:'Порядок кольорів: <b>{n}</b>. Тепер уся стрічка має світити <b>ЧЕРВОНИМ</b>. Так і є?',oOrder:'Порядок {n}',oNo:'Ні — ще раз',oYes:'Так, правильно',oSaved:'Порядок кольорів {n} збережено',
+wifiT:'Підключення до Wi-Fi',pickHome:'Оберіть домашню мережу Wi-Fi.',apInfoAp:'Ви підключені до мережі налаштування гірлянди <b>{ap}</b>. Оберіть домашню Wi-Fi.',apInfoName:'Оберіть мережу Wi-Fi для гірлянди «{name}».',
+couldNot:'Не вдалося підключитися до {ssid}: {err}',tries:'спроб: {n}',code:'код {c}',tryAgain:'Спробувати ще',autoRetry:'Гірлянда й сама пробує щохвилини, коли цю сторінку закрито понад 3 хвилини.',
+trying:'Пробую…',tryingT:'Підключаюся до {ssid} — сторінка може зникнути на кілька секунд',
+e_notfound:'мережу не знайдено (помилка в назві, задалеко або лише 5 ГГц)',e_pass:'неправильний пароль (або мережа лише з WPA3)',e_refused:'роутер відхилив підключення',e_lost:'сигнал втрачено',e_failed:'не вдалося підключитися',
+networks:'Мережі',rescan:'Шукати знову',hiddenNet:'Прихована мережа / інша…',hiddenNetD:'Вашої мережі немає в списку? Введіть її назву.',ssid:'Назва мережі (SSID)',password:'Пароль',showPw:'показати пароль',
+gName:'Назва гірлянди',connect:'Підключити',back:'Назад до керування',comeBack:'Щоб повернутися сюди пізніше, відкрийте Налаштування → Змінити Wi-Fi.',scanning:'Шукаю мережі…',scanLong:'Пошук триває задовго.',
+noNets:'Мереж не знайдено. Скористайтеся пунктом «Прихована мережа / інша…» нижче.',network:'Мережа: <b>{s}</b>',typeName:'Введіть назву мережі',pw8:'Пароль Wi-Fi має щонайменше 8 символів',
+connecting:'Підключення до {s}…',joinTxt:'Гірлянда підключається до вашої Wi-Fi. Поверніть телефон на <b>{s}</b> і відкрийте <b>{url}</b> — або знайдіть IP-адресу гірлянди в роутері.',
+joinFail:'Якщо не вийде, мережа налаштування {ap} з’явиться знову приблизно за хвилину.',notAccepted:'Гірлянда не прийняла дані — спробуйте ще',metaFail:'Не вдалося завантажити список ефектів'},
+
+ru:{garland:'Гирлянда',settings:'Настройки',power:'Питание',garlands:'Гирлянды',bri:'Яркость',prev:'◀ Назад',next:'Далее ▶',hold:'❚❚ Пауза',resume:'▶ Продолжить',motion:'Движение',
+speed:'Скорость',speedDef:'Обычная скорость',ixDef:'Как задумано в эффекте',intensity:'Интенсивность',glitter:'Блёстки',glitterD:'Белые искры поверх любого эффекта',sparks:'Искры',
+chScene:'Смена сцены',chSceneD:'Выбирает из отмеченных эффектов и палитр',rot0:'случайно, 15–30 с',rot30:'каждые 30 с',rot60:'каждую минуту',rot120:'каждые 2 мин',rot300:'каждые 5 мин',rotNever:'никогда',rotSec:'каждые {n} с',
+quickSets:'Готовые наборы',quickSetsD:'смена сцен одним касанием',effects:'Эффекты',all:'Все',inRot:'Выбранные',notRot:'Не выбранные',search:'Поиск',searchFx:'Поиск эффектов',
+order:'Порядок',look:'Вид',mood:'Настроение',lit:'Свечение',any:'Все',
+s_calm:'Спокойные → активные',s_busy:'Активные → спокойные',s_az:'А–Я',s_orig:'Как в прошивке',
+l_st:'Статичные',l_wv:'Волны',l_tw:'Мерцание',l_mv:'Движение',l_fi:'Огонь и вода',l_bu:'Вспышки',
+m_cz:'Уют',m_xm:'Новый год',m_pt:'Вечеринка',m_sp:'Жуткое',lit_full:'Вся лента',lit_d:'Огоньки в темноте',
+lv1:'Спокойные',lv2:'Мягкие',lv3:'Живые',lv4:'Быстрые',lv5:'Хаотичные',lvd1:'неподвижные и медленные волны',lvd2:'мягкое мерцание и плавный дрейф',lvd3:'ровное движение',lvd4:'быстрые и резкие',lvd5:'вспышки и хаос',
+set_evening:'Тихий вечер',set_cozy:'Уют',set_xmascalm:'Тихий Новый год',set_xmas:'Новый год',set_twinkle:'Мерцание',set_waves:'Медленные волны',set_night:'Ночные огоньки',set_party:'Вечеринка',set_spooky:'Жутко',set_all:'Всё',
+nFx:['эффект','эффекта','эффектов'],nPal:['палитра','палитры','палитр'],nLed:['светодиод','светодиода','светодиодов'],nCol:['цвет','цвета','цветов'],
+setEmpty:'Этот набор пуст',dots:'огоньки',own:'свои цвета',inRotA:'{name}: выбран',noMatch:'Таких эффектов нет.',fxCount:'выбрано {a} из {b}',palCount:'выбрано {a}',
+palettes:'Палитры',ownNote:'У этого эффекта свои цвета — палитры на него не действуют.',
+g_xmas:'Новогодние',g_warm:'Тёплые',g_cold:'Холодные',g_color:'Разноцветные',g_custom:'Свои',customN:'Своя {n}',single:'Один цвет',addCustom:'+ Свои палитры',
+cusT:'Свои палитры',cusP:'До 6 цветов в каждой. «Сохранить» отправляет палитру на гирлянду.',empty:'пустая',colourN:'Цвет {n}',addColour:'Добавить цвет',delColour:'Убрать последний цвет',
+save:'Сохранить',useNow:'Включить',clear:'Очистить',cleared:'Своя {n} очищена',addOne:'Добавьте хотя бы один цвет',saved:'Своя {n} сохранена',
+notConn:'Нет связи с гирляндой',st_on:'подключено',st_off:'нет связи',st_wait:'подключение…',
+stays:'сцена не меняется',onHold:'на паузе',nextIn:'следующая сцена через {t}',sec:'{n} с',
+theme:'Тема',dark:'Тёмная',light:'Светлая',auto:'Как в телефоне',lang:'Язык',name:'Название',leds:'Количество светодиодов',find:'Определить',
+cOrder:'Порядок цветов',cOrderD:'Измените, если красный горит зелёным',test:'Проверить',limit:'Ограничение тока, мА',noLimit:'0 — без ограничения',nowMa:' · сейчас ≈ {n} мА',
+chWifi:'Сменить Wi-Fi',firmware:'Прошивка',reboot:'Перезагрузить',factory:'Сбросить всё',close:'Закрыть',cancel:'Отмена',
+hiddenTag:' (скрытая)',notConnAp:'не подключено · сеть настройки {ap}',unknown:'неизвестно',theGarland:'гирлянду',
+rebootQ:'Перезагрузить {name}?',rebooting:'Перезагрузка…',factoryQ:'Сбросить {name} к заводским настройкам? Все настройки и Wi-Fi будут стёрты, гирлянда создаст свою сеть для настройки.',erased:'Настройки стёрты — перезагрузка',
+calT:'Сколько светодиодов',calP:'Гирлянда горит до красного светодиода. Двигайте его, пока он не станет последним на ленте.',
+bsQ:'Красный светодиод — последний на ленте?',bsYes:'Да, красный — последний',bsShort:'Мало — после красного есть ещё',bsLong:'Много — красного не видно',
+saveN:'Сохранить: {n}',bsStart:'Отвечайте — это сузит поиск (шагов: ~{n}).',bsBad:'Ответы не сходятся — начинаем сначала.',bsProb:'Вероятно, {n} — проверьте, что красный последний, и сохраните.',
+bsRange:'Шаг {q} · конец между {lo} и {hi}.',bsGreat:'Отлично — нажмите «Сохранить», чтобы оставить {n}.',savedN:'Сохранено: {n}',
+colour:'Цвет',whiter:'Белее ← → насыщеннее',ordT:'Проверка цветов',red:'Красный',green:'Зелёный',blue:'Синий',c_R:'КРАСНЫЙ',c_G:'ЗЕЛЁНЫЙ',c_B:'СИНИЙ',
+oAsk:'Сейчас гирлянда показывает <b>{c}</b> цвет. Какой цвет вы видите?',oStep:'Шаг {a} из 3 · текущий порядок {o}',oSame:'Два ответа совпали — попробуем ещё раз.',
+oSet:'Порядок цветов: <b>{n}</b>. Теперь вся лента должна гореть <b>КРАСНЫМ</b>. Так и есть?',oOrder:'Порядок {n}',oNo:'Нет — ещё раз',oYes:'Да, правильно',oSaved:'Порядок цветов {n} сохранён',
+wifiT:'Подключение к Wi-Fi',pickHome:'Выберите домашнюю сеть Wi-Fi.',apInfoAp:'Вы подключены к сети настройки гирлянды <b>{ap}</b>. Выберите домашний Wi-Fi.',apInfoName:'Выберите сеть Wi-Fi для гирлянды «{name}».',
+couldNot:'Не удалось подключиться к {ssid}: {err}',tries:'попыток: {n}',code:'код {c}',tryAgain:'Попробовать ещё',autoRetry:'Гирлянда и сама пробует каждую минуту, когда эта страница закрыта дольше 3 минут.',
+trying:'Пробую…',tryingT:'Подключаюсь к {ssid} — страница может пропасть на несколько секунд',
+e_notfound:'сеть не найдена (ошибка в имени, слишком далеко или только 5 ГГц)',e_pass:'неверный пароль (или сеть только с WPA3)',e_refused:'роутер отклонил подключение',e_lost:'сигнал потерян',e_failed:'не удалось подключиться',
+networks:'Сети',rescan:'Искать снова',hiddenNet:'Скрытая сеть / другая…',hiddenNetD:'Вашей сети нет в списке? Введите её имя.',ssid:'Имя сети (SSID)',password:'Пароль',showPw:'показать пароль',
+gName:'Название гирлянды',connect:'Подключить',back:'Назад к управлению',comeBack:'Чтобы вернуться сюда позже, откройте Настройки → Сменить Wi-Fi.',scanning:'Ищу сети…',scanLong:'Поиск идёт слишком долго.',
+noNets:'Сети не найдены. Воспользуйтесь пунктом «Скрытая сеть / другая…» ниже.',network:'Сеть: <b>{s}</b>',typeName:'Введите имя сети',pw8:'Пароль Wi-Fi — не меньше 8 символов',
+connecting:'Подключение к {s}…',joinTxt:'Гирлянда подключается к вашему Wi-Fi. Переключите телефон обратно на <b>{s}</b> и откройте <b>{url}</b> — или найдите IP-адрес гирлянды в роутере.',
+joinFail:'Если не получится, сеть настройки {ap} снова появится примерно через минуту.',notAccepted:'Гирлянда не приняла данные — попробуйте ещё раз',metaFail:'Не удалось загрузить список эффектов'}};
+/* intensity-slider labels come from the firmware in English: [uk, ru] */
+const IXL={'Tail':['Хвіст','Хвост'],'Colour change':['Зміна кольору','Смена цвета'],'Dust width':['Ширина пилу','Ширина пыли'],'Sparks':['Іскри','Искры'],'Density':['Щільність','Плотность'],
+'Drops':['Краплі','Капли'],'Flies':['Мушки','Мушки'],'Comets':['Комети','Кометы'],'Pace':['Темп','Темп'],'Dolphins':['Дельфіни','Дельфины'],'Fountains':['Фонтани','Фонтаны'],
+'Run speed':['Швидкість бігу','Скорость бега'],'Wave length':['Довжина хвилі','Длина волны'],'Tail length':['Довжина хвоста','Длина хвоста'],'Blink rate':['Частота блимання','Частота мигания'],
+'Flicker depth':['Сила мерехтіння','Сила мерцания'],'Flicker':['Мерехтіння','Мерцание'],'Block size':['Розмір блоків','Размер блоков'],'Smoothness':['Плавність','Плавность'],'Hue spread':['Розкид кольорів','Разброс цветов'],
+'Spread':['Розкид','Разброс'],'Trail':['Слід','След'],'Drop rate':['Частота крапель','Частота капель'],'Sparking':['Іскріння','Искрение'],'Kernels':['Зернята','Зёрна'],'Balls':['М’ячики','Мячики'],
+'Wave angle':['Кут хвиль','Угол волн'],'Flakes':['Сніжинки','Снежинки'],'Flashers':['Спалахи','Вспышки'],'Zoom':['Масштаб','Масштаб'],'Brightness':['Яскравість','Яркость'],'Depth':['Глибина','Глубина'],
+'Waves':['Хвилі','Волны'],'Frequency':['Частота','Частота'],'Fade':['Згасання','Затухание'],'Fade rate':['Швидкість згасання','Скорость затухания'],'Spotlights':['Прожектори','Прожекторы'],
+'Eye time':['Тривалість погляду','Длительность взгляда'],'Stretch':['Розтягнення','Растяжение']};
+const LANGS={en:'English',uk:'Українська',ru:'Русский'};
+let LANG=(()=>{const q=Q.get('lang');if(LANGS[q])return q;try{const s=localStorage.getItem('lang');if(LANGS[s])return s}catch(_){}
+  for(const l of navigator.languages||[navigator.language||'']){const k=String(l).slice(0,2).toLowerCase();if(LANGS[k])return k}return'en'})();
+function t(k,v){let s=I18N[LANG][k];if(s==null)s=I18N.en[k];if(s==null)return k;return v?String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m):s}
+/* "5 ефектів": count + the right plural form */
+function pl(k,n){const f=I18N[LANG][k]||I18N.en[k],c=new Intl.PluralRules(LANG).select(n);
+  return n+' '+(LANG==='en'?f[c==='one'?0:1]:f[c==='one'?0:c==='few'?1:2])}
+const ixName=s=>{const r=IXL[s];return r&&LANG!=='en'?r[LANG==='uk'?0:1]:s};
+/* static markup: data-i → text, data-ih → html, data-ip → placeholder, data-ia → aria-label, data-it → title */
+function applyI18n(){document.documentElement.lang=LANG;
+  $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ih]').forEach(e=>e.innerHTML=t(e.dataset.ih));
+  $$('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));$$('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));
+  $$('[data-it]').forEach(e=>e.title=t(e.dataset.it));$$('.langSel').forEach(s=>s.value=LANG)}
+const gname=g=>I18N.en['g_'+g]?t('g_'+g):g.charAt(0).toUpperCase()+g.slice(1);
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
 function api(path,body){
@@ -305,8 +448,8 @@ function api(path,body){
   const o=body?{method:'POST',body:JSON.stringify(body)}:{cache:'no-store'};// text/plain body: no CORS preflight for peers
   return fetch((host===HOME?'':'http://'+host)+path,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 }
-function send(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}toast('Not connected to the garland');return false}
-function setDot(c){$('#conn').className='dot '+c;$('#conn').title={on:'connected',off:'disconnected',wait:'connecting'}[c];renderPeers()}
+function send(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}toast(t('notConn'));return false}
+function setDot(c){$('#conn').className='dot '+c;$('#conn').title=t('st_'+c);renderPeers()}
 
 /* ---------- WebSocket ---------- */
 function connect(){
@@ -351,8 +494,8 @@ $('#ixD').onclick=()=>{const d=ixDef();send({t:'set',ix:d});S.ix=d;setPct('ix',d
 
 /* ---------- palettes / effects helpers ---------- */
 function palInfo(id){
-  if(/^custom\d$/.test(id)){const n=+id[6];return{id,name:'Custom '+(n+1),c:(S.custom||[])[n]||[],group:'custom'}}
-  if(id==='color')return{id,name:'Single colour',c:[S.color||'ffffff'],group:'custom'};
+  if(/^custom\d$/.test(id)){const n=+id[6];return{id,name:t('customN',{n:n+1}),c:(S.custom||[])[n]||[],group:'custom'}}
+  if(id==='color')return{id,name:t('single'),c:[S.color||'ffffff'],group:'custom'};
   return M.pal.find(p=>p.id===id)||{id,name:id||'—',c:[]};
 }
 function grad(c){if(!c||!c.length)return'var(--line)';const h=c.map(x=>'#'+x);return'linear-gradient(90deg,'+(h.length<2?h[0]+','+h[0]:h.join(','))+')'}
@@ -363,77 +506,76 @@ const toggle=(a,x)=>has(a,x)?a.filter(y=>y!==x):a.concat([x]);
 /* ---------- state → UI ---------- */
 function applyState(m){
   const prevCustom=JSON.stringify(S.custom);delete m.t;Object.assign(S,m);
-  $('#gName').textContent=S.name||'Garland';document.title=(S.name||'Garland');
+  $('#gName').textContent=S.name||t('garland');document.title=(S.name||t('garland'));
   $('#power').setAttribute('aria-pressed',!!S.on);$('#now').classList.toggle('off',!S.on);
   setSl('bri',S.bri);setPct('speed',S.speed,128);setPct('ix',S.ix,ixDef());setSl('gd',S.gd);
   $('#glitter').setAttribute('aria-checked',!!S.glitter);$('#gdRow').hidden=!S.glitter;
   const r=$('#rot');if(document.activeElement!==r){const v=String(S.rot==null?0:S.rot);
-    if(![].some.call(r.options,o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent='every '+Math.round(v/1000)+' s';r.appendChild(o)}r.value=v}
-  $('#hold').setAttribute('aria-pressed',!!S.hold);$('#hold').textContent=S.hold?'▶ Resume':'❚❚ Hold';
+    if(![].some.call(r.options,o=>o.value===v)){const o=document.createElement('option');o.value=v;o.dataset.rs=Math.round(v/1000);o.textContent=t('rotSec',{n:o.dataset.rs});r.appendChild(o)}r.value=v}
+  $('#hold').setAttribute('aria-pressed',!!S.hold);$('#hold').textContent=t(S.hold?'resume':'hold');
   if(typeof S.next==='number'){
     if(S.next>=0){if(S.next>lastNext+400||!nextTotal)nextTotal=S.rot>0?S.rot:S.next;nextAt=Date.now()+S.next}else nextAt=0;
     lastNext=S.next;
   }
   const f=fxInfo(S.fx),p=palInfo(S.pal);
-  $('#nowFx').textContent=f.name;$('#nowPal').textContent=f.own?'own colours':p.name;
+  $('#nowFx').textContent=f.name;$('#nowPal').textContent=f.own?t('own'):p.name;
   $('#nowSw').style.background=f.own?'linear-gradient(90deg,#333,#777,#333)':grad(p.c);
-  $('#ixRow').hidden=!f.ix;$('#ixL').textContent=f.ix||'Intensity';
+  $('#ixRow').hidden=!f.ix;$('#ixL').textContent=f.ix?ixName(f.ix):t('intensity');
   $('#ownNote').hidden=!f.own;$('#palGrid').classList.toggle('dim',!!f.own);
   if(JSON.stringify(S.custom)!==prevCustom)renderPal();else markGrids();
   const sn=$('#sName');if(document.activeElement!==sn)sn.value=S.name||'';
   $('#sLeds').textContent=S.leds||'—';
   if(S.order&&document.activeElement!==$('#sOrder'))$('#sOrder').value=S.order;
   if(document.activeElement!==$('#sLimit'))$('#sLimit').value=S.limit||0;
-  $('#sMa').textContent='0 = no limit'+(S.mA!=null?' · now ≈ '+S.mA+' mA':'');
+  $('#sMa').textContent=t('noLimit')+(S.mA!=null?t('nowMa',{n:S.mA}):'');
   $('#sVer').textContent=S.ver?'v'+S.ver:'—';
   $('#addr').textContent=host+(S.ver?' · v'+S.ver:'');
   tick();
 }
 function tick(){
-  const b=$('#bar'),t=$('#nowNext');
-  if(S.rot===-1){t.textContent='scene stays';b.style.width='0'}
-  else if(S.hold){t.textContent='on hold';b.style.width='0'}
-  else if(!nextAt){t.textContent='';b.style.width='0'}
+  const b=$('#bar'),el=$('#nowNext');
+  if(S.rot===-1){el.textContent=t('stays');b.style.width='0'}
+  else if(S.hold){el.textContent=t('onHold');b.style.width='0'}
+  else if(!nextAt){el.textContent='';b.style.width='0'}
   else{const ms=Math.max(0,nextAt-Date.now()),s=Math.ceil(ms/1000);
-    t.textContent='next scene in '+(s>90?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' s');
+    el.textContent=t('nextIn',{t:s>90?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):t('sec',{n:s})});
     b.style.width=(nextTotal?100-100*ms/nextTotal:0)+'%'}
 }
 setInterval(tick,250);
 
 /* ---------- effects grid ---------- */
 /* effect tags (firmware effects.def): "<level><look> [d] [cz xm pt sp]" */
-const LOOK={st:'Still',wv:'Waves',tw:'Twinkle',mv:'Moving',fi:'Fire & water',bu:'Bursts'};
-const MOOD={cz:'Cozy',xm:'Christmas',pt:'Party',sp:'Spooky'};
-const LIT={full:'Whole strip',d:'Dots on dark'};
-const LVL=['','Calm','Gentle','Lively','Fast','Chaotic'],LVLD=['','still and slow waves','soft twinkles and drifts','steady motion','quick and sharp','bursts and chaos'];
-const SORT={calm:'Calm → busy',busy:'Busy → calm',az:'A–Z',orig:'Original'};
+/* chip rows: tag → dictionary key prefix */
+const LOOK=['st','wv','tw','mv','fi','bu'],MOOD=['cz','xm','pt','sp'],LIT=['full','d'],SORT=['calm','busy','az','orig'];
+const mapOf=(ks,p)=>{const o={};ks.forEach(k=>o[k]=t(p+k));return o};
 function tagsOf(f){if(f._t)return f._t;const w=String(f.tags||'').split(' ').filter(Boolean),h=w[0]||'3mv';
-  return f._t={lvl:+h[0]||3,look:h.slice(1),d:w.indexOf('d')>=0,moods:w.slice(1).filter(x=>MOOD[x])}}
+  return f._t={lvl:+h[0]||3,look:h.slice(1),d:w.indexOf('d')>=0,moods:w.slice(1).filter(x=>has(MOOD,x))}}
 const match=(f,r)=>{const t=tagsOf(f);return(!r.look||t.look===r.look)&&(!r.mood||has(t.moods,r.mood))&&(!r.lit||(r.lit==='d')===t.d)&&(!r.min||t.lvl>=r.min)&&(!r.max||t.lvl<=r.max)};
 /* one-tap sets: a rule over the tags picks the effects, palette groups pick the palettes */
 const SETS=[
-  {id:'evening',name:'Calm evening',rule:{mood:'cz',max:2},pal:['warm']},
-  {id:'cozy',name:'Cozy',rule:{mood:'cz'},pal:['warm','xmas']},
-  {id:'xmascalm',name:'Quiet Christmas',rule:{mood:'xm',max:2},pal:['xmas']},
-  {id:'xmas',name:'Christmas',rule:{mood:'xm'},pal:['xmas']},
-  {id:'twinkle',name:'Twinkles',rule:{look:'tw'},pal:['xmas','warm']},
-  {id:'waves',name:'Slow waves',rule:{look:'wv',max:3},pal:['cold','color']},
-  {id:'night',name:'Night dots',rule:{lit:'d',max:3},pal:['warm','cold']},
-  {id:'party',name:'Party',rule:{mood:'pt',min:3},pal:['color']},
-  {id:'spooky',name:'Spooky',rule:{mood:'sp'},pal:['warm']},
-  {id:'all',name:'Everything',rule:{},pal:null}];
+  {id:'evening',rule:{mood:'cz',max:2},pal:['warm']},
+  {id:'cozy',rule:{mood:'cz'},pal:['warm','xmas']},
+  {id:'xmascalm',rule:{mood:'xm',max:2},pal:['xmas']},
+  {id:'xmas',rule:{mood:'xm'},pal:['xmas']},
+  {id:'twinkle',rule:{look:'tw'},pal:['xmas','warm']},
+  {id:'waves',rule:{look:'wv',max:3},pal:['cold','color']},
+  {id:'night',rule:{lit:'d',max:3},pal:['warm','cold']},
+  {id:'party',rule:{mood:'pt',min:3},pal:['color']},
+  {id:'spooky',rule:{mood:'sp'},pal:['warm']},
+  {id:'all',rule:{},pal:null}];
 const setLists=st=>({fx:M.fx.filter(f=>match(f,st.rule)).map(f=>f.id),pal:M.pal.filter(p=>!st.pal||has(st.pal,p.group)).map(p=>p.id)});
 const sameSet=(a,b)=>a.length===(b||[]).length&&a.every(x=>has(b,x));
 function renderSets(){if(!M.fx.length)return;
-  $('#sets').innerHTML=SETS.map(st=>{const l=setLists(st);return `<button class="set" data-s="${st.id}" aria-pressed="${sameSet(l.fx,S.fxOn)&&sameSet(l.pal,S.palOn)}"><b>${esc(st.name)}</b><small>${l.fx.length} effects · ${l.pal.length} palettes</small></button>`}).join('')}
+  $('#sets').innerHTML=SETS.map(st=>{const l=setLists(st);return `<button class="set" data-s="${st.id}" aria-pressed="${sameSet(l.fx,S.fxOn)&&sameSet(l.pal,S.palOn)}"><b>${esc(t('set_'+st.id))}</b><small>${pl('nFx',l.fx.length)} · ${pl('nPal',l.pal.length)}</small></button>`}).join('')}
 $('#sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;const st=SETS.find(x=>x.id===b.dataset.s),l=setLists(st);
-  if(!l.fx.length||!l.pal.length)return toast('This set is empty');
-  if(send({t:'set',fxOn:l.fx,palOn:l.pal})){S.fxOn=l.fx;S.palOn=l.pal;send({t:'next'});renderFx();renderSets();toast(st.name+': '+l.fx.length+' effects, '+l.pal.length+' palettes')}};
+  if(!l.fx.length||!l.pal.length)return toast(t('setEmpty'));
+  if(send({t:'set',fxOn:l.fx,palOn:l.pal})){S.fxOn=l.fx;S.palOn=l.pal;send({t:'next'});renderFx();renderSets();toast(t('set_'+st.id)+': '+pl('nFx',l.fx.length)+', '+pl('nPal',l.pal.length))}};
 function chipRow(sel,key,map,anyLabel){
   $(sel).innerHTML=$(sel).firstElementChild.outerHTML+(anyLabel?`<button data-v="" aria-pressed="${!UI[key]}">${anyLabel}</button>`:'')+Object.keys(map).map(k=>`<button data-v="${k}" aria-pressed="${UI[key]===k}">${esc(map[k])}</button>`).join('');
   $(sel).onclick=e=>{const b=e.target.closest('button');if(!b)return;UI[key]=b.dataset.v;chipRow(sel,key,map,anyLabel);renderFx()}}
-chipRow('#fxSort','sort',SORT);chipRow('#fxLook','look',LOOK,'Any');chipRow('#fxMood','mood',MOOD,'Any');chipRow('#fxLit','lit',LIT,'Any');
-const dots=n=>'<span class="lvl" title="'+LVL[n]+'">'+'●'.repeat(n)+'<i>'+'●'.repeat(5-n)+'</i></span>';
+function chipRows(){chipRow('#fxSort','sort',mapOf(SORT,'s_'));chipRow('#fxLook','look',mapOf(LOOK,'l_'),t('any'));chipRow('#fxMood','mood',mapOf(MOOD,'m_'),t('any'));chipRow('#fxLit','lit',mapOf(LIT,'lit_'),t('any'))}
+chipRows();
+const dots=n=>'<span class="lvl" title="'+t('lv'+n)+'">'+'●'.repeat(n)+'<i>'+'●'.repeat(5-n)+'</i></span>';
 function renderFx(){
   const q=UI.q.toLowerCase(),on=S.fxOn||[];
   let list=M.fx.map((f,i)=>(f._i=i,f)).filter(f=>(UI.fxF==='all'||(UI.fxF==='on')===has(on,f.id))&&(!q||f.name.toLowerCase().indexOf(q)>=0)&&match(f,UI));
@@ -442,18 +584,18 @@ function renderFx(){
   else if(UI.sort==='busy')list.sort((a,b)=>L(b)-L(a)||a._i-b._i);
   else if(UI.sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
   const grouped=UI.sort==='calm'||UI.sort==='busy';let last=0,h='';
-  list.forEach(f=>{const t=tagsOf(f);
-    if(grouped&&t.lvl!==last){last=t.lvl;h+=`<div class="ghead">${dots(t.lvl)} ${LVL[t.lvl]}<small>${LVLD[t.lvl]}</small></div>`}
-    h+=`<div class="fx" role="button" tabindex="0" data-id="${esc(f.id)}"><span class="name">${esc(f.name)}</span><span class="tag">${grouped?'':dots(t.lvl)+' '}${esc(LOOK[t.look]||'')}${t.d?' · dots':''}${f.own?' · own colours':''}</span><span class="tick" role="checkbox" tabindex="0" aria-label="${esc(f.name)} in rotation"></span></div>`});
-  $('#fxGrid').innerHTML=h||'<p class="note">No effects match.</p>';
+  list.forEach(f=>{const tg=tagsOf(f);
+    if(grouped&&tg.lvl!==last){last=tg.lvl;h+=`<div class="ghead">${dots(tg.lvl)} ${t('lv'+tg.lvl)}<small>${t('lvd'+tg.lvl)}</small></div>`}
+    h+=`<div class="fx" role="button" tabindex="0" data-id="${esc(f.id)}"><span class="name">${esc(f.name)}</span><span class="tag">${grouped?'':dots(tg.lvl)+' '}${esc(has(LOOK,tg.look)?t('l_'+tg.look):'')}${tg.d?' · '+t('dots'):''}${f.own?' · '+t('own'):''}</span><span class="tick" role="checkbox" tabindex="0" aria-label="${esc(t('inRotA',{name:f.name}))}"></span></div>`});
+  $('#fxGrid').innerHTML=h||'<p class="note">'+t('noMatch')+'</p>';
   markGrids();
 }
 function markGrids(){
   $$('#fxGrid .fx').forEach(e=>{const id=e.dataset.id;e.classList.toggle('playing',id===S.fx);e.lastChild.setAttribute('aria-checked',has(S.fxOn,id))});
   $$('#palGrid .pal[data-id]').forEach(e=>{const id=e.dataset.id;e.classList.toggle('playing',id===S.pal);const t=e.querySelector('.tick');if(t)t.setAttribute('aria-checked',has(S.palOn,id))});
   const sc=$('#palGrid [data-id=color] input');if(sc&&S.color&&document.activeElement!==sc&&!busy(sc))sc.value='#'+S.color;
-  $('#fxCount').textContent=M.fx.length?(S.fxOn||[]).length+' of '+M.fx.length+' in rotation':'';
-  $('#palCount').textContent=M.pal.length?(S.palOn||[]).length+' in rotation':'';
+  $('#fxCount').textContent=M.fx.length?t('fxCount',{a:(S.fxOn||[]).length,b:M.fx.length}):'';
+  $('#palCount').textContent=M.pal.length?t('palCount',{a:(S.palOn||[]).length}):'';
   renderSets();
 }
 function gridClick(e,isFx){
@@ -474,15 +616,15 @@ $('#fxQ').oninput=e=>{UI.q=e.target.value.trim();renderFx()};
 /* ---------- palettes grid ---------- */
 function palFilters(){
   const gs=['all'].concat(M.groups||[],['custom']);
-  $('#palF').innerHTML=gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${UI.palF===g}">${g==='all'?'All':esc(gname(g))}</button>`).join('');
+  $('#palF').innerHTML=gs.map(g=>`<button data-g="${esc(g)}" aria-pressed="${UI.palF===g}">${esc(g==='all'?t('all'):gname(g))}</button>`).join('');
 }
 $('#palF').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.palF=b.dataset.g;palFilters();renderPal()};
-function palCard(p,tick){return `<div class="pal" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="sw" style="background:${grad(p.c)}"></div><span class="name">${esc(p.name)}</span>${tick?`<span class="tick" role="checkbox" tabindex="0" aria-label="${esc(p.name)} in rotation"></span>`:''}</div>`}
+function palCard(p,tick){return `<div class="pal" role="button" tabindex="0" data-id="${esc(p.id)}"><div class="sw" style="background:${grad(p.c)}"></div><span class="name">${esc(p.name)}</span>${tick?`<span class="tick" role="checkbox" tabindex="0" aria-label="${esc(t('inRotA',{name:p.name}))}"></span>`:''}</div>`}
 function renderPal(){
   const g=UI.palF;let h=M.pal.filter(p=>g==='all'||p.group===g).map(p=>palCard(p,1)).join('');
   if(g==='all'||g==='custom'){
     (S.custom||[]).forEach((c,i)=>{if(c&&c.length)h+=palCard(palInfo('custom'+i),1)});
-    h+=`<div class="pal" role="button" tabindex="0" data-id="color"><div class="sw" style="background:#${esc(S.color||'ffb347')}"></div><span class="name">Single colour</span></div><button class="pal add" data-id="add">+ Custom palettes</button>`;
+    h+=`<div class="pal" role="button" tabindex="0" data-id="color"><div class="sw" style="background:#${esc(S.color||'ffb347')}"></div><span class="name">${t('single')}</span></div><button class="pal add" data-id="add">${t('addCustom')}</button>`;
   }
   $('#palGrid').innerHTML=h;
   markGrids();
@@ -492,17 +634,17 @@ function renderPal(){
 let ed=[];
 function openCustom(){ed=[0,1,2,3].map(i=>((S.custom||[])[i]||[]).slice());drawSlots();$('#cus').hidden=false}
 function drawSlots(){
-  $('#slots').innerHTML=ed.map((c,i)=>`<div class="slot" data-s="${i}"><div class="row"><b style="flex:1">Custom ${i+1}</b><span class="note">${c.length?c.length+' colours':'empty'}</span></div>
+  $('#slots').innerHTML=ed.map((c,i)=>`<div class="slot" data-s="${i}"><div class="row"><b style="flex:1">${t('customN',{n:i+1})}</b><span class="note">${c.length?pl('nCol',c.length):t('empty')}</span></div>
 <div class="strip" style="height:18px;background:${grad(c)}"></div>
-<div class="cs">${c.map((x,j)=>`<input type="color" value="#${esc(x)}" data-j="${j}" aria-label="Colour ${j+1}">`).join('')}${c.length<6?'<button data-a="add" aria-label="Add colour">+</button>':''}${c.length?'<button data-a="del" aria-label="Remove last colour">−</button>':''}</div>
-<div class="row"><button class="primary sm" data-a="save" style="flex:1">Save</button><button class="ghost sm" data-a="use" style="flex:1"${(S.custom[i]||[]).length?'':' disabled'}>Use now</button><button class="ghost sm" data-a="clr" style="flex:1">Clear</button></div></div>`).join('');
+<div class="cs">${c.map((x,j)=>`<input type="color" value="#${esc(x)}" data-j="${j}" aria-label="${t('colourN',{n:j+1})}">`).join('')}${c.length<6?'<button data-a="add" aria-label="'+t('addColour')+'">+</button>':''}${c.length?'<button data-a="del" aria-label="'+t('delColour')+'">−</button>':''}</div>
+<div class="row"><button class="primary sm" data-a="save" style="flex:1">${t('save')}</button><button class="ghost sm" data-a="use" style="flex:1"${(S.custom[i]||[]).length?'':' disabled'}>${t('useNow')}</button><button class="ghost sm" data-a="clr" style="flex:1">${t('clear')}</button></div></div>`).join('');
 }
 $('#slots').oninput=e=>{const s=e.target.closest('.slot');if(!s||e.target.type!=='color')return;const i=+s.dataset.s;ed[i][+e.target.dataset.j]=e.target.value.slice(1);s.querySelector('.strip').style.background=grad(ed[i])};
 $('#slots').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.slot').dataset.s,a=b.dataset.a;
   if(a==='add'){const c=ed[i];c.push(c.length?c[c.length-1]:'ffb347');drawSlots()}
   else if(a==='del'){ed[i].pop();drawSlots()}
-  else if(a==='clr'){ed[i]=[];if(send({t:'custom',slot:i,c:[]}))toast('Custom '+(i+1)+' cleared');drawSlots()}
-  else if(a==='save'){if(!ed[i].length)return toast('Add at least one colour');if(send({t:'custom',slot:i,c:ed[i].slice()})){S.custom[i]=ed[i].slice();toast('Custom '+(i+1)+' saved');drawSlots();renderPal()}}
+  else if(a==='clr'){ed[i]=[];if(send({t:'custom',slot:i,c:[]}))toast(t('cleared',{n:i+1}));drawSlots()}
+  else if(a==='save'){if(!ed[i].length)return toast(t('addOne'));if(send({t:'custom',slot:i,c:ed[i].slice()})){S.custom[i]=ed[i].slice();toast(t('saved',{n:i+1}));drawSlots();renderPal()}}
   else if(a==='use'){if(send({t:'set',pal:'custom'+i})){S.pal='custom'+i;applyState({})}}
 };
 
@@ -540,48 +682,48 @@ $('#cPre').onclick=e=>{const b=e.target.closest('button');if(b)cSet(b.dataset.c)
 $('#cH').oninput=$('#cS').oninput=()=>cSet(hsv(+$('#cH').value,$('#cS').value/100),true);
 function openColor(){$('#col').hidden=false;cSet(S.color||'ffb347')}
 /* colour-order check: light each colour through the current order, ask what the strip shows */
-const CN={R:'red',G:'green',B:'blue'},CH={R:'ff0000',G:'00ff00',B:'0000ff'},CSW={R:'#f00',G:'#0c0',B:'#06f'};
+const CH={R:'ff0000',G:'00ff00',B:'0000ff'},CSW={R:'#f00',G:'#0c0',B:'#06f'};
 let oOrd='GRB',oStep=0,oSeen=[];
 function oShow(c,q){send({t:'test',c:CH[c]});$('#oSw').style.background=CSW[c];$('#oQ').innerHTML=q}
 function oAsk(){const c='RGB'[oStep];$('#oPick').hidden=false;$('#oYesNo').hidden=true;
-  oShow(c,'The whole strip should now be <b>'+CN[c].toUpperCase()+'</b>. Which colour do you see?');$('#oInfo').textContent='Step '+(oStep+1)+' of 3 · current order '+oOrd}
+  oShow(c,t('oAsk',{c:t('c_'+c)}));$('#oInfo').textContent=t('oStep',{a:oStep+1,o:oOrd})}
 function oStart(){oOrd=S.order||'GRB';oStep=0;oSeen=[];oAsk()}
 $$('#oPick .cbtn').forEach(b=>b.onclick=()=>{
   oSeen[oOrd.indexOf('RGB'[oStep])]=b.dataset.c;   // the byte that should carry this colour shows b's colour
   if(++oStep<3)return oAsk();
   const n=oSeen.join('');
-  if(new Set(oSeen).size!==3||n.length!==3){$('#oInfo').textContent='Two answers were the same colour — let\'s try again.';oStep=0;oSeen=[];return setTimeout(oAsk,1200)}
+  if(new Set(oSeen).size!==3||n.length!==3){$('#oInfo').textContent=t('oSame');oStep=0;oSeen=[];return setTimeout(oAsk,1200)}
   if(n!==oOrd){send({t:'set',order:n});S.order=n;$('#sOrder').value=n}
   oOrd=n;$('#oPick').hidden=true;$('#oYesNo').hidden=false;
-  oShow('R','Colour order set to <b>'+n+'</b>. The whole strip should be <b>RED</b> now. Is it?');$('#oInfo').textContent='Order '+n});
-$('#oYes').onclick=()=>{closeSheet($('#ord'));toast('Colour order '+oOrd+' saved')};
+  oShow('R',t('oSet',{n}));$('#oInfo').textContent=t('oOrder',{n})});
+$('#oYes').onclick=()=>{closeSheet($('#ord'));toast(t('oSaved',{n:oOrd}))};
 $('#oNo').onclick=oStart;
 $('#openOrd').onclick=()=>{$('#set').hidden=true;$('#ord').hidden=false;oStart()};
 $('#sOrder').onchange=e=>send({t:'set',order:e.target.value});
 $('#sLimit').onchange=e=>{const v=Math.max(0,Math.round(+e.target.value||0));send({t:'set',limit:v})};
 $('#chWifi').onclick=()=>{$('#set').hidden=true;portal(false)};
 function post(p,msg){api(p,{}).then(()=>toast(msg),()=>toast(msg))}// reply may be cut by the reboot
-$('#reboot').onclick=()=>{if(confirm('Reboot '+(S.name||'the garland')+'?'))post('/api/reboot','Rebooting…')};
-$('#factory').onclick=()=>{if(confirm('Factory reset '+(S.name||'the garland')+'? All settings and Wi-Fi are erased; it will start its own setup network.'))post('/api/factory','Settings erased — rebooting')};
-function loadWifi(){api('/api/wifi').then(w=>{W=w;$('#sWifi').textContent=w.connected?(w.ssid||'?')+(w.hidden?' (hidden)':'')+' · '+w.rssi+' dBm · '+w.ip:'not connected · setup network '+(w.apName||'');return w},()=>{$('#sWifi').textContent='unknown'})}
+$('#reboot').onclick=()=>{if(confirm(t('rebootQ',{name:S.name||t('theGarland')})))post('/api/reboot',t('rebooting'))};
+$('#factory').onclick=()=>{if(confirm(t('factoryQ',{name:S.name||t('theGarland')})))post('/api/factory',t('erased'))};
+function loadWifi(){api('/api/wifi').then(w=>{W=w;$('#sWifi').textContent=w.connected?(w.ssid||'?')+(w.hidden?t('hiddenTag'):'')+' · '+w.rssi+' dBm · '+w.ip:t('notConnAp',{ap:w.apName||''});return w},()=>{$('#sWifi').textContent=t('unknown')})}
 
 /* ---------- LED count finder ---------- */
 const MAXL=()=>M.maxLeds||600;
 let calN=0,bs=null,calLast=0,calTm=0;
-function calSet(n,quiet){calN=Math.max(1,Math.min(MAXL(),n|0));$('#calN').textContent=calN;$('#calR').value=calN;fill($('#calR'));$('#calSave').textContent='Save '+calN+' LEDs';
+function calSet(n,quiet){calN=Math.max(1,Math.min(MAXL(),n|0));$('#calN').textContent=calN;$('#calR').value=calN;fill($('#calR'));$('#calSave').textContent=t('saveN',{n:pl('nLed',calN)});$('#calW').textContent=pl('nLed',calN).replace(/^\d+ /,'');
   clearTimeout(calTm);const d=Date.now()-calLast,f=()=>{calLast=Date.now();send({t:'calib',n:calN})};if(d>=100)f();else calTm=setTimeout(f,100-d);
   if(!quiet)bsReset()}
-function bsReset(){bs={lo:1,hi:MAXL(),q:0};$('#bsInfo').textContent='Answer to narrow it down: about '+Math.ceil(Math.log2(MAXL()))+' taps.'}
+function bsReset(){bs={lo:1,hi:MAXL(),q:0};$('#bsInfo').textContent=t('bsStart',{n:Math.ceil(Math.log2(MAXL()))})}
 function bsStep(dir){if(!bs)bsReset();bs.q++;if(dir>0)bs.lo=calN+1;else bs.hi=calN-1;
-  if(bs.lo>bs.hi){bsReset();$('#bsInfo').textContent='Answers did not add up — starting over.';calSet(Math.ceil(MAXL()/2),1);return}
+  if(bs.lo>bs.hi){bsReset();$('#bsInfo').textContent=t('bsBad');calSet(Math.ceil(MAXL()/2),1);return}
   calSet(bs.lo===bs.hi?bs.lo:Math.floor((bs.lo+bs.hi)/2),1);
-  $('#bsInfo').textContent=bs.lo===bs.hi?'Probably '+bs.lo+' — check the red LED is the last one, then save.':'Tap '+bs.q+' · the end is between '+bs.lo+' and '+bs.hi+'.'}
+  $('#bsInfo').textContent=bs.lo===bs.hi?t('bsProb',{n:bs.lo}):t('bsRange',{q:bs.q,lo:bs.lo,hi:bs.hi})}
 $('#openCal').onclick=()=>{$('#set').hidden=true;$('#cal').hidden=false;$('#calR').max=MAXL();bs=null;calSet(S.leds||50)};
 $('#calSteps').onclick=e=>{const d=+(e.target.dataset.d||0);if(d)calSet(calN+d)};
 $('#calR').oninput=e=>calSet(+e.target.value);
 $('#bsShort').onclick=()=>bsStep(1);$('#bsLong').onclick=()=>bsStep(-1);
-$('#bsYes').onclick=()=>{$('#bsInfo').textContent='Great — tap Save to keep '+calN+' LEDs.'};
-$('#calSave').onclick=()=>{if(send({t:'set',leds:calN})){send({t:'calib',n:0});S.leds=calN;$('#cal').hidden=true;applyState({});toast('Saved '+calN+' LEDs')}};
+$('#bsYes').onclick=()=>{$('#bsInfo').textContent=t('bsGreat',{n:pl('nLed',calN)})};
+$('#calSave').onclick=()=>{if(send({t:'set',leds:calN})){send({t:'calib',n:0});S.leds=calN;$('#cal').hidden=true;applyState({});toast(t('savedN',{n:pl('nLed',calN)}))}};
 
 /* ---------- peers ---------- */
 function setPeers(list){peers=list;const me=list.find(p=>p.self);if(me&&!curId)curId=me.id;renderPeers()}
@@ -596,22 +738,25 @@ $('#peers').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.dataset.id===
 
 /* ---------- Wi-Fi setup ---------- */
 let pick=null,scanN=0;
+/* firmware reason codes (wifi.cpp reasonText) → page text */
+const errKey=r=>({201:'e_notfound',202:'e_pass',204:'e_pass',15:'e_pass',14:'e_pass',203:'e_refused',2:'e_refused',4:'e_refused',200:'e_lost'})[r]||'e_failed';
+function portalInfo(){
+  $('#apInfo').innerHTML=W&&W.mode!=='sta'&&W.apName?t('apInfoAp',{ap:esc(W.apName)}):t('apInfoName',{name:esc(S.name||t('garland'))});
+  if(W&&W.ssid&&!W.connected&&W.error)$('#apInfo').innerHTML+='<br><b style="color:var(--bad,#e5484d)">'+t('couldNot',{ssid:esc(W.ssid),err:esc(t(errKey(W.reason)))})+'</b> ('+t('tries',{n:W.attempts||0})+(W.reason?', '+t('code',{c:W.reason}):'')+') <button class="ghost sm" id="apRetry">'+t('tryAgain')+'</button><br><span class="note">'+t('autoRetry')+'</span>';
+  const rb=$('#apRetry');if(rb)rb.onclick=()=>api('/api/retry',{}).then(()=>{rb.disabled=true;rb.textContent=t('trying');toast(t('tryingT',{ssid:W.ssid}))},()=>{})}
 function portal(forced){$('#control').hidden=true;$('#portal').hidden=false;$('#back').hidden=forced;$('#result').hidden=true;
-  $('#apInfo').innerHTML=W&&W.mode!=='sta'&&W.apName?'You are connected to the garland\'s setup network <b>'+esc(W.apName)+'</b>. Pick your home Wi-Fi.':'Pick the Wi-Fi network for '+esc(S.name||'the garland')+'.';
-  if(W&&W.ssid&&!W.connected&&W.error)$('#apInfo').innerHTML+='<br><b style="color:var(--bad,#e5484d)">Could not join '+esc(W.ssid)+': '+esc(W.error)+'</b> (tries: '+(W.attempts||0)+(W.reason?', code '+W.reason:'')+') <button class="ghost sm" id="apRetry">Try again</button><br><span class="note">It also retries by itself every minute once this page is closed for 3 minutes.</span>';
-  const rb=$('#apRetry');if(rb)rb.onclick=()=>api('/api/retry',{}).then(()=>{rb.disabled=true;rb.textContent='Trying…';toast('Trying '+W.ssid+' — this page may drop for a few seconds')},()=>{});
-  $('#pName').value=S.name||'';scan()}
+  portalInfo();$('#pName').value=S.name||'';scan()}
 $('#back').onclick=()=>{$('#portal').hidden=true;$('#control').hidden=false};
-function scan(){const n=++scanN;$('#nets').innerHTML='<div class="net note">Scanning…</div>';let tries=0;
-  const poll=()=>{if(n!==scanN)return;api('/api/scan').then(r=>{if(n!==scanN)return;if(r.busy){if(++tries<30)setTimeout(poll,1000);else $('#nets').innerHTML='<div class="net note">Scan took too long.</div>'}else nets(r.nets||[])},()=>{if(++tries<30)setTimeout(poll,1500)})};poll()}
+function scan(){const n=++scanN;$('#nets').innerHTML='<div class="net note">'+t('scanning')+'</div>';let tries=0;
+  const poll=()=>{if(n!==scanN)return;api('/api/scan').then(r=>{if(n!==scanN)return;if(r.busy){if(++tries<30)setTimeout(poll,1000);else $('#nets').innerHTML='<div class="net note">'+t('scanLong')+'</div>'}else nets(r.nets||[])},()=>{if(++tries<30)setTimeout(poll,1500)})};poll()}
 $('#rescan').onclick=scan;
 function nets(list){const seen={};list=list.sort((a,b)=>b.rssi-a.rssi).filter(x=>x.ssid&&!seen[x.ssid]&&(seen[x.ssid]=1));
   $('#nets').innerHTML=list.map((x,i)=>{const b=x.rssi>-55?4:x.rssi>-67?3:x.rssi>-78?2:1;
-    return `<button class="net" data-i="${i}" aria-pressed="false"><span class="ssid">${esc(x.ssid)}</span>${x.open?'':'🔒'}<span class="bars">${[4,7,10,14].map((h,k)=>`<i style="height:${h}px"${k<b?'':' class="o"'}></i>`).join('')}</span></button>`}).join('')||'<div class="net note">No networks found. Use “Hidden network / other…” below.</div>';
+    return `<button class="net" data-i="${i}" aria-pressed="false"><span class="ssid">${esc(x.ssid)}</span>${x.open?'':'🔒'}<span class="bars">${[4,7,10,14].map((h,k)=>`<i style="height:${h}px"${k<b?'':' class="o"'}></i>`).join('')}</span></button>`}).join('')||'<div class="net note">'+t('noNets')+'</div>';
   $('#nets')._l=list}
 function choose(p){pick=p;$('#form').hidden=false;$('#result').hidden=true;
   $$('#nets .net').forEach(b=>b.setAttribute('aria-pressed',!p.hidden&&b.dataset.i==p.i));$('#hiddenNet').setAttribute('aria-pressed',!!p.hidden);
-  $('#ssidF').hidden=!p.hidden;$('#picked').hidden=!!p.hidden;$('#picked').innerHTML='Network: <b>'+esc(p.ssid)+'</b>';
+  $('#ssidF').hidden=!p.hidden;$('#picked').hidden=!!p.hidden;$('#picked').innerHTML=t('network',{s:esc(p.ssid)});
   $('#pwF').hidden=!!p.open;$('#pw').value='';(p.hidden?$('#ssid'):p.open?$('#pName'):$('#pw')).focus()}
 $('#nets').onclick=e=>{const b=e.target.closest('.net[data-i]');if(!b)return;const x=$('#nets')._l[+b.dataset.i];choose({ssid:x.ssid,open:x.open,i:b.dataset.i})};
 $('#hiddenNet').onclick=()=>choose({hidden:true});
@@ -619,17 +764,23 @@ $('#pwShow').onchange=e=>$('#pw').type=e.target.checked?'text':'password';
 const slug=s=>(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'garland';
 $('#join').onclick=()=>{if(!pick)return;
   const ssid=pick.hidden?$('#ssid').value.trim():pick.ssid,pass=pick.open?'':$('#pw').value,name=$('#pName').value.trim();
-  if(!ssid)return toast('Type the network name');if(pass&&pass.length<8)return toast('Wi-Fi passwords are at least 8 characters');
+  if(!ssid)return toast(t('typeName'));if(pass&&pass.length<8)return toast(t('pw8'));
   if(name&&name!==S.name&&ws&&ws.readyState===1){ws.send(JSON.stringify({t:'set',name}));S.name=name}
   $('#join').disabled=true;
   api('/api/wifi',{ssid,pass,hidden:!!pick.hidden}).then(r=>{if(r&&r.ok===false)throw 0;
     const n=slug(name||S.name);$('#form').hidden=true;$('#result').hidden=false;
-    $('#result').innerHTML=`<b style="color:var(--ok)">Connecting to ${esc(ssid)}…</b><span>The garland is joining your Wi-Fi. Switch your phone back to <b>${esc(ssid)}</b>, then open <b>http://${esc(n)}.local</b> — or find the garland's IP address in your router.</span><span class="note">If it can't join, its setup network${W&&W.apName?' <b>'+esc(W.apName)+'</b>':''} comes back in about a minute.</span>`;
-  }).catch(()=>toast('The garland did not accept it — try again')).then(()=>$('#join').disabled=false)};
+    $('#result').innerHTML=`<b style="color:var(--ok)">${t('connecting',{s:esc(ssid)})}</b><span>${t('joinTxt',{s:esc(ssid),url:'http://'+esc(n)+'.local'})}</span><span class="note">${t('joinFail',{ap:W&&W.apName?'<b>'+esc(W.apName)+'</b>':''})}</span>`;
+  }).catch(()=>toast(t('notAccepted'))).then(()=>$('#join').disabled=false)};
 
 /* ---------- start ---------- */
 function loadMeta(){const h=host;return api('/api/meta').then(m=>{if(h!==host)return;M={fx:m.fx||[],pal:m.pal||[],groups:m.groups||[],maxLeds:m.maxLeds};
-  if(UI.palF!=='all'&&UI.palF!=='custom'&&M.groups.indexOf(UI.palF)<0)UI.palF='all';palFilters();renderFx();renderPal();applyState({})},()=>{toast('Could not load the effect list');setTimeout(()=>{if(h===host)loadMeta()},3000)})}
+  if(UI.palF!=='all'&&UI.palF!=='custom'&&M.groups.indexOf(UI.palF)<0)UI.palF='all';palFilters();renderFx();renderPal();applyState({})},()=>{toast(t('metaFail'));setTimeout(()=>{if(h===host)loadMeta()},3000)})}
+/* language: ?lang= override, then the saved choice, then the browser */
+function relang(){applyI18n();chipRows();palFilters();if(M.fx.length){renderFx();renderPal()}
+  $$('#rot option[data-rs]').forEach(o=>o.textContent=t('rotSec',{n:o.dataset.rs}));applyState({});
+  if(!$('#portal').hidden)portalInfo();if(!$('#set').hidden)loadWifi()}
+$('#sLang').onchange=e=>{LANG=e.target.value;try{localStorage.setItem('lang',LANG)}catch(_){}relang()};
+applyI18n();
 function start(){loadMeta();connect();
   api('/api/wifi').then(w=>{W=w;if(w.mode==='ap'||(!w.connected&&w.mode!=='sta'))portal(true)},()=>{})}
 
