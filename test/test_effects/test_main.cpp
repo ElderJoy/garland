@@ -163,6 +163,28 @@ void test_scene_rotation_never_repeats() {
     TEST_ASSERT_TRUE(changes >= 50);
 }
 
+// switched off: no scene change and the effect stands still; on again: a full period before the next change
+void test_scene_off_pauses() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    s.setLeds(50);
+    s.setRotation(1000);
+    uint32_t t = 1;
+    for (int f = 0; f < 10; ++f, t += 20) s.render(t);
+    s.setPower(false);
+    for (int f = 0; f < 50; ++f, t += 20) s.render(t);   // 1 s: fade out done
+    const uint8_t fx0 = s.fxIndex();
+    const uint32_t c0 = s.changes();
+    for (int f = 0; f < 50 * 30; ++f, t += 20) s.render(t);   // 30 s off
+    TEST_ASSERT_EQUAL_UINT8(fx0, s.fxIndex());
+    TEST_ASSERT_EQUAL_UINT32(c0, s.changes());
+    s.setPower(true);
+    for (int f = 0; f < 40; ++f, t += 20) s.render(t);   // 0.8 s on: not yet
+    TEST_ASSERT_EQUAL_UINT8(fx0, s.fxIndex());
+    for (int f = 0; f < 50 * 3; ++f, t += 20) s.render(t);
+    TEST_ASSERT_TRUE(s.fxIndex() != fx0);
+}
+
 void test_scene_calibration_pattern() {
     Scene s;
     s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
@@ -194,6 +216,7 @@ int main(int, char**) {
     RUN_TEST(test_all_effects_extremes);
     RUN_TEST(test_deterministic);
     RUN_TEST(test_scene_rotation_never_repeats);
+    RUN_TEST(test_scene_off_pauses);
     RUN_TEST(test_scene_calibration_pattern);
     RUN_TEST(test_scene_speed_curve);
     return UNITY_END();

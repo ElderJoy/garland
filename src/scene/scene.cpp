@@ -136,7 +136,7 @@ void Scene::scheduleNext() {
 }
 
 uint32_t Scene::msToNext(uint32_t nowMs) const {
-    if (!_nextDue || _hold) return kRotateNever;
+    if (!_nextDue || _hold || !_on) return kRotateNever;
     const int32_t left = int32_t(_nextAt - nowMs);
     return left > 0 ? uint32_t(left) : 0;
 }
@@ -151,6 +151,16 @@ void Scene::render(uint32_t nowMs) {
     const uint16_t lstep = uint16_t(realDt * 255u / 500u + 1);
     if (_on) _level = _level + lstep > 255 ? 255 : uint8_t(_level + lstep);
     else _level = _level > lstep ? uint8_t(_level - lstep) : 0;
+
+    // off and faded out: the effect and its clock stand still, scene change waits
+    if (!_on && _level == 0 && !_calib && !_test) {
+        _paused = true;
+        return;
+    }
+    if (_paused) {   // switched on again: a full scene period from now
+        _paused = false;
+        if (_rotateMs != kRotateNever) scheduleNext();
+    }
 
     // rotation
     if (_nextDue && !_hold && int32_t(nowMs - _nextAt) >= 0) {

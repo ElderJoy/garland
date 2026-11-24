@@ -99,7 +99,7 @@ private:
     bool _nextDue = false;
 
     uint32_t _lastMs = 0, _fadeStart = 0, _now = 0;
-    bool _fading = false, _started = false, _test = false;
+    bool _fading = false, _started = false, _test = false, _paused = false;
     Rgb _testColor;
     uint32_t _changes = 0;
 };
