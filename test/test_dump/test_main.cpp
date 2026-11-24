@@ -22,7 +22,8 @@ static void dump() {
     const char* dir = getenv("DUMP_DIR");
     if (!dir || !*dir) TEST_IGNORE_MESSAGE("set DUMP_DIR");
     const uint16_t n = 144;
-    const uint32_t frames = 500;
+    const char* fs = getenv("DUMP_FRAMES");   // default 500 = 10 s
+    const uint32_t frames = fs ? uint32_t(atoi(fs)) : 500;
     for (uint8_t e = 0; e < fx::count(); ++e) {
         if (!wanted(fx::def(e).id)) continue;
         std::vector<Rgb> px(n);

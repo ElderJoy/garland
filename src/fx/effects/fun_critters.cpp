@@ -159,6 +159,9 @@ namespace {
 struct Worm {
     int32_t tail;      // Q8, along its own direction (0 = the end it started from)
     uint32_t t0;
+    uint32_t fedAt;    // last meal (hungry worms shrink)
+    uint32_t gulpAt;   // a bright lump runs from head to tail after a meal
+    int32_t l8;        // current length, Q8: grows smoothly towards len
     uint8_t len, dir, state, ready;
     uint16_t phase;    // ms into the current stride
 };
@@ -170,11 +173,15 @@ struct Leaf {
 enum WormState : uint8_t { CRAWL, LOOK };
 constexpr uint8_t kMaxWorms = 3, kMaxLeaves = 6;
 constexpr uint16_t kStrideMs = 700;
-constexpr uint8_t kMaxLen = 14;
+constexpr uint8_t kMaxLen = 40;
+constexpr uint8_t kGrow = 3;            // LEDs per leaf
+constexpr uint32_t kHungryMs = 5000;    // no food this long → one LED shorter
+constexpr uint32_t kGulpMs = 900;
 }  // namespace
 
 // Green inchworms: the tail pulls up into a bright hump, then the head stretches forward. They eat
-// red leaves (one LED longer each), stop at the ends to look around and turn back.
+// red berries and grow 3 LEDs per berry (a bright gulp runs down the body), shrink again when hungry,
+// stop at the ends to look around and turn back. New berries tend to grow in front of a worm.
 // Intensity = number of worms (1..3) and leaves. Palette = body gradient.
 void fxInchworm(Fx& fx) {
     Worm* w = fx.alloc<Worm>(kMaxWorms);
@@ -194,14 +201,22 @@ void fxInchworm(Fx& fx) {
     uint8_t leaves = uint8_t(1 + fx.intensity * 5u / 255u);
     if (leaves > n / 20) leaves = uint8_t(n / 20);
     const uint8_t baseLen = uint8_t(n >= 40 ? 7 : n / 3 > 2 ? n / 3 : 2);
-    const uint8_t maxLen = uint8_t(n / 4 > baseLen ? (n / 4 < kMaxLen ? n / 4 : kMaxLen) : baseLen);
+    const uint8_t maxLen = uint8_t(n / 3 > baseLen ? (n / 3 < kMaxLen ? n / 3 : kMaxLen) : baseLen);
 
     // leaves
     for (uint8_t k = 0; k < kMaxLeaves; ++k) {
         Leaf& f = lf[k];
         if (k >= leaves) { f.on = 0; f.back = now; continue; }
-        if (!f.on && int32_t(now - f.back) >= 0) { f.on = 1; f.x = int32_t(fx.rnd(n)) * 256 + 128; }
-        if (f.on) fun::blob(fx, f.x, 256, Rgb(150, 8, 0));
+        if (!f.on && int32_t(now - f.back) >= 0) {
+            f.on = 1;
+            f.x = int32_t(fx.rnd(n)) * 256 + 128;
+            const Worm& m = w[fx.rnd(worms)];
+            if (m.ready && m.state == CRAWL && fx.rnd(3)) {   // mostly in front of a worm, so it finds food
+                const int32_t ahead = (m.tail + m.l8) + int32_t(12 + fx.rnd(30)) * 256;
+                if (ahead < L8 - 256) f.x = m.dir ? L8 - ahead : ahead;
+            }
+        }
+        if (f.on) fun::blob(fx, f.x, 256, Rgb(255, 20, 0).scaled(uint8_t(170 + m8::scale8(m8::sin8(uint8_t(now / 6 + k * 40)), 85))));
     }
 
     for (uint8_t i = 0; i < kMaxWorms; ++i) {
@@ -210,12 +225,20 @@ void fxInchworm(Fx& fx) {
         if (!m.ready) {
             m.ready = 1;
             m.len = baseLen;
+            m.l8 = int32_t(baseLen) * 256;
+            m.fedAt = now;
+            m.gulpAt = 0;
             m.dir = uint8_t(i & 1);
             m.tail = int32_t(n) * 256 * i / (worms * 2);
             m.phase = uint16_t(fx.rnd(kStrideMs));
             m.state = CRAWL;
         }
-        const int32_t L = int32_t(m.len) * 256;
+        // length eases towards its target; hunger takes one LED at a time
+        if (now - m.fedAt > kHungryMs && m.len > baseLen) { --m.len; m.fedAt = now; }
+        const int32_t target = int32_t(m.len) * 256;
+        const int32_t dl = int32_t(fx.dt) * 256 / 200;   // ~5 LEDs a second
+        m.l8 = m.l8 < target ? (m.l8 + dl > target ? target : m.l8 + dl) : (m.l8 - dl / 4 < target ? target : m.l8 - dl / 4);
+        const int32_t L = m.l8;
         const int32_t stride = L / 2 > 4 * 256 ? 4 * 256 : L / 2;
         int32_t gap = 0;        // how far the tail has caught up within this stride
         int32_t reach = 0;      // how far the head has gone
@@ -257,7 +280,9 @@ void fxInchworm(Fx& fx) {
             if (lf[k].on && iabs(lf[k].x - (head - (m.dir ? -128 : 128))) < 256) {
                 lf[k].on = 0;
                 lf[k].back = now + uint32_t(fx.rng->range(3000, 9000));
-                if (m.len < maxLen) ++m.len;
+                m.len = uint8_t(m.len + kGrow < maxLen ? m.len + kGrow : maxLen);
+                m.fedAt = now;
+                m.gulpAt = now ? now : 1;
             }
 
         // body: dim tail → striped body → bright head; a brighter hump while bunched
@@ -272,6 +297,11 @@ void fxInchworm(Fx& fx) {
             v = m8::scale8(v, ((p + (m.tail >> 8)) & 1) ? 150 : 255);   // stripes
             const int32_t hump = 255 - iabs(u - 128) * 4;
             if (hump > 0) v = m8::qadd8(v, m8::scale8(uint8_t(hump), m8::scale8(bunch, 150)));
+            if (m.gulpAt && now - m.gulpAt < kGulpMs) {   // swallowed berry travels down the body
+                const int32_t g = int32_t((now - m.gulpAt) * 255 / kGulpMs);
+                const int32_t d = 255 - iabs(u - g) * 6;
+                if (d > 0) { fx.px[p] = fx.px[p].lerp(Rgb(255, 60, 0), uint8_t(d)); continue; }
+            }
             if (u < 30) {
                 v = 255;
                 if (m.state == LOOK) v = uint8_t(120 + m8::scale8(m8::sin8(uint8_t(now / 3)), 135));
