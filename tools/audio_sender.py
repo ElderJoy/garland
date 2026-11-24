@@ -42,7 +42,7 @@ def synthetic(t):
 
 
 class Mic:
-    def __init__(self):
+    def __init__(self, device=None, gain=1.0):
         try:
             import numpy as np
             import sounddevice as sd
@@ -51,13 +51,15 @@ class Mic:
         self.np, self.rate, self.n = np, 22050, 1024
         self.buf = np.zeros(self.n, dtype=np.float32)
         self.smooth, self.bass_avg, self.last_beat = 0.0, 0.0, 0.0
+        # automatic gain: loud parts of whatever plays reach the top of the scale (WLED's AGC idea)
+        self.gain, self.env, self.band_env = gain, 1e-3, 1e-3
         # 16 log-spaced bands, 60 Hz … 10 kHz
         edges = np.geomspace(60, 10000, 17)
         freqs = np.fft.rfftfreq(self.n, 1 / self.rate)
         self.bins = [(int(np.searchsorted(freqs, edges[i])), max(int(np.searchsorted(freqs, edges[i + 1])),
                       int(np.searchsorted(freqs, edges[i])) + 1)) for i in range(16)]
         self.freqs = freqs
-        self.stream = sd.InputStream(channels=1, samplerate=self.rate, blocksize=self.n // 2, callback=self._cb)
+        self.stream = sd.InputStream(channels=1, samplerate=self.rate, blocksize=self.n // 2, callback=self._cb, device=device)
         self.stream.start()
 
     def _cb(self, data, frames, t, status):
@@ -68,8 +70,13 @@ class Mic:
         np = self.np
         x = self.buf * np.hanning(self.n)
         mag = np.abs(np.fft.rfft(x))
-        bands = [20 * math.log10(1 + mag[a:b].mean() * 40) * 6 for a, b in self.bins]
-        raw = min(255.0, float(np.sqrt(np.mean(self.buf ** 2))) * 2000)
+        rms = float(np.sqrt(np.mean(self.buf ** 2)))
+        self.env = max(rms, self.env * 0.998, 2e-3)          # slow-falling loudness ceiling (~10 s)
+        raw = min(255.0, 240 * self.gain * rms / self.env) if rms > 1e-4 else 0.0
+        lin = [float(mag[a:b].mean()) for a, b in self.bins]
+        self.band_env = max(max(lin), self.band_env * 0.998, 1e-2)
+        # log scale relative to the ceiling: top band ~255, 40 dB below → 0
+        bands = [max(0.0, 255 + 6.4 * 20 * math.log10(max(v * self.gain, 1e-9) / self.band_env)) for v in lin]
         self.smooth = self.smooth * 0.8 + raw * 0.2
         bass = sum(bands[:3]) / 3
         peak = bass > self.bass_avg * 1.35 + 8 and t - self.last_beat > 0.15
@@ -83,25 +90,38 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mic", action="store_true", help="real sound from the default input device")
     ap.add_argument("--seconds", type=float, default=0, help="stop after this long (0 = until Ctrl+C)")
+    ap.add_argument("--device", help="input device name or number (see --list); default = system default")
+    ap.add_argument("--list", action="store_true", help="list input devices and exit")
+    ap.add_argument("--gain", type=float, default=1.0, help="extra gain on top of the automatic one (0.5 … 3)")
     ap.add_argument("--to", default=GROUP, help=f"target address (default multicast {GROUP})")
     a = ap.parse_args()
+    if a.list:
+        import sounddevice as sd
+        for i, d in enumerate(sd.query_devices()):
+            if d["max_input_channels"]:
+                print(i, d["name"])
+        return
+    dev = int(a.device) if a.device and a.device.isdigit() else a.device
 
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
     s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
-    src = Mic() if a.mic else None
+    src = Mic(dev, a.gain) if a.mic else None
     start = time.monotonic()
     nxt, counter = start, 0
     print(f"sending {'microphone' if src else 'synthetic 120 BPM'} audio to {a.to}:{PORT}, Ctrl+C stops")
     try:
         while not a.seconds or time.monotonic() - start < a.seconds:
             t = time.monotonic() - start
-            s.sendto(packet(*(src.frame(t) if src else synthetic(t)), counter), (a.to, PORT))
+            f = src.frame(t) if src else synthetic(t)
+            s.sendto(packet(*f, counter), (a.to, PORT))
+            if src and counter % 10 == 0:   # live level bar in the terminal
+                print(f"\r level {'#' * int(f[1] / 8):<32} {'BEAT' if f[2] else '    '}", end="", flush=True)
             counter += 1
             nxt += PERIOD
             time.sleep(max(0.0, nxt - time.monotonic()))
     except KeyboardInterrupt:
         pass
-    print(f"sent {counter} packets")
+    print(f"\nsent {counter} packets")
 
 
 if __name__ == "__main__":
