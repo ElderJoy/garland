@@ -264,6 +264,7 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
     <div class="listrow"><label for="sOrder"><span data-i="cOrder">Colour order</span><small class="note" style="display:block" data-i="cOrderD">Change it if red shows as green</small></label><span class="row"><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select><button class="ghost sm" id="openOrd" data-i="test">Test</button></span></div>
     <div class="listrow"><label for="sLimit"><span data-i="limit">Power limit, mA</span><small class="note" style="display:block" id="sMa">0 = no limit</small></label><input class="inp" id="sLimit" type="number" min="0" max="20000" step="100" inputmode="numeric"></div>
     <div class="listrow"><span data-i="firmware">Firmware</span><span class="v" id="sVer"></span></div>
+    <div class="listrow"><span><span data-i="logT">Event log</span><small class="note" style="display:block" data-i="logD">Wi-Fi, setup and restarts, for troubleshooting</small></span><a class="ghost sm" href="/api/log" target="_blank" rel="noopener" data-i="show">Show</a></div>
   </div>
   <div class="two"><button class="ghost" id="reboot" data-i="reboot">Reboot</button><button class="danger" id="factory" data-i="factory">Factory reset</button></div>
 </div></div>
@@ -341,7 +342,7 @@ notConn:'Not connected to the garland',st_on:'connected',st_off:'disconnected',s
 stays:'scene stays',onHold:'on hold',nextIn:'next scene in {t}',sec:'{n} s',
 theme:'Theme',dark:'Dark',light:'Light',auto:'Like the phone',lang:'Language',name:'Name',leds:'LED count',find:'Find',
 cOrder:'Colour order',cOrderD:'Change it if red shows as green',test:'Test',limit:'Power limit, mA',noLimit:'0 = no limit',nowMa:' · now ≈ {n} mA',
-chWifi:'Change Wi-Fi',firmware:'Firmware',reboot:'Reboot',factory:'Factory reset',close:'Close',cancel:'Cancel',
+chWifi:'Change Wi-Fi',firmware:'Firmware',logT:'Event log',logD:'Wi-Fi, setup and restarts, for troubleshooting',show:'Show',reboot:'Reboot',factory:'Factory reset',close:'Close',cancel:'Cancel',
 hiddenTag:' (hidden)',notConnAp:'not connected · setup network {ap}',unknown:'unknown',theGarland:'the garland',
 rebootQ:'Reboot {name}?',rebooting:'Rebooting…',factoryQ:'Factory reset {name}? All settings and Wi-Fi are erased; it will start its own setup network.',erased:'Settings erased — rebooting',
 calT:'Find the LED count',calP:'The garland lights LEDs up to the red one. Move the red LED until it is the very last LED of your strip.',
@@ -354,12 +355,12 @@ oSet:'Colour order set to <b>{n}</b>. The whole strip should be <b>RED</b> now. 
 wifiT:'Connect to Wi-Fi',pickHome:'Pick your home Wi-Fi network.',apInfoAp:'You are connected to the garland\'s setup network <b>{ap}</b>. Pick your home Wi-Fi.',apInfoName:'Pick the Wi-Fi network for {name}.',
 couldNot:'Could not join {ssid}: {err}',tries:'tries: {n}',code:'code {c}',tryAgain:'Try again',autoRetry:'It also retries by itself every minute once this page is closed for 3 minutes.',
 trying:'Trying…',tryingT:'Trying {ssid}: this hotspot switches off for about 15 s. If it does not come back, the garland has joined your Wi-Fi',
-e_notfound:'network not found (name wrong, out of range, or 5 GHz only)',e_pass:'wrong password (or WPA3-only network)',e_refused:'router refused the connection',e_lost:'signal lost',e_failed:'connection failed',
+e_notfound:'network not found (name wrong, out of range, or 5 GHz only)',e_pass:'wrong password (or WPA3-only network)',e_refused:'router refused the connection — often a wrong password',e_lost:'signal lost',e_failed:'connection failed',
 networks:'Networks',rescan:'Scan again',hiddenNet:'Hidden network / other…',hiddenNetD:'Your network is not in the list? Type its name.',ssid:'Network name (SSID)',password:'Password',showPw:'show password',
 gName:'Garland name',connect:'Connect',back:'Back to controls',comeBack:'To come back here later, open Settings → Change Wi-Fi.',scanning:'Scanning…',scanLong:'Scan took too long.',
 noNets:'No networks found. Use “Hidden network / other…” below.',network:'Network: <b>{s}</b>',typeName:'Type the network name',pw8:'Wi-Fi passwords are at least 8 characters',
-connecting:'Connecting to {s}…',joinTxt:'The garland is joining your Wi-Fi. Switch your phone back to <b>{s}</b>, then open <b>{url}</b> — or find the garland\'s IP address in your router.',
-joinFail:'If it can\'t join, its setup network {ap} comes back in about a minute.',notAccepted:'The garland did not accept it — try again',metaFail:'Could not load the effect list'},
+connecting:'Connecting to {s}…',joinTxt:'Saved. The garland restarts and joins <b>{s}</b> in about 20 seconds. Switch your phone back to <b>{s}</b>, then open <b>{url}</b> — or find the garland\'s IP address in your router.',
+joinFail:'If it can\'t join, its setup network {ap} comes back in about a minute: connect to it again to see why. Settings → Event log shows every step.',notAccepted:'The garland did not accept it — try again',metaFail:'Could not load the effect list'},
 
 uk:{garland:'Гірлянда',settings:'Налаштування',power:'Живлення',garlands:'Гірлянди',bri:'Яскравість',prev:'◀ Назад',next:'Далі ▶',hold:'❚❚ Пауза',resume:'▶ Продовжити',motion:'Рух',
 speed:'Швидкість',speedDef:'Стандартна швидкість',ixDef:'Як задумано в ефекті',intensity:'Інтенсивність',glitter:'Блискітки',glitterD:'Білі іскри поверх будь-якого ефекту',sparks:'Іскри',
@@ -381,7 +382,7 @@ notConn:'Немає зв’язку з гірляндою',st_on:'підключ
 stays:'сцена не змінюється',onHold:'на паузі',nextIn:'наступна сцена через {t}',sec:'{n} с',
 theme:'Тема',dark:'Темна',light:'Світла',auto:'Як у телефоні',lang:'Мова',name:'Назва',leds:'Кількість світлодіодів',find:'Визначити',
 cOrder:'Порядок кольорів',cOrderD:'Змініть, якщо червоний світить зеленим',test:'Перевірити',limit:'Обмеження струму, мА',noLimit:'0 — без обмеження',nowMa:' · зараз ≈ {n} мА',
-chWifi:'Змінити Wi-Fi',firmware:'Прошивка',reboot:'Перезавантажити',factory:'Скинути все',close:'Закрити',cancel:'Скасувати',
+chWifi:'Змінити Wi-Fi',firmware:'Прошивка',logT:'Журнал подій',logD:'Wi-Fi, налаштування й перезапуски — для пошуку проблем',show:'Показати',reboot:'Перезавантажити',factory:'Скинути все',close:'Закрити',cancel:'Скасувати',
 hiddenTag:' (прихована)',notConnAp:'не підключено · мережа налаштування {ap}',unknown:'невідомо',theGarland:'гірлянду',
 rebootQ:'Перезавантажити {name}?',rebooting:'Перезавантаження…',factoryQ:'Скинути {name} до заводських налаштувань? Усі налаштування й Wi-Fi буде стерто, гірлянда створить власну мережу для налаштування.',erased:'Налаштування стерто — перезавантаження',
 calT:'Скільки світлодіодів',calP:'Гірлянда світить до червоного світлодіода. Пересувайте його, доки він не стане останнім на стрічці.',
@@ -394,12 +395,12 @@ oSet:'Порядок кольорів: <b>{n}</b>. Тепер уся стріч�
 wifiT:'Підключення до Wi-Fi',pickHome:'Оберіть домашню мережу Wi-Fi.',apInfoAp:'Ви підключені до мережі налаштування гірлянди <b>{ap}</b>. Оберіть домашню Wi-Fi.',apInfoName:'Оберіть мережу Wi-Fi для гірлянди «{name}».',
 couldNot:'Не вдалося підключитися до {ssid}: {err}',tries:'спроб: {n}',code:'код {c}',tryAgain:'Спробувати ще',autoRetry:'Гірлянда й сама пробує щохвилини, коли цю сторінку закрито понад 3 хвилини.',
 trying:'Пробую…',tryingT:'Підключаюся до {ssid}: ця точка доступу вимкнеться приблизно на 15 с. Якщо вона не повернеться — гірлянда вже у вашій Wi-Fi мережі',
-e_notfound:'мережу не знайдено (помилка в назві, задалеко або лише 5 ГГц)',e_pass:'неправильний пароль (або мережа лише з WPA3)',e_refused:'роутер відхилив підключення',e_lost:'сигнал втрачено',e_failed:'не вдалося підключитися',
+e_notfound:'мережу не знайдено (помилка в назві, задалеко або лише 5 ГГц)',e_pass:'неправильний пароль (або мережа лише з WPA3)',e_refused:'роутер відхилив підключення — часто через неправильний пароль',e_lost:'сигнал втрачено',e_failed:'не вдалося підключитися',
 networks:'Мережі',rescan:'Шукати знову',hiddenNet:'Прихована мережа / інша…',hiddenNetD:'Вашої мережі немає в списку? Введіть її назву.',ssid:'Назва мережі (SSID)',password:'Пароль',showPw:'показати пароль',
 gName:'Назва гірлянди',connect:'Підключити',back:'Назад до керування',comeBack:'Щоб повернутися сюди пізніше, відкрийте Налаштування → Змінити Wi-Fi.',scanning:'Шукаю мережі…',scanLong:'Пошук триває задовго.',
 noNets:'Мереж не знайдено. Скористайтеся пунктом «Прихована мережа / інша…» нижче.',network:'Мережа: <b>{s}</b>',typeName:'Введіть назву мережі',pw8:'Пароль Wi-Fi має щонайменше 8 символів',
-connecting:'Підключення до {s}…',joinTxt:'Гірлянда підключається до вашої Wi-Fi. Поверніть телефон на <b>{s}</b> і відкрийте <b>{url}</b> — або знайдіть IP-адресу гірлянди в роутері.',
-joinFail:'Якщо не вийде, мережа налаштування {ap} з’явиться знову приблизно за хвилину.',notAccepted:'Гірлянда не прийняла дані — спробуйте ще',metaFail:'Не вдалося завантажити список ефектів'},
+connecting:'Підключення до {s}…',joinTxt:'Збережено. Гірлянда перезапуститься й підключиться до <b>{s}</b> приблизно за 20 секунд. Поверніть телефон на <b>{s}</b> і відкрийте <b>{url}</b> — або знайдіть IP-адресу гірлянди в роутері.',
+joinFail:'Якщо не вийде, мережа налаштування {ap} з’явиться знову приблизно за хвилину: підключіться до неї, щоб побачити причину. Налаштування → Журнал подій показує кожен крок.',notAccepted:'Гірлянда не прийняла дані — спробуйте ще',metaFail:'Не вдалося завантажити список ефектів'},
 
 ru:{garland:'Гирлянда',settings:'Настройки',power:'Питание',garlands:'Гирлянды',bri:'Яркость',prev:'◀ Назад',next:'Далее ▶',hold:'❚❚ Пауза',resume:'▶ Продолжить',motion:'Движение',
 speed:'Скорость',speedDef:'Обычная скорость',ixDef:'Как задумано в эффекте',intensity:'Интенсивность',glitter:'Блёстки',glitterD:'Белые искры поверх любого эффекта',sparks:'Искры',
@@ -421,7 +422,7 @@ notConn:'Нет связи с гирляндой',st_on:'подключено',s
 stays:'сцена не меняется',onHold:'на паузе',nextIn:'следующая сцена через {t}',sec:'{n} с',
 theme:'Тема',dark:'Тёмная',light:'Светлая',auto:'Как в телефоне',lang:'Язык',name:'Название',leds:'Количество светодиодов',find:'Определить',
 cOrder:'Порядок цветов',cOrderD:'Измените, если красный горит зелёным',test:'Проверить',limit:'Ограничение тока, мА',noLimit:'0 — без ограничения',nowMa:' · сейчас ≈ {n} мА',
-chWifi:'Сменить Wi-Fi',firmware:'Прошивка',reboot:'Перезагрузить',factory:'Сбросить всё',close:'Закрыть',cancel:'Отмена',
+chWifi:'Сменить Wi-Fi',firmware:'Прошивка',logT:'Журнал событий',logD:'Wi-Fi, настройка и перезапуски — для поиска проблем',show:'Показать',reboot:'Перезагрузить',factory:'Сбросить всё',close:'Закрыть',cancel:'Отмена',
 hiddenTag:' (скрытая)',notConnAp:'не подключено · сеть настройки {ap}',unknown:'неизвестно',theGarland:'гирлянду',
 rebootQ:'Перезагрузить {name}?',rebooting:'Перезагрузка…',factoryQ:'Сбросить {name} к заводским настройкам? Все настройки и Wi-Fi будут стёрты, гирлянда создаст свою сеть для настройки.',erased:'Настройки стёрты — перезагрузка',
 calT:'Сколько светодиодов',calP:'Гирлянда горит до красного светодиода. Двигайте его, пока он не станет последним на ленте.',
@@ -434,12 +435,12 @@ oSet:'Порядок цветов: <b>{n}</b>. Теперь вся лента д
 wifiT:'Подключение к Wi-Fi',pickHome:'Выберите домашнюю сеть Wi-Fi.',apInfoAp:'Вы подключены к сети настройки гирлянды <b>{ap}</b>. Выберите домашний Wi-Fi.',apInfoName:'Выберите сеть Wi-Fi для гирлянды «{name}».',
 couldNot:'Не удалось подключиться к {ssid}: {err}',tries:'попыток: {n}',code:'код {c}',tryAgain:'Попробовать ещё',autoRetry:'Гирлянда и сама пробует каждую минуту, когда эта страница закрыта дольше 3 минут.',
 trying:'Пробую…',tryingT:'Подключаюсь к {ssid}: эта точка доступа выключится примерно на 15 с. Если она не вернётся — гирлянда уже в вашей Wi-Fi сети',
-e_notfound:'сеть не найдена (ошибка в имени, слишком далеко или только 5 ГГц)',e_pass:'неверный пароль (или сеть только с WPA3)',e_refused:'роутер отклонил подключение',e_lost:'сигнал потерян',e_failed:'не удалось подключиться',
+e_notfound:'сеть не найдена (ошибка в имени, слишком далеко или только 5 ГГц)',e_pass:'неверный пароль (или сеть только с WPA3)',e_refused:'роутер отклонил подключение — часто из-за неверного пароля',e_lost:'сигнал потерян',e_failed:'не удалось подключиться',
 networks:'Сети',rescan:'Искать снова',hiddenNet:'Скрытая сеть / другая…',hiddenNetD:'Вашей сети нет в списке? Введите её имя.',ssid:'Имя сети (SSID)',password:'Пароль',showPw:'показать пароль',
 gName:'Название гирлянды',connect:'Подключить',back:'Назад к управлению',comeBack:'Чтобы вернуться сюда позже, откройте Настройки → Сменить Wi-Fi.',scanning:'Ищу сети…',scanLong:'Поиск идёт слишком долго.',
 noNets:'Сети не найдены. Воспользуйтесь пунктом «Скрытая сеть / другая…» ниже.',network:'Сеть: <b>{s}</b>',typeName:'Введите имя сети',pw8:'Пароль Wi-Fi — не меньше 8 символов',
-connecting:'Подключение к {s}…',joinTxt:'Гирлянда подключается к вашему Wi-Fi. Переключите телефон обратно на <b>{s}</b> и откройте <b>{url}</b> — или найдите IP-адрес гирлянды в роутере.',
-joinFail:'Если не получится, сеть настройки {ap} снова появится примерно через минуту.',notAccepted:'Гирлянда не приняла данные — попробуйте ещё раз',metaFail:'Не удалось загрузить список эффектов'}};
+connecting:'Подключение к {s}…',joinTxt:'Сохранено. Гирлянда перезапустится и подключится к <b>{s}</b> примерно за 20 секунд. Переключите телефон обратно на <b>{s}</b> и откройте <b>{url}</b> — или найдите IP-адрес гирлянды в роутере.',
+joinFail:'Если не получится, сеть настройки {ap} снова появится примерно через минуту: подключитесь к ней, чтобы увидеть причину. Настройки → Журнал событий показывает каждый шаг.',notAccepted:'Гирлянда не приняла данные — попробуйте ещё раз',metaFail:'Не удалось загрузить список эффектов'}};
 /* intensity-slider labels come from the firmware in English: [uk, ru] */
 const IXL={'Sensitivity':['Чутливість','Чувствительность'],'Tail':['Хвіст','Хвост'],'Colour change':['Зміна кольору','Смена цвета'],'Dust width':['Ширина пилу','Ширина пыли'],'Sparks':['Іскри','Искры'],'Density':['Щільність','Плотность'],
 'Drops':['Краплі','Капли'],'Flies':['Мушки','Мушки'],'Comets':['Комети','Кометы'],'Pace':['Темп','Темп'],'Dolphins':['Дельфіни','Дельфины'],'Fountains':['Фонтани','Фонтаны'],

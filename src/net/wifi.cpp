@@ -3,6 +3,7 @@
 #include <ESP8266mDNS.h>
 #include <DNSServer.h>
 #include <LittleFS.h>
+#include "sys/elog.h"
 
 namespace wifi {
 namespace {
@@ -11,7 +12,8 @@ constexpr char kPath[] = "/wifi.json";
 constexpr char kBootPath[] = "/boot.cnt";
 constexpr uint32_t kApAfterMs = 20000;       // saved network unreachable this long → setup hotspot
 constexpr uint32_t kRetryMs = 60000;         // with the hotspot up, retry the network this often (only when nobody is on the hotspot)
-constexpr uint32_t kApLingerMs = 120000;     // after joining, keep the hotspot so the setup page can show the new address
+constexpr uint32_t kApLingerMs = 120000;     // joined while the hotspot was up: keep it this long so the page can show the address
+constexpr uint32_t kSavedRestartMs = 1500;   // network saved → restart this soon (the page gets its reply first)
 constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a quick power cycle"
 constexpr uint8_t kResetCycles = 3;
 constexpr uint32_t kSetupIdleMs = 180000;   // hotspot counts as "in use" this long after the last page request on it
@@ -35,8 +37,12 @@ WiFiEventHandler onDisc, onConn;
 uint8_t lastReason = 0;      // SDK disconnect reason of the last failed attempt
 uint16_t attempts = 0;
 // A router (seen on an ASUS, 2026-11-24) refused every join while our hotspot was up (reason 2) and
-// accepted the first one with it off, so retries switch the hotspot off for a short trial.
-bool apTrial = false, joinSta = false;
+// accepted the first one with it off. So the garland never joins with the hotspot up: a saved network
+// restarts it into a plain join, and retries switch the hotspot off for a short trial.
+bool apTrial = false, retryNow = false;
+volatile uint8_t sdkReason = 0;   // set by the SDK callback; logged from loop() (no flash writes in callbacks)
+uint8_t loggedReason = 0;
+uint32_t restartAt = 0;
 
 const char* reasonText(uint8_t r) {
     switch (r) {
@@ -46,15 +52,16 @@ const char* reasonText(uint8_t r) {
     case WIFI_DISCONNECT_REASON_4WAY_HANDSHAKE_TIMEOUT:
     case WIFI_DISCONNECT_REASON_HANDSHAKE_TIMEOUT:
     case WIFI_DISCONNECT_REASON_MIC_FAILURE: return "wrong password (or WPA3-only network)";
+    // an ASUS router answers a wrong password with AUTH_EXPIRE (tested 2026-11-25)
+    case WIFI_DISCONNECT_REASON_AUTH_EXPIRE: return "router refused the connection (often a wrong password)";
     case WIFI_DISCONNECT_REASON_ASSOC_FAIL:
-    case WIFI_DISCONNECT_REASON_AUTH_EXPIRE:
     case WIFI_DISCONNECT_REASON_ASSOC_EXPIRE: return "router refused the connection";
     case WIFI_DISCONNECT_REASON_BEACON_TIMEOUT: return "signal lost";
     default: return "connection failed";
     }
 }
 bool apOn = false, wasConnected = false, mdnsOn = false, bootCleared = false;
-uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0, joinAt = 0;
+uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0;
 
 uint32_t scanAt = 0, setupAt = 0, offSince = 0;
 bool restartDue = false;
@@ -92,7 +99,8 @@ bool quickPowerCycles() {
 
 void startAp() {
     if (apOn) return;
-    WiFi.mode(WIFI_AP_STA);
+    if (*ssid) WiFi.disconnect(false);   // stop the background join: it hops channels and drops phones on the hotspot
+    WiFi.mode(WIFI_AP_STA);              // STA side stays on for network scans
     WiFi.softAPConfig(kApIp, kApIp, IPAddress(255, 255, 255, 0));
     WiFi.softAP(ap);
     dns.setErrorReplyCode(DNSReplyCode::NoError);
@@ -100,7 +108,7 @@ void startAp() {
     apOn = true;
     apSince = millis();
     retryAt = millis() + kRetryMs;
-    Serial.printf_P(PSTR("[wifi] setup hotspot \"%s\" at %s\n"), ap, kApIp.toString().c_str());
+    elog::add("wifi: setup hotspot %s on (saved network: %s, last reason %u %s)", ap, *ssid ? ssid : "none", lastReason, reasonText(lastReason));
 }
 
 void stopAp() {
@@ -109,7 +117,7 @@ void stopAp() {
     WiFi.softAPdisconnect(true);
     WiFi.mode(WIFI_STA);
     apOn = false;
-    Serial.println(F("[wifi] setup hotspot closed"));
+    elog::add("wifi: setup hotspot off");
 }
 
 void join(bool staOnly = false) {
@@ -121,7 +129,7 @@ void join(bool staOnly = false) {
     WiFi.begin(ssid, pass);
     lostSince = millis();
     ++attempts;
-    Serial.printf_P(PSTR("[wifi] joining \"%s\"%s\n"), ssid, hidden ? " (hidden)" : "");
+    elog::add("wifi: joining \"%s\"%s, attempt %u%s", ssid, hidden ? " (hidden)" : "", attempts, apTrial ? ", hotspot off for a trial" : "");
 }
 
 void slug(const char* name, char* out, size_t size) {
@@ -160,17 +168,15 @@ void begin(const char* name) {
     WiFi.hostname(host);
     onDisc = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected& e) {
         if (e.reason == WIFI_DISCONNECT_REASON_ASSOC_LEAVE) return;   // our own disconnect before a retry: keep the real reason
-        if (e.reason != lastReason) Serial.printf_P(PSTR("[wifi] not connected: reason %u, %s\n"), e.reason, reasonText(e.reason));
-        lastReason = e.reason;
-    });
-    onConn = WiFi.onStationModeConnected([](const WiFiEventStationModeConnected& e) {
-        Serial.printf_P(PSTR("[wifi] associated, channel %u\n"), e.channel);
+        sdkReason = e.reason;
     });
     if (!ESP.rtcUserMemoryRead(kRtcSlot, reinterpret_cast<uint32_t*>(&rtc), sizeof rtc) || rtc.magic != kRtcMagic) rtc = {kRtcMagic, 0};
     offSince = millis();
     loadCreds();
+    elog::add("wifi: saved network %s%s, password %u chars, quick-restart count %u", *ssid ? ssid : "none", hidden ? " (hidden)" : "",
+              unsigned(strlen(pass)), unsigned(rtc.n));
     if (quickPowerCycles()) {
-        Serial.println(F("[wifi] 3 quick power cycles: Wi-Fi settings wiped"));
+        elog::add("wifi: 3 quick power cycles: Wi-Fi settings wiped");
         forget();
     }
     if (*ssid) join();
@@ -184,12 +190,20 @@ void loop() {
         if (File f = LittleFS.open(kBootPath, "w")) { f.write(uint8_t(0)); f.close(); }
     }
     if (apOn) dns.processNextRequest();
-    if (joinAt && int32_t(now - joinAt) >= 0) {
-        joinAt = 0;
+    if (restartAt && int32_t(now - restartAt) >= 0) { restartAt = 0; restartDue = true; return; }
+    if (sdkReason) {
+        lastReason = sdkReason;
+        sdkReason = 0;
+        if (lastReason != loggedReason) {
+            loggedReason = lastReason;
+            elog::add("wifi: not connected, reason %u %s", lastReason, reasonText(lastReason));
+        }
+    }
+    if (retryNow) {
+        retryNow = false;
         WiFi.disconnect(false);
         wasConnected = false;
-        join(joinSta);
-        joinSta = false;
+        join(true);
     }
     if (mdnsOn) MDNS.update();
 
@@ -197,14 +211,15 @@ void loop() {
     if (up && !wasConnected) {
         joinedAt = now;
         lastReason = 0;
-        Serial.printf_P(PSTR("[wifi] connected, %s, RSSI %d, http://%s.local\n"), WiFi.localIP().toString().c_str(),
-                        WiFi.RSSI(), host);
+        loggedReason = 0;
+        elog::add("wifi: connected to %s after %u s, %s, RSSI %d, channel %u, http://%s.local", ssid, unsigned((now - lostSince) / 1000),
+                  WiFi.localIP().toString().c_str(), WiFi.RSSI(), WiFi.channel(), host);
         startMdns();
         if (rtc.n) { rtc.n = 0; rtcSave(); }
     } else if (!up && wasConnected) {
         lostSince = now;
         offSince = now;
-        Serial.println(F("[wifi] connection lost"));
+        elog::add("wifi: connection lost");
     }
     wasConnected = up;
 
@@ -214,7 +229,7 @@ void loop() {
     if (!up && !apTrial && (firstTry || !setupBusy()) && now - offSince > wait) {
         ++rtc.n;
         rtcSave();
-        Serial.printf_P(PSTR("[wifi] offline for %u s: restarting (%u)\n"), unsigned((now - offSince) / 1000), unsigned(rtc.n));
+        elog::add("wifi: offline for %u s, restarting (quick-restart count %u)", unsigned((now - offSince) / 1000), unsigned(rtc.n));
         restartDue = true;   // main loop saves pending settings first
         return;
     }
@@ -226,6 +241,7 @@ void loop() {
     if (!up && apOn && int32_t(now - retryAt) >= 0) {
         retryAt = now + kRetryMs;
         if (!setupBusy()) join(true);
+        else elog::add("wifi: retry skipped, someone is on the setup page");
     }
 }
 
@@ -289,24 +305,33 @@ bool save(const char* newSsid, const char* newPass, bool isHidden) {
     d["pass"] = pass;
     d["hidden"] = hidden;
     File f = LittleFS.open(kPath, "w");
-    if (!f) return false;
-    serializeJson(d, f);
+    if (!f) { elog::add("setup: cannot write %s", kPath); return false; }
+    const size_t n = serializeJson(d, f);
     f.close();
-    joinAt = millis() + 1000;   // let the page get its reply before the radio changes channel
-    if (!joinAt) joinAt = 1;
-    offSince = millis();        // a fresh network gets the full first-join window
+    elog::add("setup: network %s%s saved (password %u chars, %u bytes written); restarting to join it", ssid, hidden ? " (hidden)" : "",
+              unsigned(strlen(pass)), unsigned(n));
+    // join after a clean restart: no hotspot, no channel conflict, the same path as every boot
+    rtc.n = 0;
+    rtcSave();
+    offSince = millis();   // the stuck-restart clock starts again for the new network
+    restartAt = millis() + kSavedRestartMs;
+    if (!restartAt) restartAt = 1;
     return true;
 }
 
 void retry() {
-    joinSta = true;
-    joinAt = millis() + 1000;
-    if (!joinAt) joinAt = 1;
+    elog::add("setup: retry pressed");
+    retryNow = true;
 }
 
-void setupActivity() { setupAt = millis(); if (!setupAt) setupAt = 1; }
+void setupActivity() {
+    if (!setupBusy()) elog::add("setup: someone opened the setup page over the hotspot");
+    setupAt = millis();
+    if (!setupAt) setupAt = 1;
+}
 
 void forget() {
+    elog::add("wifi: saved network forgotten");
     LittleFS.remove(kPath);
     ssid[0] = pass[0] = 0;
     hidden = false;

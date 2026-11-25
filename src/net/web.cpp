@@ -9,6 +9,7 @@
 #include "net/wifi.h"
 #include "net/peers.h"
 #include "sys/app.h"
+#include "sys/elog.h"
 
 namespace web {
 namespace {
@@ -157,18 +158,22 @@ void begin() {
     });
     server.on(F("/api/wifi"), HTTP_POST, [] {
         JsonDocument d;
-        if (!body(d) || !wifi::save(d["ssid"], d["pass"] | "", d["hidden"] | false)) {
+        const bool parsed = body(d);
+        elog::add("setup: Wi-Fi form received from %s (%s): network \"%s\", name \"%s\"", server.client().remoteIP().toString().c_str(),
+                  viaAp(server.client().remoteIP()) ? "hotspot" : "home network", d["ssid"] | "", d["name"] | "");
+        // the name first, saved at once: saving the network restarts the garland 1.5 s later
+        if (parsed && d["name"].is<const char*>() && *d["name"].as<const char*>()) {
+            JsonDocument n;
+            n["name"] = d["name"];
+            app::set(n.as<JsonObjectConst>());
+            app::flush();
+        }
+        if (!parsed || !wifi::save(d["ssid"], d["pass"] | "", d["hidden"] | false)) {
             JsonDocument e;
             e["ok"] = false;
             e["error"] = "bad network name or password";
             sendJson(e, 400);
             return;
-        }
-        // the device name rides along: on the setup hotspot the page's WebSocket is often not open yet
-        if (d["name"].is<const char*>() && *d["name"].as<const char*>()) {
-            JsonDocument n;
-            n["name"] = d["name"];
-            app::set(n.as<JsonObjectConst>());
         }
         sendOk();
     });
@@ -179,7 +184,18 @@ void begin() {
         sendJson(d);
     });
     server.on(F("/api/retry"), HTTP_POST, [] { wifi::retry(); sendOk(); });
-    server.on(F("/api/reboot"), HTTP_POST, [] { sendOk(); rebootAt = millis() + 500; });
+    server.on(F("/api/reboot"), HTTP_POST, [] { elog::add("reboot pressed"); sendOk(); rebootAt = millis() + 500; });
+    server.on(F("/api/log"), HTTP_GET, [] {
+        struct Chunks : Print {   // chunked reply: the log never sits in RAM whole
+            size_t write(uint8_t c) override { return write(&c, 1); }
+            size_t write(const uint8_t* b, size_t n) override { server.sendContent(reinterpret_cast<const char*>(b), n); return n; }
+        } out;
+        server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+        server.send(200, F("text/plain; charset=utf-8"), "");
+        elog::dump(out);
+        server.sendContent("");
+    });
+    server.on(F("/api/log"), HTTP_DELETE, [] { elog::clear(); sendOk(); });
     server.on(F("/api/factory"), HTTP_POST, [] {
         app::factoryReset();
         wifi::forget();
@@ -203,7 +219,7 @@ void loop() {
     const uint32_t now = millis();
     if ((app::version() != sentVer && now - lastPush >= kPushMinMs) || now - lastPush >= kPushIdleMs) broadcastState();
     if (peers::version() != sentPeers) sendPeers(-1);
-    if (rebootAt && int32_t(now - rebootAt) >= 0) { app::flush(); ESP.restart(); }
+    if (rebootAt && int32_t(now - rebootAt) >= 0) { app::flush(); elog::add("restart (page)"); ESP.restart(); }
 }
 
 }  // namespace web

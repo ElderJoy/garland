@@ -1,4 +1,5 @@
 #include "sys/app.h"
+#include "sys/elog.h"
 #include "led/output.h"
 #include "net/audio.h"
 #include <LittleFS.h>
@@ -25,6 +26,8 @@ constexpr uint32_t kTestMs = 120000;
 uint32_t ver = 1;
 uint32_t dirtyAt = 0;
 bool dirty = false;
+bool wiped = false;      // factory reset done: nothing may be saved before the restart
+char savedName[24] = "";
 uint32_t lastFrame = 0;
 uint32_t seenChanges = 0;
 uint8_t histFx[2] = {0, 0}, histPal[2] = {0, 0};   // [0] = playing, [1] = before
@@ -128,10 +131,14 @@ void save() {
         for (uint8_t k = 0; k < sc.custom(s).n; ++k) a.add(sc.custom(s).c[k].code());
     }
     File f = LittleFS.open(kTmpPath, "w");
-    if (!f) return;
-    serializeJson(d, f);
+    if (!f) { elog::add("settings: cannot write %s", kTmpPath); return; }
+    const size_t n = serializeJson(d, f);
     f.close();
-    LittleFS.rename(kTmpPath, kCfgPath);
+    if (!LittleFS.rename(kTmpPath, kCfgPath)) elog::add("settings: rename to %s failed", kCfgPath);
+    if (strcmp(cfg.name, savedName)) {   // log only what matters for setup, not every effect change
+        elog::add("settings: saved, name \"%s\" (%u bytes)", cfg.name, unsigned(n));
+        strlcpy(savedName, cfg.name, sizeof savedName);
+    }
     dirty = false;
 }
 
@@ -194,6 +201,7 @@ void begin() {
     sc.setSpeed(DEFAULT_SPEED);
     if (!LittleFS.begin()) Serial.println(F("[fs] mount failed"));
     load();
+    strlcpy(savedName, cfg.name, sizeof savedName);
     sc.setLeds(cfg.leds);
     applyOutput();
     if (sc.changes() <= 2) sc.next();   // nothing saved: start with a random scene
@@ -205,7 +213,7 @@ void begin() {
 
 void loop() {
     const uint32_t now = millis();
-    if (dirty && now - dirtyAt >= kSaveDelayMs) save();
+    if (dirty && !wiped && now - dirtyAt >= kSaveDelayMs) save();
     if (testUntil && int32_t(now - testUntil) >= 0) { testUntil = 0; sc.test(false); touch(false); }
     static bool hearing = false;   // sender appeared / went away: the page shows it
     if (audio::active() != hearing) { hearing = audio::active(); touch(false); }
@@ -310,10 +318,12 @@ void setCustom(uint8_t slot, JsonArrayConst colors) {
 }
 
 void flush() {
-    if (dirty) save();
+    if (dirty && !wiped) save();
 }
 
 void factoryReset() {
+    elog::add("factory reset: settings and Wi-Fi erased");
+    wiped = true;
     LittleFS.remove(kCfgPath);
     LittleFS.remove(F("/wifi.json"));
     dirty = false;

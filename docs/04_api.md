@@ -14,6 +14,8 @@ Ids (effect, palette) are stable strings; indexes are never sent.
 | POST | `/api/wifi` | `{"ssid":"Home","pass":"…","hidden":true}` → `{"ok":true}`; the device then joins; in AP mode the page shows "connecting — open http://<name>.local or check your router" |
 | POST | `/api/retry` | `{}` — join the saved network again now (setup hotspot stays up) |
 | POST | `/api/reboot` | `{}` |
+| GET | `/api/log` | event log as plain text: Wi-Fi, setup, settings saves, restarts; kept across restarts (`/log.txt` + `/log.1`, ~4 KB each) |
+| DELETE | `/api/log` | clear the event log |
 | POST | `/api/factory` | `{}` — wipes settings and Wi-Fi |
 
 ## WebSocket `ws://<host>:81/`

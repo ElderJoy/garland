@@ -2,6 +2,7 @@
 #include <Arduino.h>
 
 #include "config.h"
+#include "sys/elog.h"
 #include "sys/app.h"
 #include "net/wifi.h"
 #include "net/web.h"
@@ -16,7 +17,9 @@ void setup() {
     Serial.begin(115200);
     Serial.printf_P(PSTR("\n\ngarland %s, chip %06x, %u effects, %u palettes\n"), FW_VERSION, ESP.getChipId(),
                     fx::count(), pal::count());
-    app::begin();   // LEDs, settings, first scene
+    app::begin();   // LEDs, settings, first scene (mounts the file system)
+    elog::begin();
+    elog::add("firmware %s, name \"%s\", %u LEDs", FW_VERSION, app::config().name, unsigned(app::config().leds));
     strlcpy(lastName, app::config().name, sizeof lastName);
     wifi::begin(lastName);
     peers::begin();
@@ -36,6 +39,7 @@ void loop() {
     }
     if (wifi::restartWanted()) {
         app::flush();
+        elog::add("restart (Wi-Fi)");
         delay(50);
         ESP.restart();
     }
