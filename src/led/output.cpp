@@ -39,8 +39,12 @@ inline RgbColor ordered(uint8_t r, uint8_t g, uint8_t b) {
     return RgbColor(g, r, b);
 }
 
+// A channel that glows at full brightness keeps at least the faintest step at any brightness above 0:
+// at the dimmest levels plain scaling rounds most channels to 0, so colours shift and pixels go dark.
 inline uint8_t curve(uint8_t v, uint8_t bri) {
-    return uint8_t((uint16_t(pgm_read_byte(&kBriCurve[v])) * (uint16_t(bri) + 1)) >> 8);
+    const uint8_t g = pgm_read_byte(&kBriCurve[v]);
+    const uint8_t c = uint8_t((uint16_t(g) * (uint16_t(bri) + 1)) >> 8);
+    return (c == 0 && g != 0 && bri != 0) ? 1 : c;
 }
 }  // namespace
 

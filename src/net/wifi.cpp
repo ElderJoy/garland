@@ -184,6 +184,9 @@ void begin(const char* name) {
     WiFi.persistent(false);              // credentials live in /wifi.json, not in the SDK flash area
     WiFi.setAutoReconnect(true);
     WiFi.setSleepMode(WIFI_NONE_SLEEP);  // steady latency for the page; the LEDs draw far more anyway
+    // 802.11g only: this ASUS router (2026-11-26) links ESP8266s in 802.11n mode but then drops all their traffic,
+    // so no DHCP offer ever arrives, while a PC on the same 2.4 GHz radio gets an address at once
+    WiFi.setPhyMode(WIFI_PHY_MODE_11G);
     WiFi.hostname(host);
     onDisc = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected& e) {
         if (e.reason == WIFI_DISCONNECT_REASON_ASSOC_LEAVE) return;   // our own disconnect before a retry: keep the real reason
