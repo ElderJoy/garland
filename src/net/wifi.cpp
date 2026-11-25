@@ -6,7 +6,7 @@
 #include "sys/elog.h"
 extern "C" {
 #include <lwip/netif.h>
-#include <lwip/dhcp.h>
+#include <lwip/dhcp.h>   // DHCP client state, for the event log only
 }
 
 namespace wifi {
@@ -22,17 +22,11 @@ constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a qui
 constexpr uint8_t kResetCycles = 3;
 constexpr uint32_t kSetupIdleMs = 180000;   // hotspot counts as "in use" this long after the last page request on it
 constexpr uint32_t kTrialMs = 15000;         // a retry runs with the hotspot off this long, then the hotspot returns
-constexpr uint32_t kFirstMs = 30000;         // not joined 30 s after a boot → one quick restart (seen: the first boot after OTA)
-constexpr uint32_t kStuckMs = 180000;        // then offline this long (nobody setting up) → restart; doubles per restart, up to 24 min
-// Seen 2026-11-24/25 (3 of 3, twice right after OTA): once papa lost Nemesis, retries without a restart kept failing (reason 2, then 204),
-// and a restart joined within 5 s. The restart count survives in RTC memory (not a power cut).
+constexpr uint32_t kStuckMs = 180000;        // offline this long (nobody setting up) → restart; doubles per restart, up to 24 min
+constexpr uint32_t kSlowJoinMs = 10000;      // not joined this long into a join → one status line in the event log
+// Last-resort watchdog: a restart resets the whole SDK Wi-Fi state. The restart count survives in RTC memory (not a power cut).
 constexpr uint32_t kRtcSlot = 96, kRtcMagic = 0x6A71F00E;
-// RTC memory survives restarts (not power loss): the stuck-restart count and the last address the router gave us
-struct RtcCount { uint32_t magic, n; uint32_t ip = 0, gw = 0, mask = 0, dns = 0; };
-// After an update the router sometimes accepts the radio link but never answers DHCP (seen 3 of 3 on 2026-11-25, ASUS):
-// restart DHCP once, then fall back to the last address it gave us.
-constexpr const char* kNetPath = "/net.bin";   // the same last address, kept in flash across power loss
-constexpr uint32_t kDhcpKickMs = 10000, kStaticMs = 16000;
+struct RtcCount { uint32_t magic, n; };
 
 char ssid[33] = "";
 char pass[65] = "";
@@ -45,18 +39,21 @@ DNSServer dns;
 WiFiEventHandler onDisc, onConn;
 uint8_t lastReason = 0;      // SDK disconnect reason of the last failed attempt
 uint16_t attempts = 0;
-// A router (seen on an ASUS, 2026-11-24) refused every join while our hotspot was up (reason 2) and
-// accepted the first one with it off. So the garland never joins with the hotspot up: a saved network
-// restarts it into a plain join, and retries switch the hotspot off for a short trial.
+// The garland never joins with its hotspot up (the radio would follow the router's channel and drop the phone on the
+// hotspot): a saved network restarts it into a plain join, and retries switch the hotspot off for a short trial.
 bool apTrial = false, retryNow = false;
 volatile uint8_t sdkReason = 0;   // set by the SDK callback; logged from loop() (no flash writes in callbacks)
 uint8_t loggedReason = 0;
 uint32_t restartAt = 0;
-// join steps for the log: the router accepted us (link up) but no address yet = a DHCP problem, not a refusal
+// join steps for the log: the router accepted us (link up) but no address yet = it drops our traffic, not a refusal
 volatile uint8_t linkCh = 0;
 volatile bool linkNew = false;
 uint8_t linkBssid[6];
-bool slowLogged = false, dhcpKicked = false, onStatic = false;
+bool slowLogged = false;
+// Linked but no address: the router (ASUS, 2026-11-25) sometimes links us after a restart and then drops all our traffic
+// for 1-5 min (no DHCP offer; the last address got no ARP reply and the PC could not reach it either). The password is
+// right then, so the hotspot would only add freezes: re-join every 30 s instead, until the router lets us in.
+constexpr uint32_t kRelinkMs = 30000;
 
 // lwIP DHCP client state of the station interface, for the log (-1 = none)
 int dhcpState() {
@@ -144,13 +141,10 @@ void stopAp() {
 void join(bool staOnly = false) {
     if (!*ssid) return;
     if (staOnly && apOn) { stopAp(); apTrial = true; }
-    if (!apOn) { WiFi.mode(WIFI_OFF); delay(5); }   // a clean radio state before joining (forum workaround for stuck STA)
     WiFi.mode(apOn ? WIFI_AP_STA : WIFI_STA);
     // no scan match needed: begin() probes for the SSID directly, so hidden networks work
-    if (onStatic) { WiFi.config(IPAddress(), IPAddress(), IPAddress()); onStatic = false; }   // back to DHCP
     WiFi.begin(ssid, pass);
     lostSince = millis();
-    dhcpKicked = false;
     slowLogged = false;
     linkCh = 0;
     ++attempts;
@@ -194,6 +188,7 @@ void begin(const char* name) {
     onDisc = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected& e) {
         if (e.reason == WIFI_DISCONNECT_REASON_ASSOC_LEAVE) return;   // our own disconnect before a retry: keep the real reason
         sdkReason = e.reason;
+        linkCh = 0;
     });
     onConn = WiFi.onStationModeConnected([](const WiFiEventStationModeConnected& e) {
         memcpy(linkBssid, e.bssid, 6);
@@ -201,11 +196,10 @@ void begin(const char* name) {
         linkNew = true;
     });
     if (!ESP.rtcUserMemoryRead(kRtcSlot, reinterpret_cast<uint32_t*>(&rtc), sizeof rtc) || rtc.magic != kRtcMagic) rtc = {kRtcMagic, 0};
-    if (!rtc.ip)
-        if (File f = LittleFS.open(kNetPath, "r")) { f.read(reinterpret_cast<uint8_t*>(&rtc.ip), 16); f.close(); }
+    LittleFS.remove(F("/net.bin"));   // left by a test build of 2026-11-25 (last-address fallback: the router ignored it too)
     offSince = millis();
     loadCreds();
-    elog::add("wifi: saved network %s%s, password %u chars, quick-restart count %u", *ssid ? ssid : "none", hidden ? " (hidden)" : "",
+    elog::add("wifi: saved network %s%s, password %u chars, restart count %u", *ssid ? ssid : "none", hidden ? " (hidden)" : "",
               unsigned(strlen(pass)), unsigned(rtc.n));
     if (quickPowerCycles()) {
         elog::add("wifi: 3 quick power cycles: Wi-Fi settings wiped");
@@ -236,6 +230,7 @@ void loop() {
         WiFi.disconnect(false);
         wasConnected = false;
         join(true);
+        return;   // join() restarted the clocks after `now` was read: the checks below would see them as long expired
     }
     if (mdnsOn) MDNS.update();
 
@@ -245,35 +240,16 @@ void loop() {
         elog::add("wifi: router %02x:%02x:%02x:%02x:%02x:%02x accepted us on channel %u, asking for an address", linkBssid[0], linkBssid[1],
                   linkBssid[2], linkBssid[3], linkBssid[4], linkBssid[5], unsigned(linkCh));
     }
-    if (!up && *ssid && !slowLogged && now - lostSince > kDhcpKickMs) {
+    if (!up && *ssid && !slowLogged && now - lostSince > kSlowJoinMs) {
         slowLogged = true;
         static const char* const st[] = {"idle", "connecting", "wrong password", "network not found", "failed", "got address"};
         const uint8_t c = wifi_station_get_connect_status();
         // DHCP states: 6 selecting = no offer from the router yet, 1 requesting = offer seen, no ack, 12 backing off
         elog::add("wifi: no connection 10 s into the join: SDK status %u %s, link %s, RSSI %d, DHCP state %d", unsigned(c), c < 6 ? st[c] : "?",
                   linkCh ? "up" : "never up", WiFi.RSSI(), dhcpState());
-        if (linkCh && !dhcpKicked) {
-            dhcpKicked = true;
-            wifi_station_dhcpc_stop();
-            wifi_station_dhcpc_start();
-            elog::add("wifi: router linked but no address: DHCP restarted");
-        }
-    }
-    if (!up && linkCh && !onStatic && rtc.ip && now - lostSince > kStaticMs) {
-        onStatic = true;
-        elog::add("wifi: still no address from the router (DHCP state %d): using the last one, %s", dhcpState(), IPAddress(rtc.ip).toString().c_str());
-        WiFi.config(IPAddress(rtc.ip), IPAddress(rtc.gw), IPAddress(rtc.mask), IPAddress(rtc.dns));
     }
     if (up && !wasConnected) {
         joinedAt = now;
-        if (!onStatic && rtc.ip != uint32_t(WiFi.localIP())) {   // remember the router's address for the fallback above
-            rtc.ip = WiFi.localIP();
-            rtc.gw = WiFi.gatewayIP();
-            rtc.mask = WiFi.subnetMask();
-            rtc.dns = WiFi.dnsIP();
-            rtcSave();
-            if (File f = LittleFS.open(kNetPath, "w")) { f.write(reinterpret_cast<const uint8_t*>(&rtc.ip), 16); f.close(); }
-        }
         lastReason = 0;
         loggedReason = 0;
         elog::add("wifi: connected to %s after %u s, %s, RSSI %d, channel %u, http://%s.local", ssid, unsigned((now - lostSince) / 1000),
@@ -288,18 +264,22 @@ void loop() {
     wasConnected = up;
 
     if (!*ssid) { offSince = now; return; }   // setup hotspot only; the offline clock starts when a network is saved
-    const bool firstTry = rtc.n == 0 && !joinedAt;   // never joined since a boot that was not itself a stuck-restart
-    const uint32_t wait = firstTry ? kFirstMs : kStuckMs << (rtc.n < 4 ? rtc.n - (rtc.n > 0) : 3);
-    if (!up && !apTrial && (firstTry || !setupBusy()) && now - offSince > wait) {
+    const uint32_t wait = kStuckMs << (rtc.n < 3 ? rtc.n : 3);   // 3, 6, 12, then 24 min
+    if (!up && !apTrial && !setupBusy() && now - offSince > wait) {
         ++rtc.n;
         rtcSave();
-        elog::add("wifi: offline for %u s, restarting (quick-restart count %u)", unsigned((now - offSince) / 1000), unsigned(rtc.n));
+        elog::add("wifi: offline for %u s, restarting (restart count %u)", unsigned((now - offSince) / 1000), unsigned(rtc.n));
         restartDue = true;   // main loop saves pending settings first
         return;
     }
-    if (apTrial && up) apTrial = false;   // joined: the hotspot stays off
+    if (apTrial && (up || linkCh)) apTrial = false;   // joined, or linked (password right): the hotspot stays off
     if (apTrial && now - lostSince > kTrialMs) { apTrial = false; startAp(); }
-    if (!up && !apOn && !apTrial && now - lostSince > kApAfterMs) startAp();
+    if (!up && !apOn && !apTrial && linkCh && now - lostSince > kRelinkMs) {
+        elog::add("wifi: linked for %u s but the router sends nothing back: joining again", unsigned((now - lostSince) / 1000));
+        join();
+        return;
+    }
+    if (!up && !apOn && !apTrial && !linkCh && now - lostSince > kApAfterMs) startAp();
     if (up && apOn && now - joinedAt > kApLingerMs && !setupBusy()) stopAp();
     // retrying moves the radio to the network's channel and drops phones on the hotspot: not while someone sets up
     if (!up && apOn && int32_t(now - retryAt) >= 0) {
@@ -377,8 +357,6 @@ bool save(const char* newSsid, const char* newPass, bool isHidden) {
     // join after a clean restart: no hotspot, no channel conflict, the same path as every boot
     rtc.n = 0;
     slowLogged = true;   // no join is running until the restart: no '10 s into the join' line
-    rtc.ip = 0;   // the fallback address belongs to the old network
-    LittleFS.remove(kNetPath);
     rtcSave();
     offSince = millis();   // the stuck-restart clock starts again for the new network
     restartAt = millis() + kSavedRestartMs;
@@ -400,9 +378,6 @@ void setupActivity() {
 void forget() {
     elog::add("wifi: saved network forgotten");
     LittleFS.remove(kPath);
-    LittleFS.remove(kNetPath);
-    rtc.ip = 0;
-    rtcSave();
     ssid[0] = pass[0] = 0;
     hidden = false;
     WiFi.disconnect(true);
@@ -411,8 +386,9 @@ void forget() {
 }  // namespace wifi
 
 // Every restart (ours, the page's and the firmware updater's) goes through the SDK's system_restart, wrapped at link
-// time (-Wl,--wrap=system_restart). Leaving the router cleanly first: after an abrupt restart an ASUS router kept the
-// old link and dropped our DHCP requests for minutes, until it changed channel (event log, 2026-11-25).
+// time (-Wl,--wrap=system_restart). Leaving the router cleanly first: after an abrupt restart an ASUS router dropped
+// our traffic for minutes (event log 2026-11-25: updates 0 of 3 rejoined before this, 7 of 9 after; it lowers the
+// failure rate but does not remove it, see kRelinkMs).
 extern "C" void __real_system_restart();
 extern "C" void __wrap_system_restart() {
     if (wifi_station_get_connect_status() != STATION_IDLE) {

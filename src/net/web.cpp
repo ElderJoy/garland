@@ -21,7 +21,7 @@ WebSocketsServer ws(81);
 uint32_t sentVer = 0, sentPeers = 0, lastPush = 0, rebootAt = 0;
 constexpr uint32_t kPushMinMs = 200;      // ≤ 5 state messages per second
 constexpr uint32_t kPushIdleMs = 5000;    // refresh current / countdown now and then
-constexpr size_t kMaxMsg = 1024;
+constexpr size_t kMaxMsg = 2048;         // a set button sends every effect and palette id: 1.1 KB with all on (2026-11-25)
 
 // collects small prints into ~1 KB chunks for a chunked HTTP reply
 class ChunkPrint : public Print {
