@@ -11,8 +11,8 @@ Ids (effect, palette) are stable strings; indexes are never sent.
 | GET | `/api/meta` | `{"fx":[{"id":"stars","name":"Stars","ix":"Density","tags":"2tw cz xm","dix":128,"own":false}],"pal":[{"id":"rgb","name":"RGB","group":"color","c":["ff0000","00ff00",…16 samples]}],"groups":["xmas","warm","cold","color"]}` — `ix` empty = effect ignores intensity; `own` = palette ignored; `dix` = default intensity; `tags` = level, look, sparse, moods (see src/fx/effects.def) |
 | GET | `/api/wifi` | `{"mode":"ap"\|"sta"\|"ap+sta","ssid":"…","hidden":false,"connected":true,"ip":"192.168.1.50","rssi":-61,"apName":"Garland-51BD"}` |
 | GET | `/api/scan` | `{"busy":true}` while scanning (poll every 1 s), then `{"nets":[{"ssid":"Home","rssi":-60,"open":false}]}` — hidden networks are not listed |
-| POST | `/api/wifi` | `{"ssid":"Home","pass":"…","hidden":true}` → `{"ok":true}`; the device then joins; in AP mode the page shows "connecting — open http://<name>.local or check your router" |
-| POST | `/api/retry` | `{}` — join the saved network again now (setup hotspot stays up) |
+| POST | `/api/wifi` | `{"ssid":"Home","pass":"…","hidden":true,"name":"Papa"}` → `{"ok":true}`; saves the name at once, then the network, then restarts 1.5 s later and joins with the hotspot off; if joining fails, the hotspot returns after 20 s with the reason |
+| POST | `/api/retry` | `{}` — try the saved network now: the hotspot goes off for a 15 s trial and returns if joining fails |
 | POST | `/api/reboot` | `{}` |
 | GET | `/api/log` | event log as plain text: Wi-Fi, setup, settings saves, restarts; kept across restarts (`/log.txt` + `/log.1`, ~4 KB each) |
 | DELETE | `/api/log` | clear the event log |
