@@ -376,6 +376,7 @@ bool save(const char* newSsid, const char* newPass, bool isHidden) {
               unsigned(strlen(pass)), unsigned(n));
     // join after a clean restart: no hotspot, no channel conflict, the same path as every boot
     rtc.n = 0;
+    slowLogged = true;   // no join is running until the restart: no '10 s into the join' line
     rtc.ip = 0;   // the fallback address belongs to the old network
     LittleFS.remove(kNetPath);
     rtcSave();

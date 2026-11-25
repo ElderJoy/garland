@@ -33,6 +33,10 @@ uint32_t lastFrame = 0;
 uint32_t seenChanges = 0;
 uint8_t histFx[2] = {0, 0}, histPal[2] = {0, 0};   // [0] = playing, [1] = before
 
+// a scene picked by a person (Next / Prev) is saved; one picked by the rotation is not: a save is a flash write that
+// freezes the animation for 100-300 ms (event log, 2026-11-25) and wears the flash
+bool userScene = false;
+
 void touch(bool persist = true) {
     ++ver;
     if (persist) { dirty = true; dirtyAt = millis(); }
@@ -230,7 +234,8 @@ void loop() {
             histFx[1] = histFx[0]; histPal[1] = histPal[0];
             histFx[0] = sc.fxIndex(); histPal[0] = sc.palIndex();
         }
-        touch();
+        touch(userScene);
+        userScene = false;
         logScene();
     }
 }
@@ -282,9 +287,10 @@ void set(JsonObjectConst in) {
     touch();
 }
 
-void next() { sc.next(); }
+void next() { userScene = true; sc.next(); }
 
 void prev() {
+    userScene = true;
     sc.play(histFx[1], fx::ownPalette(histFx[1]) ? Scene::kNoPal : histPal[1]);
 }
 
