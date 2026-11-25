@@ -869,7 +869,7 @@ $('#join').onclick=()=>{if(!pick)return;
   if(!ssid)return toast(t('typeName'));if(pass&&pass.length<8)return toast(t('pw8'));
   if(name&&name!==S.name&&ws&&ws.readyState===1){ws.send(JSON.stringify({t:'set',name}));S.name=name}
   $('#join').disabled=true;
-  api('/api/wifi',{ssid,pass,hidden:!!pick.hidden}).then(r=>{if(r&&r.ok===false)throw 0;
+  api('/api/wifi',{ssid,pass,hidden:!!pick.hidden,name}).then(r=>{if(r&&r.ok===false)throw 0;
     const n=slug(name||S.name);$('#form').hidden=true;$('#result').hidden=false;
     $('#result').innerHTML=`<b style="color:var(--ok)">${t('connecting',{s:esc(ssid)})}</b><span>${t('joinTxt',{s:esc(ssid),url:'http://'+esc(n)+'.local'})}</span><span class="note">${t('joinFail',{ap:W&&W.apName?'<b>'+esc(W.apName)+'</b>':''})}</span>`;
   }).catch(()=>toast(t('notAccepted'))).then(()=>$('#join').disabled=false)};

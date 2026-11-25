@@ -164,6 +164,12 @@ void begin() {
             sendJson(e, 400);
             return;
         }
+        // the device name rides along: on the setup hotspot the page's WebSocket is often not open yet
+        if (d["name"].is<const char*>() && *d["name"].as<const char*>()) {
+            JsonDocument n;
+            n["name"] = d["name"];
+            app::set(n.as<JsonObjectConst>());
+        }
         sendOk();
     });
     server.on(F("/api/scan"), HTTP_GET, [] {
