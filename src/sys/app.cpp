@@ -309,6 +309,10 @@ void setCustom(uint8_t slot, JsonArrayConst colors) {
     touch();
 }
 
+void flush() {
+    if (dirty) save();
+}
+
 void factoryReset() {
     LittleFS.remove(kCfgPath);
     LittleFS.remove(F("/wifi.json"));

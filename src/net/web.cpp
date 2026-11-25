@@ -203,7 +203,7 @@ void loop() {
     const uint32_t now = millis();
     if ((app::version() != sentVer && now - lastPush >= kPushMinMs) || now - lastPush >= kPushIdleMs) broadcastState();
     if (peers::version() != sentPeers) sendPeers(-1);
-    if (rebootAt && int32_t(now - rebootAt) >= 0) ESP.restart();
+    if (rebootAt && int32_t(now - rebootAt) >= 0) { app::flush(); ESP.restart(); }
 }
 
 }  // namespace web

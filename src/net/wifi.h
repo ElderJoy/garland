@@ -14,6 +14,7 @@ void rename(const char* name);
 void loop();
 
 bool apActive();
+bool restartWanted();               // stuck offline: main loop restarts after saving settings
 bool connected();
 const char* apName();
 IPAddress apIp();

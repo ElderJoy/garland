@@ -57,6 +57,7 @@ bool apOn = false, wasConnected = false, mdnsOn = false, bootCleared = false;
 uint32_t lostSince = 0, apSince = 0, joinedAt = 0, retryAt = 0, joinAt = 0;
 
 uint32_t scanAt = 0, setupAt = 0, offSince = 0;
+bool restartDue = false;
 RtcCount rtc{};
 void rtcSave() { ESP.rtcUserMemoryWrite(kRtcSlot, reinterpret_cast<uint32_t*>(&rtc), sizeof rtc); }
 
@@ -207,15 +208,15 @@ void loop() {
     }
     wasConnected = up;
 
-    if (!*ssid) return;   // setup hotspot only
+    if (!*ssid) { offSince = now; return; }   // setup hotspot only; the offline clock starts when a network is saved
     const bool firstTry = rtc.n == 0 && !joinedAt;   // never joined since a boot that was not itself a stuck-restart
     const uint32_t wait = firstTry ? kFirstMs : kStuckMs << (rtc.n < 4 ? rtc.n - (rtc.n > 0) : 3);
     if (!up && !apTrial && (firstTry || !setupBusy()) && now - offSince > wait) {
         ++rtc.n;
         rtcSave();
         Serial.printf_P(PSTR("[wifi] offline for %u s: restarting (%u)\n"), unsigned((now - offSince) / 1000), unsigned(rtc.n));
-        delay(50);
-        ESP.restart();
+        restartDue = true;   // main loop saves pending settings first
+        return;
     }
     if (apTrial && up) apTrial = false;   // joined: the hotspot stays off
     if (apTrial && now - lostSince > kTrialMs) { apTrial = false; startAp(); }
@@ -229,6 +230,7 @@ void loop() {
 }
 
 bool apActive() { return apOn; }
+bool restartWanted() { return restartDue; }
 bool connected() { return WiFi.status() == WL_CONNECTED; }
 const char* apName() { return ap; }
 IPAddress apIp() { return kApIp; }
@@ -292,6 +294,7 @@ bool save(const char* newSsid, const char* newPass, bool isHidden) {
     f.close();
     joinAt = millis() + 1000;   // let the page get its reply before the radio changes channel
     if (!joinAt) joinAt = 1;
+    offSince = millis();        // a fresh network gets the full first-join window
     return true;
 }
 

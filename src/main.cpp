@@ -34,4 +34,9 @@ void loop() {
         strlcpy(lastName, app::config().name, sizeof lastName);
         wifi::rename(lastName);
     }
+    if (wifi::restartWanted()) {
+        app::flush();
+        delay(50);
+        ESP.restart();
+    }
 }

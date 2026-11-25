@@ -18,6 +18,7 @@ struct Config {
 
 void begin();                     // load settings, start the LEDs and the scene
 void loop();                      // render a frame when due, save settings when idle
+void flush();                     // save pending settings now (before a restart)
 
 const Config& config();
 Scene& scene();
