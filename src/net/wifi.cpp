@@ -16,8 +16,9 @@ constexpr uint32_t kBootStableMs = 10000;    // uptime that counts as "not a qui
 constexpr uint8_t kResetCycles = 3;
 constexpr uint32_t kSetupIdleMs = 180000;   // hotspot counts as "in use" this long after the last page request on it
 constexpr uint32_t kTrialMs = 15000;         // a retry runs with the hotspot off this long, then the hotspot returns
-constexpr uint32_t kStuckMs = 180000;        // offline this long (nobody setting up) → restart; doubles per restart, up to 24 min
-// Seen 2026-11-24 (2 of 2): once papa lost Nemesis, retries without a restart kept failing (reason 2, then 204),
+constexpr uint32_t kFirstMs = 30000;         // not joined 30 s after a boot → one quick restart (seen: the first boot after OTA)
+constexpr uint32_t kStuckMs = 180000;        // then offline this long (nobody setting up) → restart; doubles per restart, up to 24 min
+// Seen 2026-11-24/25 (3 of 3, twice right after OTA): once papa lost Nemesis, retries without a restart kept failing (reason 2, then 204),
 // and a restart joined within 5 s. The restart count survives in RTC memory (not a power cut).
 constexpr uint32_t kRtcSlot = 96, kRtcMagic = 0x6A71F00D;
 struct RtcCount { uint32_t magic, n; };
@@ -77,6 +78,9 @@ void loadCreds() {
 
 // three boots that each die within 10 s → forget Wi-Fi (recovery without a serial cable)
 bool quickPowerCycles() {
+    // only power-ups and the reset pin count; restarts (OTA, reboot, stuck-restart) and crashes never wipe Wi-Fi
+    const uint32_t why = ESP.getResetInfoPtr()->reason;
+    if (why != REASON_DEFAULT_RST && why != REASON_EXT_SYS_RST) return false;
     uint8_t n = 0;
     if (File f = LittleFS.open(kBootPath, "r")) { n = uint8_t(f.read()); f.close(); }
     if (n > kResetCycles) n = 0;
@@ -110,6 +114,7 @@ void stopAp() {
 void join(bool staOnly = false) {
     if (!*ssid) return;
     if (staOnly && apOn) { stopAp(); apTrial = true; }
+    if (!apOn) { WiFi.mode(WIFI_OFF); delay(5); }   // a clean radio state before joining (forum workaround for stuck STA)
     WiFi.mode(apOn ? WIFI_AP_STA : WIFI_STA);
     // no scan match needed: begin() probes for the SSID directly, so hidden networks work
     WiFi.begin(ssid, pass);
@@ -203,7 +208,9 @@ void loop() {
     wasConnected = up;
 
     if (!*ssid) return;   // setup hotspot only
-    if (!up && !apTrial && !setupBusy() && now - offSince > (kStuckMs << (rtc.n < 3 ? rtc.n : 3))) {
+    const bool firstTry = rtc.n == 0 && !joinedAt;   // never joined since a boot that was not itself a stuck-restart
+    const uint32_t wait = firstTry ? kFirstMs : kStuckMs << (rtc.n < 4 ? rtc.n - (rtc.n > 0) : 3);
+    if (!up && !apTrial && (firstTry || !setupBusy()) && now - offSince > wait) {
         ++rtc.n;
         rtcSave();
         Serial.printf_P(PSTR("[wifi] offline for %u s: restarting (%u)\n"), unsigned((now - offSince) / 1000), unsigned(rtc.n));
