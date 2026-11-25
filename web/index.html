@@ -249,9 +249,8 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
     <div class="listrow"><label for="sTheme" data-i="theme">Theme</label><select class="select" id="sTheme"><option value="dark" data-i="dark">Dark</option><option value="light" data-i="light">Light</option><option value="auto" data-i="auto">Like the phone</option></select></div>
     <div class="listrow"><label for="sLang" data-i="lang">Language</label><select class="select langSel" id="sLang"><option value="en">English</option><option value="uk">Українська</option><option value="ru">Русский</option></select></div>
     <div class="listrow"><label for="sName" data-i="name">Name</label><input class="inp" id="sName" maxlength="32" style="width:12em;text-align:left"></div>
+    <div class="listrow"><span>Wi-Fi<small class="v" style="display:block" id="sWifi">…</small></span><button class="ghost sm" id="chWifi" data-i="chWifi">Change Wi-Fi</button></div>
     <div class="listrow"><span data-i="leds">LED count</span><span class="row"><span class="v" id="sLeds"></span><button class="ghost sm" id="openCal" data-i="find">Find</button></span></div>
-    <div class="listrow"><label for="sOrder"><span data-i="cOrder">Colour order</span><small class="note" style="display:block" data-i="cOrderD">Change it if red shows as green</small></label><span class="row"><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select><button class="ghost sm" id="openOrd" data-i="test">Test</button></span></div>
-    <div class="listrow"><label for="sLimit"><span data-i="limit">Power limit, mA</span><small class="note" style="display:block" id="sMa">0 = no limit</small></label><input class="inp" id="sLimit" type="number" min="0" max="20000" step="100" inputmode="numeric"></div>
     <div class="micgrp" id="micGrp">
       <div class="listrow"><span><span data-i="srcTitle">Sound source</span><small class="note" style="display:block" data-i="micUseD">Keep this page open and the screen on</small></span><select class="select" id="sndSrc" data-ia="srcTitle"><option value="" data-i="src_off">Off</option><option value="mic" data-i="src_mic">Microphone</option><option value="tab" data-i="src_tab">Another tab on this PC</option><option value="music" data-i="src_music">Songs picked here</option></select></div>
       <div class="col" id="musicBox" hidden style="gap:6px">
@@ -262,7 +261,8 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
       <div class="miclvl" id="micLvl" hidden><i></i></div>
       <div class="note michelp" id="micHelp" hidden></div>
     </div>
-    <div class="listrow"><span>Wi-Fi<small class="v" style="display:block" id="sWifi">…</small></span><button class="ghost sm" id="chWifi" data-i="chWifi">Change Wi-Fi</button></div>
+    <div class="listrow"><label for="sOrder"><span data-i="cOrder">Colour order</span><small class="note" style="display:block" data-i="cOrderD">Change it if red shows as green</small></label><span class="row"><select class="select" id="sOrder"><option>GRB</option><option>RGB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select><button class="ghost sm" id="openOrd" data-i="test">Test</button></span></div>
+    <div class="listrow"><label for="sLimit"><span data-i="limit">Power limit, mA</span><small class="note" style="display:block" id="sMa">0 = no limit</small></label><input class="inp" id="sLimit" type="number" min="0" max="20000" step="100" inputmode="numeric"></div>
     <div class="listrow"><span data-i="firmware">Firmware</span><span class="v" id="sVer"></span></div>
   </div>
   <div class="two"><button class="ghost" id="reboot" data-i="reboot">Reboot</button><button class="danger" id="factory" data-i="factory">Factory reset</button></div>
