@@ -19,6 +19,7 @@ struct Config {
 void begin();                     // load settings, start the LEDs and the scene
 void loop();                      // render a frame when due, save settings when idle
 void flush();                     // save pending settings now (before a restart)
+uint32_t takeSaveUs();            // how long a settings save took since the last call (0 = none), for stall reports
 
 const Config& config();
 Scene& scene();

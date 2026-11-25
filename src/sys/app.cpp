@@ -26,7 +26,8 @@ constexpr uint32_t kTestMs = 120000;
 uint32_t ver = 1;
 uint32_t dirtyAt = 0;
 bool dirty = false;
-bool wiped = false;      // factory reset done: nothing may be saved before the restart
+bool wiped = false;
+uint32_t saveUs = 0;      // factory reset done: nothing may be saved before the restart
 char savedName[24] = "";
 uint32_t lastFrame = 0;
 uint32_t seenChanges = 0;
@@ -102,6 +103,7 @@ void applyOutput() {
 
 // ---- persistence ----
 void save() {
+    const uint32_t t0 = micros();
     JsonDocument d;
     d["name"] = cfg.name;
     d["leds"] = cfg.leds;
@@ -140,6 +142,7 @@ void save() {
         strlcpy(savedName, cfg.name, sizeof savedName);
     }
     dirty = false;
+    saveUs += micros() - t0;
 }
 
 void load() {
@@ -315,6 +318,12 @@ void setCustom(uint8_t slot, JsonArrayConst colors) {
     }
     sc.setCustom(slot, c);
     touch();
+}
+
+uint32_t takeSaveUs() {
+    const uint32_t v = saveUs;
+    saveUs = 0;
+    return v;
 }
 
 void flush() {

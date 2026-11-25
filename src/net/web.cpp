@@ -64,7 +64,18 @@ void broadcastState() {
     app::stateJson(d);
     String s;
     serializeJson(d, s);
-    ws.broadcastTXT(s);
+    // one page at a time, timed: a send that waits on a slow page freezes the animation (stall report in main.cpp)
+    static uint32_t slowLogAt = 0;
+    for (uint8_t i = 0; i < WEBSOCKETS_SERVER_CLIENT_MAX; ++i) {
+        if (!ws.clientIsConnected(i)) continue;
+        const uint32_t t0 = micros();
+        ws.sendTXT(i, s);
+        const uint32_t us = micros() - t0;
+        if (us > 50000 && millis() - slowLogAt > 10000) {
+            slowLogAt = millis();
+            elog::add("web: state to page %s took %u ms (%u bytes)", ws.remoteIP(i).toString().c_str(), unsigned(us / 1000), unsigned(s.length()));
+        }
+    }
     sentVer = app::version();
     lastPush = millis();
 }
