@@ -1,12 +1,9 @@
 // Woodcock — colour waves that rock like a woodcock walking: half-step forward, half-step back, again,
-// then one full step forward and a short rest ("- -  --"). Four variants for the test build;
-// each adds ideas to the simple one (designs: chat 2026-11-30). The registry holds at most 64
-// effects and this build fills it, so "music" is part of D instead of a fifth variant.
-//   A  rhythm + footfall flash on the full step; the palette shifts one notch per full step
-//   B  A + footprints: a bright dot stays where a wave crest landed and fades over ~3 s
-//   C  A + flock: 2-4 birds along the garland dance the same rhythm, each a little later
-//   D  A + footprints + flock + now and then a stop to look around (a quick small wiggle);
-//      with sound the full step lands on the music beat and the tempo follows it
+// then one full step forward and a short rest ("- -  --"). Picked from the 0.3.0-woodcock.1 test build:
+//   Woodcock   the dance; a flash when the full step lands, the palette shifts one notch per full step,
+//              and each landing crest leaves a footprint that fades over ~3 s
+//   D          the same plus a flock of 2-4 birds a little out of step, a stop now and then to look
+//              around (a quick small wiggle), and with sound the full step lands on the music beat
 // Speed = tempo. Effect = step size (2..12 LEDs).
 #include "fx/fx.h"
 
@@ -169,7 +166,5 @@ void woodcock(Fx& fx, uint8_t opts) {
 
 }  // namespace
 
-void fxWoodcockA(Fx& fx) { woodcock(fx, kAccent); }
-void fxWoodcockB(Fx& fx) { woodcock(fx, kAccent | kPrints); }
-void fxWoodcockC(Fx& fx) { woodcock(fx, kAccent | kFlock); }
+void fxWoodcock(Fx& fx) { woodcock(fx, kAccent | kPrints); }
 void fxWoodcockD(Fx& fx) { woodcock(fx, kAccent | kPrints | kFlock | kSurprise | kMusic); }

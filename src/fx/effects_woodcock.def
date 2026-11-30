@@ -1,5 +1,3 @@
-// Woodcock test build (src/fx/effects/woodcock.cpp): four variants of one dancing-bird (woodcock) effect, to pick one.
-EFFECT(woodcock_a, fxWoodcockA, "Woodcock A Simple@Step size;;3mv fn",            rainbow, 128)
-EFFECT(woodcock_b, fxWoodcockB, "Woodcock B Footprints@Step size;;3mv fn",        rainbow, 128)
-EFFECT(woodcock_c, fxWoodcockC, "Woodcock C Flock@Step size;;3mv fn",             rainbow, 128)
+// Woodcock dance effects (src/fx/effects/woodcock.cpp).
+EFFECT(woodcock,   fxWoodcock,  "Woodcock@Step size;;3mv fn",                       rainbow, 128)
 EFFECT(woodcock_d, fxWoodcockD, "Woodcock D Full@Step size;;3mv fn",              rainbow, 128)
