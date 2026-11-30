@@ -17,3 +17,4 @@
 #include "fx/effects_batch2.def"
 #include "fx/effects_sound.def"
 #include "fx/effects_fun.def"
+#include "fx/effects_woodcock.def"
