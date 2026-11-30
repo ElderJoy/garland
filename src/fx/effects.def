@@ -18,4 +18,3 @@
 #include "fx/effects_sound.def"
 #include "fx/effects_fun.def"
 #include "fx/effects_woodcock.def"
-#include "fx/effects_lakes.def"
