@@ -1,0 +1,6 @@
+// Road (src/fx/effects/road.cpp): the palette spread along the garland, with light and shade "cars"
+// driving over it both ways. Test build: four variants to choose from.
+EFFECT(road,         fxRoad,         "Road@Traffic;;3mv",                party, 128)
+EFFECT(roadlights,   fxRoadLights,   "Road Headlights@Traffic;;3mv",     party, 128)
+EFFECT(roadlanes,    fxRoadLanes,    "Road Two Lanes@Traffic;;3mv",      party, 128)
+EFFECT(roadtraffic,  fxRoadTraffic,  "Road Traffic@Traffic;;3mv fn",     party, 128)
