@@ -604,8 +604,10 @@ const toDev=p=>Math.round(p*2.55),toPct=v=>Math.round(v/2.55),pctFmt=p=>p+'%';
 slider('speed','speed',pctFmt,p=>({t:'set',speed:toDev(p)}));slider('ix','ix',pctFmt,p=>({t:'set',ix:toDev(p)}));
 const ixDef=()=>{const f=fxInfo(S.fx);return f.dix==null?128:f.dix};
 function setPct(id,v,def){const el=$('#'+id);if(v!=null&&!busy(el)){el.value=toPct(v);el._show()}$('#'+id+'D').disabled=v===def}
-$('#speedD').onclick=()=>{send({t:'set',speed:128});S.speed=128;setPct('speed',128,128)};
-$('#ixD').onclick=()=>{const d=ixDef();send({t:'set',ix:d});S.ix=d;setPct('ix',d,d)};
+/* ↺ is a deliberate tap: its slider follows at once, even if it was released a moment ago (busy) */
+const unbusy=id=>{const el=$('#'+id);el._down=false;el._t=0};
+$('#speedD').onclick=()=>{send({t:'set',speed:128});S.speed=128;unbusy('speed');setPct('speed',128,128)};
+$('#ixD').onclick=()=>{const d=ixDef();send({t:'set',ix:d});S.ix=d;unbusy('ix');setPct('ix',d,d)};
 
 /* ---------- palettes / effects helpers ---------- */
 function palInfo(id){

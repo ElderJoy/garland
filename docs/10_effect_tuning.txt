@@ -1,0 +1,68 @@
+Effect tuning — fill in the ranges where each effect looks best, plus how to improve it.
+Values are in % exactly as the page sliders show them (0..100). Speed default is 50% for every effect.
+"Eff now" = current default of the Effect slider. Leave a cell empty (or keep 0 / 100) if the full range is fine.
+Comment: anything — "too fast at max", "flickers", "colours muddy", "make the drops longer", "remove".
+Order = order on the Effects page. Created 2026-11-30 from src/fx/effects_*.def.
+
+#   | Effect (id)                  | Effect slider means      | Eff now  | Spd min  | Spd max  | Eff min   | Eff max   | Comment
+----+------------------------------+--------------------------+----------+----------+----------+-----------+-----------+-----------------------------------------
+1   | Solid (solid)                | —                        | 50%      | 0        | 100      | 0         | 100       |
+2   | Gradient (gradient)          | Stretch                  | 50%      | 0        | 100      | 0         | 100       |
+3   | Start (start)                | Tail                     | 50%      | 0        | 100      | 0         | 100       | own colours
+4   | Glow (glow)                  | Colour change            | 50%      | 0        | 100      | 0         | 100       |
+5   | Pixie Dust (pixiedust)       | Dust width               | 50%      | 0        | 100      | 0         | 100       |
+6   | Sparkr (sparkr)              | Sparks                   | 50%      | 0        | 100      | 0         | 100       |
+7   | Stars (stars)                | Density                  | 50%      | 0        | 100      | 0         | 100       |
+8   | Spread (spread)              | Drops                    | 50%      | 0        | 100      | 0         | 100       |
+9   | Random Cycle (randcyc)       | Colour change            | 50%      | 0        | 100      | 0         | 100       |
+10  | Fly (fly)                    | Flies                    | 50%      | 0        | 100      | 0         | 100       |
+11  | Comets (comets)              | Comets                   | 50%      | 0        | 100      | 0         | 100       |
+12  | Assemble (assemble)          | Pace                     | 50%      | 0        | 100      | 0         | 100       |
+13  | Dolphins (dolphins)          | Dolphins                 | 50%      | 0        | 100      | 0         | 100       |
+14  | Salut (salut)                | Sparks                   | 50%      | 0        | 100      | 0         | 100       |
+15  | Fountain (fountain)          | Fountains                | 50%      | 0        | 100      | 0         | 100       |
+16  | Random Run (randrun)         | Run speed                | 50%      | 0        | 100      | 0         | 100       |
+17  | Long Waves (longwaves)       | Wave length              | 50%      | 0        | 100      | 0         | 100       |
+18  | Short Waves (shortwaves)     | Wave length              | 50%      | 0        | 100      | 0         | 100       |
+19  | Wave Comets (wavecomets)     | Tail length              | 50%      | 0        | 100      | 0         | 100       |
+20  | Cross Waves (crosswaves)     | Wave length              | 50%      | 0        | 100      | 0         | 100       | own colours
+21  | TwinkleFox (twinklefox)      | Density                  | 55%      | 0        | 100      | 0         | 100       |
+22  | Fairy Twinkle (fairytwinkle) | Blink rate               | 50%      | 0        | 100      | 0         | 100       |
+23  | Candle (candle)              | Flicker depth            | 88%      | 0        | 100      | 0         | 100       |
+24  | Tri-colour Chase (tricolor)  | Block size               | 25%      | 0        | 100      | 0         | 100       |
+25  | Railway (railway)            | Smoothness               | 50%      | 0        | 100      | 0         | 100       |
+26  | Colorwaves (colorwaves)      | Hue spread               | 50%      | 0        | 100      | 0         | 100       |
+27  | Pride (pride)                | —                        | 50%      | 0        | 100      | 0         | 100       | own colours
+28  | Meteor (meteor)              | Trail                    | 50%      | 0        | 100      | 0         | 100       |
+29  | Sinelon (sinelon)            | Trail                    | 50%      | 0        | 100      | 0         | 100       |
+30  | Juggle (juggle)              | Trail                    | 50%      | 0        | 100      | 0         | 100       |
+31  | Ripple (ripple)              | Drop rate                | 50%      | 0        | 100      | 0         | 100       |
+32  | Fire 2012 (fire2012)         | Sparking                 | 63%      | 0        | 100      | 0         | 100       |
+33  | Popcorn (popcorn)            | Kernels                  | 50%      | 0        | 100      | 0         | 100       |
+34  | Bouncing Balls (bouncingball | Balls                    | 50%      | 0        | 100      | 0         | 100       |
+35  | Pacifica (pacifica)          | Wave angle               | 51%      | 0        | 100      | 0         | 100       | own colours
+36  | Twinkleup (twinkleup)        | Density                  | 63%      | 0        | 100      | 0         | 100       |
+37  | Twinklecat (twinklecat)      | Density                  | 63%      | 0        | 100      | 0         | 100       |
+38  | Snow Sparkle (snowsparkle)   | Flakes                   | 38%      | 0        | 100      | 0         | 100       |
+39  | Fairy (fairy)                | Flashers                 | 50%      | 0        | 100      | 0         | 100       |
+40  | Noise (noise)                | Zoom                     | 38%      | 0        | 100      | 0         | 100       |
+41  | Plasma (plasma)              | Brightness               | 50%      | 0        | 100      | 0         | 100       |
+42  | Lake (lake)                  | Depth                    | 50%      | 0        | 100      | 0         | 100       |
+43  | Aurora (aurora)              | Waves                    | 50%      | 0        | 100      | 0         | 100       |
+44  | Starburst (starburst)        | Frequency                | 50%      | 0        | 100      | 0         | 100       |
+45  | Fireworks (fireworks)        | Frequency                | 75%      | 0        | 100      | 0         | 100       |
+46  | Drip (drip)                  | Drops                    | 50%      | 0        | 100      | 0         | 100       |
+47  | Heartbeat (heartbeat)        | Fade                     | 50%      | 0        | 100      | 0         | 100       |
+48  | Larson Scanner (larson)      | Fade rate                | 50%      | 0        | 100      | 0         | 100       |
+49  | Dancing Shadows (dancingshad | Spotlights               | 50%      | 0        | 100      | 0         | 100       |
+50  | Halloween Eyes (halloweeneye | Eye time                 | 50%      | 0        | 100      | 0         | 100       |
+51  | VU Meter (vumeter)           | Sensitivity              | 50%      | 0        | 100      | 0         | 100       |
+52  | Spectrum (spectrum)          | Sensitivity              | 50%      | 0        | 100      | 0         | 100       |
+53  | Beat Ripple (beatripple)     | Sensitivity              | 50%      | 0        | 100      | 0         | 100       |
+54  | Bass & Sparkle (basssparkle) | Sensitivity              | 50%      | 0        | 100      | 0         | 100       |
+55  | Curious Eyes (curiouseyes)   | Eyes & moods             | 50%      | 0        | 100      | 0         | 100       |
+56  | Cat & Mouse (catmouse)       | Chases & mice            | 50%      | 0        | 100      | 0         | 100       |
+57  | Inchworm (inchworm)          | Worms & leaves           | 50%      | 0        | 100      | 0         | 100       |
+58  | Squishy Ball (squishyball)   | Balls                    | 50%      | 0        | 100      | 0         | 100       |
+59  | Sleepy Face (sleepyface)     | Peeks                    | 50%      | 0        | 100      | 0         | 100       |
+60  | Shy Eyes & Firefly (shyeyes) | Fireflies                | 25%      | 0        | 100      | 0         | 100       |
