@@ -210,12 +210,12 @@ void test_deterministic() {
 
 // ---- palettes ----
 void test_palette_list_matches_espurna() {
-    // ESPurna garland: getPalColor(k/256) on RGB {FF0000, 00FF00, 0000FF}: k=0 red, k=128 → 1.5 → between G and B
+    // RGB is three solid thirds since 0.3.0: red, green, blue with no blends between them
     Palette p;
     p.load(uint8_t(pal::find("rgb")));
     TEST_ASSERT_EQUAL_HEX32(0xFF0000, p.at(0).code());
-    const Rgb mid = p.at(128);
-    TEST_ASSERT_TRUE(mid.g > 100 && mid.b > 100 && mid.r == 0);
+    TEST_ASSERT_EQUAL_HEX32(0x00FF00, p.at(128).code());
+    TEST_ASSERT_EQUAL_HEX32(0x0000FF, p.at(220).code());
     TEST_ASSERT_EQUAL_UINT8(3, p.cleanCount());
 }
 
@@ -308,7 +308,7 @@ void test_scene_maps_sliders() {
     Scene s;
     s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
     const int fw = fx::find("larson");   // Effect 50..85 %
-    const int ds = fx::find("dancingshadows");   // speed 0..21 %
+    const int ds = fx::find("dancingshadows");   // speed 0..18 %
     TEST_ASSERT_TRUE(fw >= 0 && ds >= 0);
     s.play(uint8_t(fw));
     s.setIntensity(0);
@@ -319,7 +319,7 @@ void test_scene_maps_sliders() {
     s.setSpeed(255);
     s.play(uint8_t(ds));
     TEST_ASSERT_EQUAL_UINT8(255, s.liveSpeed());
-    TEST_ASSERT_EQUAL_UINT8(54, s.effectSpeed());
+    TEST_ASSERT_EQUAL_UINT8(46, s.effectSpeed());
     s.setSpeed(0);
     TEST_ASSERT_EQUAL_UINT8(0, s.effectSpeed());
 }

@@ -2,7 +2,7 @@
 EFFECT(twinkleup,      fxTwinkleup,      "Twinkleup@Density;;2tw cz xm",        c9_new,    143)
 EFFECT(twinklecat,     fxTwinklecat,     "Twinklecat@Density;;2tw xm",       c9_new,    143)
 EFFECT(snowsparkle,    fxSnowSparkle,    "Snow Sparkle@Flakes;;3tw xm",      blue,      68)
-EFFECT(fairy,          fxFairy,          "Fairy@Flashers;;2tw cz xm",           fairy,     128)
+EFFECT(fairy,          fxFairy,          "Fairy@Flashers;;2tw cz xm",           warmwhite, 128)
 EFFECT(noise,          fxNoise,          "Noise@Zoom;;4wv pt",               party,     127)
 EFFECT(plasma,         fxPlasma,         "Plasma@Brightness;;1wv cz pt",        rainbow,   74)
 EFFECT(lake,           fxLake,           "Lake@Depth;;1wv cz",               breeze,    151)
