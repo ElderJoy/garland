@@ -1,0 +1,18 @@
+{
+  "at": 1796067072834,
+  "choice": "edit",
+  "name": "Warm White",
+  "note": "I like this gamma and palette. I'd make it even more contrast. Not totally black or too dark, reasonable more contrast.",
+  "pal": {
+    "items": [
+      "ffd8a8",
+      "ffb46b",
+      "ff9a3a",
+      "9a4a10",
+      "ff9a3a",
+      "ffb46b"
+    ],
+    "kind": "list",
+    "pregamma": false
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "at": 1796067811374,
+  "choice": "edit",
+  "name": "Heat 2",
+  "note": "just make more smooth edge between start and end",
+  "pal": {
+    "items": [
+      "0:000000",
+      "17:330000",
+      "34:660000",
+      "51:990000",
+      "68:cc0000",
+      "85:ff0000",
+      "102:ff3300",
+      "119:ff6600",
+      "136:ff9900",
+      "153:ffcc00",
+      "170:ffff00",
+      "187:ffff33",
+      "204:ffff66",
+      "221:ffff99",
+      "238:ffffcc",
+      "255:ffffff"
+    ],
+    "kind": "grad",
+    "pregamma": true
+  }
+}

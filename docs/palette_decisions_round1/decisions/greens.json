@@ -1,0 +1,20 @@
+{
+  "at": 1796067355238,
+  "choice": "edit",
+  "name": "Greens",
+  "note": "If it is possible to add different greens here?",
+  "pal": {
+    "items": [
+      "d2f7cd",
+      "91f086",
+      "48bf53",
+      "11823b",
+      "008000",
+      "044323",
+      "07281a",
+      "011712"
+    ],
+    "kind": "list",
+    "pregamma": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "at": 1796067547181,
+  "choice": "edit",
+  "name": "Sun",
+  "note": "a bit more contrast would be good",
+  "pal": {
+    "items": [
+      "fff95b",
+      "ffe048",
+      "ffc635",
+      "ffad22",
+      "ff930f",
+      "ff6000",
+      "c83000",
+      "ff930f"
+    ],
+    "kind": "list",
+    "pregamma": false
+  }
+}

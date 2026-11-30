@@ -1,0 +1,17 @@
+{
+  "at": 1796067297176,
+  "choice": "edit",
+  "name": "Ice",
+  "note": "I think slightly more contrast of brightest white and darkest blue would good.",
+  "pal": {
+    "items": [
+      "090c30",
+      "101552",
+      "212980",
+      "5080c0",
+      "ffffff"
+    ],
+    "kind": "list",
+    "pregamma": true
+  }
+}

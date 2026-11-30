@@ -1,0 +1,19 @@
+{
+  "at": 1796067314887,
+  "choice": "edit",
+  "name": "Icefire",
+  "note": "just make less smooth edge between start and end",
+  "pal": {
+    "items": [
+      "0:000000",
+      "59:00092d",
+      "119:0026ff",
+      "149:0364ff",
+      "180:17c7ff",
+      "217:64ebff",
+      "255:ffffff"
+    ],
+    "kind": "grad",
+    "pregamma": true
+  }
+}

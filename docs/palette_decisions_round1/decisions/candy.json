@@ -1,0 +1,18 @@
+{
+  "at": 1796067507869,
+  "choice": "edit",
+  "name": "Candy",
+  "note": "your implementation make it less colored. Can we just make more smooth transaction between start and end? that's it",
+  "pal": {
+    "items": [
+      "ff2d55",
+      "ffffff",
+      "3dffb0",
+      "fff27a",
+      "ff7ac8",
+      "ffffff"
+    ],
+    "kind": "list",
+    "pregamma": false
+  }
+}
