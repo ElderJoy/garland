@@ -24,7 +24,7 @@ struct Fx {
     uint16_t n = 0;
     uint32_t now = 0;           // effect clock, ms, already scaled by the speed slider
     uint16_t dt = 0;            // effect clock delta since previous frame (capped at 100)
-    uint8_t speed = 128;        // raw slider values, 0..255, for effects that want them
+    uint8_t speed = 128;        // 0..255: the slider mapped onto the effect's range (effects_tune.def)
     uint8_t intensity = 128;
     const Palette* pal = nullptr;
     Rng* rng = nullptr;
@@ -69,8 +69,11 @@ struct EffectDef {
     const char* meta;        // PROGMEM
     EffectFn fn;
     const char* defPal;      // PROGMEM palette id used when the page says "effect default"
-    uint8_t defIntensity;
+    uint8_t defIntensity;    // slider value (before the range mapping)
 };
+
+// The part of the raw 0..255 speed / intensity where an effect looks good (effects_tune.def).
+struct EffectTune { uint8_t sLo, sHi, iLo, iHi; };
 
 namespace fx {
 uint8_t count();
@@ -78,6 +81,10 @@ EffectDef def(uint8_t index);
 int find(const char* id);
 void name(uint8_t index, char* out, size_t size);   // the part of meta before '@'
 bool ownPalette(uint8_t index);
+EffectTune tune(uint8_t index);                     // full range 0..255 if the effect has no line
+bool hasTune(uint8_t index);
+uint8_t mapSpeed(uint8_t index, uint8_t slider);    // slider 0..255 → what the effect gets
+uint8_t mapIntensity(uint8_t index, uint8_t slider);
 }  // namespace fx
 
 // Declarations of every effect function (generated from the registry).

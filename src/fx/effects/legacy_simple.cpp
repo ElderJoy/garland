@@ -352,11 +352,11 @@ void fxLegacyFly(Fx& fx) {
 
 // ---------------------------------------------------------------- Assemble (anim_assemble.h)
 // A palette gradient assembles LED by LED in random order, glows, then disassembles.
-// Intensity: pace (LEDs per step; 1 per step up to 127 LEDs at 128).
+// Intensity: pace (0.2x .. 1.8x; at 128 one LED per step up to 127 LEDs, more on longer strips).
 // Fixes: uint16 permutation (works above 256 LEDs); state fully reset on start; long strips
 // place several LEDs per step so a cycle fits the scene; sets busy until the cycle ends.
 void fxLegacyAssemble(Fx& fx) {
-    struct S { Glow g; uint8_t phase; uint16_t pos; };
+    struct S { Glow g; uint8_t phase; uint16_t pos; uint16_t acc; };
     S* s = fx.alloc<S>();
     const uint16_t n = fx.n;
     uint16_t* seq = fx.alloc<uint16_t>(n);
@@ -376,13 +376,17 @@ void fxLegacyAssemble(Fx& fx) {
         s->phase = 0;
         s->pos = 0;
     }
-    uint32_t per = byIx(1u + n / 128u, fx.intensity);
-    if (per < 1) per = 1;
-    const uint32_t glowSteps = uint32_t(n / 2) / per;
+    // pace in Q8 LEDs per step, so it also works below one LED per step (short strips)
+    const uint32_t perQ8 = (256u + n * 2u) * (32u + fx.intensity) / 160u;
+    const uint32_t per = perQ8 >> 8 ? perQ8 >> 8 : 1;
+    const uint32_t glowSteps = uint32_t(n) * 128u / perQ8;
     for (uint16_t k = fx.steps(kStepMs * 2); k--;) {
+        s->acc = uint16_t(s->acc + perQ8);
+        const uint32_t now = s->acc >> 8;   // LEDs to place this step (0 while slow)
+        s->acc &= 0xFF;
         if (s->phase == 0) {
             if (s->pos < n) {
-                for (uint32_t c = 0; c < per && s->pos < n; ++c, ++s->pos) fx.px[seq[s->pos]] = tgt[seq[s->pos]];
+                for (uint32_t c = 0; c < now && s->pos < n; ++c, ++s->pos) fx.px[seq[s->pos]] = tgt[seq[s->pos]];
             } else {
                 s->pos = 0;
                 s->phase = 1;
@@ -398,7 +402,7 @@ void fxLegacyAssemble(Fx& fx) {
             }
         } else {
             if (s->pos < n) {
-                for (uint32_t c = 0; c < per && s->pos < n; ++c, ++s->pos) fx.px[seq[s->pos]] = Rgb();
+                for (uint32_t c = 0; c < now && s->pos < n; ++c, ++s->pos) fx.px[seq[s->pos]] = Rgb();
             } else {
                 s->pos = 0;
                 s->phase = 0;

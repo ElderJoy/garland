@@ -2,6 +2,7 @@
 //
 //   EFFECT(id, function, "Name@<intensity label>;<flags>;<tags>", default_palette_id, default_intensity)
 //
+// default_intensity is a slider value: effects_tune.def maps both sliders onto each effect's good range.
 // id is stored in settings: never rename one. Flags: p = own colours (palette ignored),
 // r = sets fx.busy mid-cycle.
 // Tags (the page sorts, filters and builds one-tap sets from them), space separated:

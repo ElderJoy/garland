@@ -50,6 +50,26 @@ static const EffectDef kEffects[] PROGMEM = {
 
 static_assert(sizeof(kEffects) / sizeof(kEffects[0]) <= 64, "effect rotation mask is 64 bits");
 
+// effect index by id, so a TUNE line naming an unknown effect fails to compile
+#define EFFECT(id, fn, meta, pal, ix) FXI_##id,
+enum : uint8_t {
+#include "fx/effects.def"
+};
+#undef EFFECT
+
+struct TuneRow { uint8_t fx; EffectTune t; };
+#define P8(pct) uint8_t(((pct) * 255 + 50) / 100)
+#define TUNE(id, sLo, sHi, iLo, iHi) {FXI_##id, {P8(sLo), P8(sHi), P8(iLo), P8(iHi)}},
+static const TuneRow kTune[] PROGMEM = {
+#include "fx/effects_tune.def"
+};
+#undef TUNE
+#undef P8
+
+static uint8_t lerp255(uint8_t lo, uint8_t hi, uint8_t v) {
+    return uint8_t(lo + (uint32_t(hi - lo) * v + 127) / 255);
+}
+
 namespace fx {
 uint8_t count() { return uint8_t(sizeof(kEffects) / sizeof(kEffects[0])); }
 
@@ -89,4 +109,22 @@ bool ownPalette(uint8_t index) {
         else if (inFlags && c == 'p') return true;
     }
 }
+
+static int tuneRow(uint8_t index) {
+    for (size_t k = 0; k < sizeof(kTune) / sizeof(kTune[0]); ++k)
+        if (pgm_read_byte(&kTune[k].fx) == index) return int(k);
+    return -1;
+}
+
+bool hasTune(uint8_t index) { return tuneRow(index) >= 0; }
+
+EffectTune tune(uint8_t index) {
+    EffectTune t{0, 255, 0, 255};
+    const int k = tuneRow(index);
+    if (k >= 0) memcpy_P(&t, &kTune[k].t, sizeof(t));
+    return t;
+}
+
+uint8_t mapSpeed(uint8_t index, uint8_t slider) { const EffectTune t = tune(index); return lerp255(t.sLo, t.sHi, slider); }
+uint8_t mapIntensity(uint8_t index, uint8_t slider) { const EffectTune t = tune(index); return lerp255(t.iLo, t.iHi, slider); }
 }  // namespace fx

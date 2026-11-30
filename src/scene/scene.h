@@ -57,6 +57,8 @@ public:
     uint8_t intensity() const { return _ix[_fx]; }     // the saved value of the current effect
     uint8_t liveSpeed() const { return _speedLive; }   // what plays now (random while shuffled)
     uint8_t liveIntensity() const { return _ixLive; }
+    uint8_t effectSpeed() const { return _fx_.speed; }          // after the range mapping
+    uint8_t effectIntensity() const { return _fx_.intensity; }
     bool shuffle() const { return _shuffle; }
     uint8_t intensityOf(uint8_t fx) const { return _ix[fx]; }
     void setIntensityOf(uint8_t fx, uint8_t v) { if (fx < 64) _ix[fx] = v; }

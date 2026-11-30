@@ -45,7 +45,8 @@ static void buildUngamma(uint8_t* lut) {        // FastLED originals are authore
 
 static uint8_t avgLight(const Rgb& c) { return uint8_t(scale8(c.r, 85) + scale8(c.g, 85) + scale8(c.b, 85)); }
 
-// Own colours (ocean palettes); intensity = wave angle (130 → the original 250 per LED).
+// Own colours (ocean palettes); intensity = wave size: scales every layer's spatial frequency
+// 3x (0, short choppy waves) .. 0.6x (255, long swells); 128 = the original.
 void fxPacifica(Fx& fx) {
     uint8_t* ug = fx.alloc<uint8_t>(256);
     if (!ug) { m8::fill(fx.px, fx.n, fx.color(0)); return; }
@@ -68,7 +69,9 @@ void fxPacifica(Fx& fx) {
         {kPal3, s3, uint16_t(0 - beat16(503, t)), uint16_t((6 * 256 >> 1) + 20),                             beatsin8(9, 10, 38, t)},
         {kPal3, s4, beat16(601, t),               uint16_t((5 * 256 >> 1) + 20),                             beatsin8(8, 10, 28, t)},
     };
-    const uint16_t angleStep = uint16_t(120 + fx.intensity);
+    const uint16_t angleStep = 250;
+    const uint32_t sizeQ8 = 192u * 256u / (64u + fx.intensity);   // 128 → 256 = 1x
+    for (Layer& l : L) l.scaleHalf = uint16_t(l.scaleHalf * sizeQ8 >> 8);
     const uint8_t baseThreshold = beatsin8(9, 55, 65, t);
     uint8_t wave = beat8(7, t);
 

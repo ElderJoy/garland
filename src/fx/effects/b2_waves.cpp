@@ -62,9 +62,11 @@ void auroraInit(Fx& fx, AuroraWave& w) {
     const uint16_t n = fx.n;
     w.ttl = uint16_t(fx.rng->range(500, 1501));
     w.color = fx.color(fx.rng->u8());
+    const uint8_t top = w.color.r > w.color.g ? (w.color.r > w.color.b ? w.color.r : w.color.b) : (w.color.g > w.color.b ? w.color.g : w.color.b);
+    if (top) w.color = Rgb(uint8_t(w.color.r * 255u / top), uint8_t(w.color.g * 255u / top), uint8_t(w.color.b * 255u / top));   // full brightness: dark palette entries made it 1-4 % bright
     w.alpha = uint8_t(fx.rng->range(60, 101) * 255 / 100);
     w.age = 0;
-    w.width = uint16_t(fx.rng->range(n / 20, n / 6));
+    w.width = uint16_t(fx.rng->range(n / 12, n / 5));   // wider than WLED's n/20..n/6: short strips looked empty
     if (!w.width) w.width = 1;
     w.inv = uint16_t(w.width == 1 ? 65535u : 65536u / w.width);
     w.center = int32_t(fx.rnd(101) * n * 256u / 100u);

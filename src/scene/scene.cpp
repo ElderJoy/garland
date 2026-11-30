@@ -75,6 +75,8 @@ void Scene::setSpeed(uint8_t s) {
 
 void Scene::useSpeed(uint8_t s) {
     _speedLive = s;
+    s = fx::mapSpeed(_fx, s);     // the slider covers only the effect's good range
+    _fx_.speed = s;
     // 0 → 0.25x, 128 → ~1x, 255 → 4x (exponential, Q8)
     _speedQ8 = uint16_t(64.0f * powf(2.0f, 4.0f * s / 255.0f) + 0.5f);
 }
@@ -82,7 +84,7 @@ void Scene::useSpeed(uint8_t s) {
 void Scene::setIntensity(uint8_t ix) {
     _ix[_fx] = ix;
     _ixLive = ix;
-    _fx_.intensity = ix;
+    _fx_.intensity = fx::mapIntensity(_fx, ix);
 }
 
 void Scene::setShuffle(bool on) {
@@ -91,7 +93,7 @@ void Scene::setShuffle(bool on) {
     if (on) return;               // the next effect gets random values
     useSpeed(_speed);             // off: the saved values come back at once
     _ixLive = _ix[_fx];
-    _fx_.intensity = _ixLive;
+    _fx_.intensity = fx::mapIntensity(_fx, _ixLive);
     ++_changes;
 }
 
@@ -121,9 +123,10 @@ void Scene::restart(bool crossfade) {
     } else if (!_shuffle) {       // shuffled: a palette change keeps the random values
         useSpeed(_speed);
         _ixLive = _ix[_fx];
+    } else {
+        useSpeed(_speedLive);     // re-map for this effect (play() may have changed it)
     }
-    _fx_.intensity = _ixLive;
-    _fx_.speed = _speedLive;
+    _fx_.intensity = fx::mapIntensity(_fx, _ixLive);
     _started = true;
     ++_changes;
 }
@@ -204,7 +207,6 @@ void Scene::render(uint32_t nowMs) {
     if (inc > 100) inc = 100;
     _fx_.dt = uint16_t(inc);
     _fx_.now += inc;
-    _fx_.speed = _speedLive;
 
     if (_fading && nowMs - _fadeStart >= FADE_MS) _fading = false;
 

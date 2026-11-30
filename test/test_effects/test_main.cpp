@@ -293,6 +293,37 @@ void test_scene_speed_curve() {
     TEST_PASS();
 }
 
+// every effect has a range line, and each range is a real range
+void test_tune_every_effect() {
+    for (uint8_t e = 0; e < fx::count(); ++e) {
+        char m[64];
+        snprintf(m, sizeof m, "%s has no TUNE line or an empty range", fx::def(e).id);
+        const EffectTune t = fx::tune(e);
+        TEST_ASSERT_TRUE_MESSAGE(fx::hasTune(e) && t.sLo < t.sHi && t.iLo < t.iHi, m);
+    }
+}
+
+// the effect sees the slider mapped onto its range; the UI keeps the slider value
+void test_scene_maps_sliders() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    const int fw = fx::find("fireworks");   // Effect 85..100 %
+    const int ds = fx::find("dancingshadows");   // speed 0..30 %
+    TEST_ASSERT_TRUE(fw >= 0 && ds >= 0);
+    s.play(uint8_t(fw));
+    s.setIntensity(0);
+    TEST_ASSERT_EQUAL_UINT8(0, s.liveIntensity());
+    TEST_ASSERT_EQUAL_UINT8(217, s.effectIntensity());
+    s.setIntensity(255);
+    TEST_ASSERT_EQUAL_UINT8(255, s.effectIntensity());
+    s.setSpeed(255);
+    s.play(uint8_t(ds));
+    TEST_ASSERT_EQUAL_UINT8(255, s.liveSpeed());
+    TEST_ASSERT_EQUAL_UINT8(77, s.effectSpeed());
+    s.setSpeed(0);
+    TEST_ASSERT_EQUAL_UINT8(0, s.effectSpeed());
+}
+
 // shuffle: new effects get random 10 %-step values, the saved ones stay and come back when off
 void test_scene_shuffle_keeps_saved_values() {
     Scene s;
@@ -342,5 +373,7 @@ int main(int, char**) {
     RUN_TEST(test_scene_calibration_pattern);
     RUN_TEST(test_scene_speed_curve);
     RUN_TEST(test_scene_shuffle_keeps_saved_values);
+    RUN_TEST(test_tune_every_effect);
+    RUN_TEST(test_scene_maps_sliders);
     return UNITY_END();
 }
