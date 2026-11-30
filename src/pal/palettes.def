@@ -1,75 +1,74 @@
-// THE palette table. One line per palette; order = order on the web page.
+// THE palette table. One line per palette; order = order on the web page (within each group).
 //
 //   PAL_LIST(id, "Name", group, flags, 0xRRGGBB, ...)      colours blended cyclically (last → first)
 //   PAL_GRAD(id, "Name", group, flags, idx,r,g,b, ...)      gradient stops, idx 0..255, first 0, last 255
 //
-// group: G_XMAS, G_WARM, G_COLD, G_COLOR
+// group: G_XMAS, G_WARM, G_COLD, G_GREEN, G_COLOR
 // flags: F_BRIGHT   palette has no dark colours (some effects pick other contrast rules)
 //        F_PREGAMMA data was authored for output without a gamma curve (FastLED / WLED);
 //                   it is linearised once when loaded, so it looks as its author intended
 //
-// The ids are stored in settings; never rename one.
+// The ids are stored in settings; never rename one (the "fairy" id is shown as "Gold").
+//
+// Set chosen with Dmitry on 2026-11-27 in docs/08_palette_preview.html (tools/palette_preview.py), revised on 2026-11-30;
+// his own recolouring from the first review is kept in tools/palettes_mine.def.
+// Sources: ESPurna garland (rgb, rainbow, party, heat, fire, blue, sun, lime, greens, pastel, summer, autumn, gaang);
+// FastLED TwinkleFox example, MIT (rgw, candycane, ice, fairy); FastLED built-ins, MIT (heat2, rainbow_stripe);
+// WLED v0.14.4 wled00/palettes.h, MIT (all PAL_GRAD others); carousel is Dmitry's own custom palette (2026-11-30).
+// Many were recoloured in those reviews.
 
-// ---- the 14 palettes of the ESPurna garland, verbatim (garland.cpp:106-147) ----
-PAL_LIST(rgb,      "RGB",      G_COLOR, F_BRIGHT, 0xFF0000, 0x00FF00, 0x0000FF)
-PAL_LIST(rainbow,  "Rainbow",  G_COLOR, F_BRIGHT, 0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0x5500AB)
-PAL_LIST(party,    "Party",    G_COLOR, 0,        0x5500AB, 0x84007C, 0xB5004B, 0xE5001B, 0xE81700, 0xB84700, 0xAB7700, 0xABAB00,
-                                                  0xAB5500, 0xDD2200, 0xF2000E, 0xC2003E, 0x8F0071, 0x5F00A1, 0x2F00D0, 0x0007F9)
-PAL_LIST(heat,     "Heat",     G_WARM,  0,        0x700070, 0xFF0000, 0xFFFF00, 0xFFFFCC)
-PAL_LIST(fire,     "Fire",     G_WARM,  0,        0x300000, 0x440000, 0x880000, 0xFF0000, 0xFF6600, 0xFFCC00)
-PAL_LIST(blue,     "Blue",     G_COLD,  F_BRIGHT, 0xFFFFFF, 0x0000FF, 0x00FFFF)
-PAL_LIST(sun,      "Sun",      G_WARM,  F_BRIGHT, 0xFFF95B, 0xFFE048, 0xFFC635, 0xFFAD22, 0xFF930F)
-PAL_LIST(lime,     "Lime",     G_COLOR, F_BRIGHT, 0x51F000, 0x6FFF00, 0x96FF00, 0xC9FF00, 0xF0FF00)
-PAL_LIST(greens,   "Greens",   G_COLOR, 0,        0xE5F2E5, 0x91F086, 0x48BF53, 0x11823B, 0x008000, 0x004D25, 0x18392B, 0x02231C)
-PAL_LIST(pastel,   "Pastel",   G_COLOR, F_BRIGHT, 0x75AA68, 0x5960AE, 0xE4BE6C, 0xCA5959, 0x8366AC)
-PAL_LIST(summer,   "Summer",   G_COLOR, F_BRIGHT, 0xB81616, 0xF13057, 0xF68118, 0xF2AB1E, 0xF9CA00, 0xAEF133, 0x19EE9F, 0x0EA7B5, 0x0C457D)
-PAL_LIST(autumn,   "Autumn",   G_WARM,  0,        0x8B1509, 0xCE7612, 0x11805D, 0x801138, 0x32154B, 0x724C04)
-PAL_LIST(winter,   "Winter",   G_COLD,  F_BRIGHT, 0xCA9EB8, 0xFEEACF, 0xE0ECF2, 0x89E1C9, 0x72C3C5, 0x92C1FF, 0x3E6589, 0x052542)
-PAL_LIST(gaang,    "Gaang",    G_COLOR, F_BRIGHT, 0xE7A532, 0x46A8CA, 0xAF7440, 0xB4D29D, 0x9F5B72, 0x585C82)
-
-// ---- Christmas: FastLED TwinkleFox example (MIT) ----
-PAL_LIST(retro_c9, "Retro C9", G_XMAS, F_PREGAMMA, 0xB80400, 0x902C02, 0xB80400, 0x902C02, 0x902C02, 0xB80400, 0x902C02, 0xB80400,
-                                                   0x046002, 0x046002, 0x046002, 0x046002, 0x070758, 0x070758, 0x070758, 0x606820)
-PAL_LIST(rgw,      "Red Green White", G_XMAS, F_PREGAMMA, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000,
-                                                   0xFF0000, 0xFF0000, 0x808080, 0x808080, 0x008000, 0x008000, 0x008000, 0x008000)
-PAL_LIST(holly,    "Holly",    G_XMAS, F_PREGAMMA, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C,
-                                                   0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0x00580C, 0xB00402)
-PAL_LIST(candycane,"Candy Cane", G_XMAS, F_PREGAMMA, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0x808080, 0x808080, 0x808080, 0x808080,
-                                                   0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0x808080, 0x808080, 0x808080, 0x808080)
-PAL_LIST(fairy,    "Fairy Light", G_XMAS, F_PREGAMMA | F_BRIGHT, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0x7F7216, 0x7F7216, 0xFFE42D, 0xFFE42D,
-                                                   0x3F390B, 0x3F390B, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D)
-PAL_LIST(snow,     "Snow",     G_XMAS, F_PREGAMMA, 0x304048, 0x304048, 0x304048, 0x304048, 0x304048, 0x304048, 0x304048, 0x304048,
-                                                   0x304048, 0x304048, 0x304048, 0x304048, 0x304048, 0x304048, 0x304048, 0xE0F0FF)
-PAL_LIST(ice,      "Ice",      G_COLD, F_PREGAMMA, 0x0C1040, 0x0C1040, 0x0C1040, 0x0C1040, 0x0C1040, 0x0C1040, 0x0C1040, 0x0C1040,
-                                                   0x0C1040, 0x0C1040, 0x0C1040, 0x0C1040, 0x182080, 0x182080, 0x182080, 0x5080C0)
-PAL_LIST(bluewhite,"Blue White", G_XMAS, F_PREGAMMA, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF,
-                                                   0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x808080, 0x808080, 0x808080)
-
-// ---- Christmas: WLED v0.14.4 gradients (MIT, wled00/palettes.h) ----
-PAL_GRAD(jul,      "Jul",      G_XMAS, F_PREGAMMA, 0,194,1,1, 94,1,29,18, 132,57,131,28, 255,113,1,1)
-PAL_GRAD(c9_new,   "C9",       G_XMAS, F_PREGAMMA, 0,255,5,0, 60,255,5,0, 60,196,57,2, 120,196,57,2, 120,6,126,2, 180,6,126,2, 180,4,30,114, 255,4,30,114)
-PAL_GRAD(candy,    "Candy",    G_XMAS, F_PREGAMMA, 0,229,227,1, 15,227,101,3, 142,40,1,80, 198,17,1,79, 255,0,0,45)
+// ---- Christmas ----
+PAL_LIST(rgw, "Red Green White", G_XMAS, F_PREGAMMA, 0x00FF00, 0x808080, 0xFF0000)
+PAL_LIST(candycane, "Candy Cane", G_XMAS, F_PREGAMMA, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0x808080, 0x808080, 0x808080, 0x808080,
+                                                      0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0x808080, 0x808080, 0x808080, 0x808080)
+PAL_GRAD(c9_new, "C9", G_XMAS, F_PREGAMMA, 0,255,5,0, 60,255,5,0, 60,196,57,2, 120,196,57,2, 120,6,126,2, 180,6,126,2, 180,4,30,114,
+                                           255,4,30,114)
+PAL_GRAD(jul, "Jul", G_XMAS, F_PREGAMMA, 0,194,1,1, 94,1,29,18, 132,57,131,28, 255,113,1,1)
+PAL_GRAD(candy, "Candy", G_XMAS, F_PREGAMMA, 0,229,227,1, 15,227,101,3, 142,40,1,80, 198,17,1,79, 255,0,0,45)
+PAL_LIST(fairy, "Gold", G_XMAS, F_PREGAMMA | F_BRIGHT, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0x7F7216, 0x7F7216, 0xFFE42D, 0xFFE42D,
+                                                       0x3F390B, 0x3F390B, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D, 0xFFE42D)
 
 // ---- warm ----
-PAL_GRAD(lava,     "Lava",     G_WARM, F_PREGAMMA, 0,0,0,0, 46,18,0,0, 96,113,0,0, 108,142,3,1, 119,175,17,1, 146,213,44,2, 174,255,82,4,
-                                                   188,255,115,4, 202,255,156,4, 218,255,203,4, 234,255,255,4, 244,255,255,71, 255,255,255,255)
-PAL_GRAD(heat2,    "Heat 2",   G_WARM, F_PREGAMMA, 0,0x00,0x00,0x00, 17,0x33,0x00,0x00, 34,0x66,0x00,0x00, 51,0x99,0x00,0x00, 68,0xCC,0x00,0x00,
-                                                   85,0xFF,0x00,0x00, 102,0xFF,0x33,0x00, 119,0xFF,0x66,0x00, 136,0xFF,0x99,0x00, 153,0xFF,0xCC,0x00,
-                                                   170,0xFF,0xFF,0x00, 187,0xFF,0xFF,0x33, 204,0xFF,0xFF,0x66, 221,0xFF,0xFF,0x99, 238,0xFF,0xFF,0xCC, 255,0xFF,0xFF,0xFF)
-PAL_GRAD(red_tide, "Red Tide", G_WARM, F_PREGAMMA, 0,247,5,0, 28,255,67,1, 43,234,88,11, 58,234,176,51, 84,229,28,1, 114,113,12,1,
-                                                   140,255,225,44, 168,113,12,1, 196,244,209,88, 216,255,28,1, 255,53,1,1)
-PAL_GRAD(orangery, "Orangery", G_WARM, F_PREGAMMA, 0,255,95,23, 30,255,82,0, 60,223,13,8, 90,144,44,2, 120,255,110,17, 150,255,69,0,
-                                                   180,158,13,11, 210,241,82,17, 255,213,37,4)
+PAL_LIST(fire, "Fire", G_WARM, 0, 0x300000, 0x440000, 0x880000, 0xFF0000, 0xFF6600, 0xFFCC00)
+PAL_GRAD(heat2, "Heat 2", G_WARM, F_PREGAMMA, 0,0,0,0, 17,51,0,0, 34,102,0,0, 51,153,0,0, 68,204,0,0, 85,255,0,0, 102,255,51,0,
+                                              119,255,102,0, 136,255,153,0, 153,255,204,0, 170,255,255,0, 187,255,255,51, 204,255,255,102, 221,255,255,153,
+                                              238,255,255,204, 255,255,255,255)
+PAL_LIST(heat, "Heat", G_WARM, 0, 0x700070, 0xFF0000, 0xFFFF00, 0xFFFFCC)
+PAL_GRAD(yelblu_hot, "Yelblu Hot", G_WARM, F_PREGAMMA, 0,13,0,38, 58,13,0,38, 122,132,0,114, 158,255,13,0, 183,255,64,0, 219,255,132,0, 255,251,255,0)
+PAL_GRAD(sunset, "Sunset", G_WARM, F_PREGAMMA, 0,120,0,0, 22,179,22,0, 51,255,104,0, 85,167,22,18, 135,100,0,103, 198,16,0,130, 255,0,0,160)
+PAL_LIST(sun, "Sun", G_WARM, F_BRIGHT, 0xFFF95B, 0xFFE048, 0xFFC635, 0xFFAD22, 0xFF930F, 0xFF6000)
+PAL_LIST(autumn, "Autumn", G_WARM, 0, 0x8B1509, 0xCE7612, 0x168260, 0x801138, 0x320F52, 0x7A5000)
 
-// ---- cold / night ----
-PAL_GRAD(icefire,  "Icefire",  G_COLD, F_PREGAMMA, 0,0,0,0, 59,0,9,45, 119,0,38,255, 149,3,100,255, 180,23,199,255, 217,100,235,255, 255,255,255,255)
-PAL_GRAD(aurora,   "Aurora",   G_COLD, F_PREGAMMA, 0,1,5,45, 64,0,200,23, 128,0,255,0, 170,0,243,45, 200,0,135,7, 255,1,5,45)
-PAL_GRAD(semi_blue,"Semi Blue",G_COLD, F_PREGAMMA, 0,0,0,0, 12,1,1,3, 53,8,1,22, 80,4,6,89, 119,2,25,216, 145,7,10,99, 186,15,2,31, 233,2,1,5, 255,0,0,0)
-PAL_GRAD(april_night, "April Night", G_COLD, F_PREGAMMA, 0,1,5,45, 10,1,5,45, 25,5,169,175, 40,1,5,45, 61,1,5,45, 76,45,175,31, 91,1,5,45,
-                                                   112,1,5,45, 127,249,150,5, 143,1,5,45, 162,1,5,45, 178,255,92,0, 193,1,5,45, 214,1,5,45,
-                                                   229,223,45,72, 244,1,5,45, 255,1,5,45)
-PAL_GRAD(breeze,   "Breeze",   G_COLD, F_PREGAMMA, 0,1,6,7, 89,1,99,111, 153,144,209,255, 255,0,73,82)
+// ---- cold ----
+PAL_LIST(ice, "Ice", G_COLD, F_PREGAMMA, 0x090C30, 0x101552, 0x212980, 0x5080C0, 0xFFFFFF)
+PAL_LIST(blue, "Blue", G_COLD, F_BRIGHT, 0xFFFFFF, 0x0000FF, 0x00FFFF)
+PAL_GRAD(icefire, "Icefire", G_COLD, F_PREGAMMA, 0,0,0,0, 59,0,9,45, 119,0,38,255, 149,3,100,255, 180,23,199,255, 217,100,235,255, 255,255,255,255)
+PAL_GRAD(breeze, "Breeze", G_COLD, F_PREGAMMA, 0,1,6,7, 89,1,99,111, 153,144,209,255, 255,0,73,82)
+PAL_GRAD(fairy_reaf, "Fairy Reaf", G_COLD, F_PREGAMMA, 0,184,1,128, 160,1,193,182, 219,153,227,190, 255,255,255,255)
+PAL_GRAD(april_night, "April Night", G_COLD, F_PREGAMMA, 0,1,5,45, 25,5,169,175, 61,1,5,45, 76,45,175,31, 112,1,5,45, 127,249,150,5, 162,1,5,45,
+                                                         178,255,92,0, 214,1,5,45, 229,223,45,72, 255,1,5,45)
 
-// ---- colourful extras (FastLED built-ins, MIT) ----
+// ---- green ----
+PAL_LIST(greens, "Greens", G_GREEN, 0, 0xD2F7CD, 0x91F086, 0x48BF53, 0x11823B, 0x008000, 0x044323, 0x07281A, 0x011712)
+PAL_LIST(lime, "Lime", G_GREEN, 0, 0x002600, 0x68F000, 0xCCFF00, 0xF0FF00, 0xFFFF36, 0xFFD500)
+
+// ---- colourful ----
+PAL_LIST(rgb, "RGB", G_COLOR, F_BRIGHT, 0xFF0000, 0x00FF00, 0x0000FF)
+PAL_LIST(rainbow, "Rainbow", G_COLOR, F_BRIGHT, 0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0x5500AB)
 PAL_LIST(rainbow_stripe, "Rainbow Stripe", G_COLOR, F_PREGAMMA, 0xFF0000, 0x000000, 0xAB5500, 0x000000, 0xABAB00, 0x000000, 0x00FF00, 0x000000,
-                                                   0x00AB55, 0x000000, 0x0000FF, 0x000000, 0x5500AB, 0x000000, 0xAB0055, 0x000000)
+                                                                0x00AB55, 0x000000, 0x0000FF, 0x000000, 0x5500AB, 0x000000, 0xAB0055, 0x000000)
+PAL_GRAD(temperature, "Temperature", G_COLOR, F_PREGAMMA, 0,1,27,105, 14,1,40,127, 28,1,70,168, 42,1,92,197, 56,1,119,221, 70,3,130,151, 84,23,156,149,
+                                                          99,67,182,112, 113,121,201,52, 127,142,203,11, 141,224,223,1, 155,252,187,2, 170,247,147,1, 184,237,87,1,
+                                                          198,229,43,1, 226,171,2,2, 240,80,3,3, 255,80,3,3)
+PAL_LIST(party, "Party", G_COLOR, 0, 0x5500AB, 0x84007C, 0xB5004B, 0xE5001B, 0xE81700, 0xB84700, 0xAB7700, 0xABAB00,
+                                     0xAB5500, 0xDD2200, 0xF2000E, 0xC2003E, 0x8F0071, 0x5F00A1, 0x2F00D0, 0x0007F9)
+PAL_GRAD(magenta, "Magenta", G_COLOR, F_PREGAMMA, 0,25,0,119, 42,25,0,119, 84,27,0,255, 127,117,56,255, 170,255,0,255, 212,255,55,255, 255,255,255,255)
+PAL_GRAD(rewhi, "Rewhi", G_COLOR, F_PREGAMMA, 0,113,91,147, 72,157,88,78, 89,208,85,33, 107,255,29,11, 141,137,31,39, 255,59,33,89)
+PAL_GRAD(red_reaf, "Red Reaf", G_COLOR, F_PREGAMMA, 0,3,13,43, 104,78,141,240, 188,255,0,0, 255,28,1,1)
+PAL_GRAD(toxy_reaf, "Toxy Reaf", G_COLOR, F_PREGAMMA, 0,1,221,53, 255,73,3,178)
+PAL_LIST(carousel, "Carousel", G_COLOR, 0, 0xFF9A3C, 0x0000FF, 0x00FF00, 0xFF3CB4, 0x00B4FF, 0x8A00FF)
+PAL_LIST(summer, "Summer", G_COLOR, F_BRIGHT, 0xB81616, 0xF13057, 0xF68118, 0xF2AB1E, 0xF9CA00, 0xAEF133, 0x19EE9F, 0x0EA7B5,
+                                              0x0C457D)
+PAL_LIST(pastel, "Pastel", G_COLOR, F_BRIGHT, 0x75AA68, 0x5960AE, 0xE4BE6C, 0xCA5959, 0x8366AC)
+PAL_LIST(gaang, "Gaang", G_COLOR, F_BRIGHT, 0xE7A532, 0x46A8CA, 0xAF7440, 0xB4D29D, 0x9F5B72, 0x585C82)
+

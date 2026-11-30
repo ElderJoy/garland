@@ -20,11 +20,12 @@ h2{font:600 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;col
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--bulb);outline-offset:2px}
-.top{padding:max(10px,env(safe-area-inset-top,0px)) 0 4px;display:flex;flex-direction:column;gap:8px}
+.top{padding:max(8px,env(safe-area-inset-top,0px)) 0 2px;display:flex;flex-direction:column;gap:7px}
 .row{display:flex;align-items:center;gap:10px}
 .brand{font:700 20px/1.1 var(--display);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand small{display:flex;align-items:center;gap:6px;font:500 12px/1.3 var(--mono);color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+#openSet{width:48px;height:48px;border-radius:14px}
 .power{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--bulb);color:var(--bulb-ink);display:grid;place-items:center;box-shadow:0 0 0 4px color-mix(in srgb,var(--bulb) 25%,transparent)}
 .power[aria-pressed="false"]{background:var(--raised);color:var(--muted);box-shadow:none}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -37,7 +38,7 @@ button{cursor:pointer}
 .slider label{grid-area:l}.slider input{grid-area:r}.slider output{grid-area:o}.slider .dflt{grid-area:d}
 .slider label{font-size:15px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .slider.d{grid-template-areas:"l o d" "r r r"}
-.dflt{width:44px;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
+.dflt{width:44px;height:30px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
 .dflt:disabled{opacity:.35;cursor:default}
 .slider output{font:15px var(--mono);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:transparent;touch-action:pan-y;--p:50%}
@@ -46,7 +47,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;heigh
 input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--raised);border:1px solid var(--line)}
 input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--bulb)}
 input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,var(--fg) 0 8.5px,var(--bulb) 9px 12.5px,transparent 13px);border:0;pointer-events:auto;cursor:grab}
-.now,.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.now,.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 11px;display:flex;flex-direction:column;gap:6px}
 .now .title{font:700 22px/1.1 var(--display);overflow-wrap:anywhere}
 .now .meta{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
 .strip{height:26px;border-radius:13px;background:#000;border:1px solid var(--line)}
@@ -98,13 +99,13 @@ section{display:flex;flex-direction:column;gap:10px}
 .pal .tick{top:auto;bottom:0;right:0}.pal .tick::before{width:18px;height:18px;font-size:11px;border-radius:6px}
 .pal.add{align-items:center;justify-content:center;min-height:70px;color:var(--muted);border-style:dashed;font-size:13px;text-align:center}
 .pals.dim .pal:not(.add){opacity:.38}
-input[type=color]{-webkit-appearance:none;appearance:none;border:0;padding:0;background:none;cursor:pointer}
-input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}
-input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
-.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.switchrow.w{flex-wrap:wrap}.switchrow.w>span{flex:1 1 150px}
-.switchrow>span small{display:block;color:var(--muted);font-size:12px}
+#palGrid.pairs .pals{grid-template-columns:repeat(2,minmax(0,1fr))}
+.switchrow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+/* title and its switch or list share the first line; the note takes the whole second line */
+.switchrow>span{display:contents}.switchrow>span>span{grid-area:1/1;min-width:0}
+.switchrow>span small{display:block;grid-area:2/1/3/3;color:var(--muted);font-size:12px}
+.switchrow>:not(span){grid-area:1/2}
+.switchrow>.toggle{margin:-3px 0}.switchrow>.select{padding:5px 8px;margin:-4px 0}.switchrow:has(>.select) small{margin-top:5px}
 .toggle{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;flex:none}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--fg);transition:transform .15s}
 .toggle[aria-checked="true"]{background:var(--bulb)}
@@ -141,9 +142,12 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
 .listrow:last-child{border-bottom:0}
 .v{color:var(--muted);font:13px var(--mono);overflow-wrap:anywhere}
 .slot{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.slot .cs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.slot .cs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
 .slot .cs input{width:40px;height:36px;border:1px solid var(--line);border-radius:9px}
 .slot .cs button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--raised)}
+.slot .cs button{width:auto;height:32px;padding:0}.slot .cs .sw{border-radius:9px}.slot .cs .add{border-style:dashed;color:var(--muted);font-size:20px;background:none}.slot .cs .sw[aria-pressed="true"]{outline:2px solid var(--bulb);outline-offset:2px}
+.slot .cpick{display:flex;flex-direction:column;gap:8px}
+.slot .rm{align-self:flex-start;color:var(--danger)}
 .portal{max-width:440px;margin:24px auto 0;display:flex;flex-direction:column;gap:14px}
 .portal .card{gap:0;padding:4px 14px}
 .net{display:flex;align-items:center;gap:12px;padding:13px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;width:100%}
@@ -165,7 +169,7 @@ input.hue::-moz-range-progress,input.sat::-moz-range-progress{background:transpa
 input[type=range]{pointer-events:none}
 html:has(#control:not([hidden])),html:has(#control:not([hidden])) body{height:100%;overflow:hidden;overscroll-behavior:none}
 #control:not([hidden]){position:fixed;top:0;left:0;right:0;height:var(--appH,100%);max-width:none;gap:0;display:flex;flex-direction:column}
-.pages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;padding:0 max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.pages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;padding:0 max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
 .pin{max-width:560px;margin:0 auto}
 .pages{overflow-x:hidden;touch-action:pan-y pinch-zoom}.tabpage{min-width:0}
 .set{gap:0}.set b{line-height:1.25}
@@ -175,8 +179,8 @@ html:has(#control:not([hidden])),html:has(#control:not([hidden])) body{height:10
 .lightbtns{display:grid;grid-template-columns:1fr;gap:8px}
 .lightbtns button{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:600}
 .lightbtns button[aria-pressed="true"]{border-color:var(--bulb);color:var(--bulb)}
-.slider label{font-size:14px}
-.tabpage{display:flex;flex-direction:column;gap:10px}
+.slider label{font-size:15px;line-height:20px;color:var(--fg)}
+.tabpage{display:flex;flex-direction:column;gap:8px}
 .pghead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) 0 8px;border-bottom:1px solid var(--line)}
 .pghead h1{flex:1;margin:0;font:700 20px/1.1 var(--display)}
 .nowrow{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -185,7 +189,7 @@ html:has(#control:not([hidden])),html:has(#control:not([hidden])) body{height:10
 .nowrow .sep{color:var(--muted)}
 .trow{display:flex;align-items:center;gap:10px}.trow .timer{flex:1;height:4px}
 .tleft{font:12px var(--mono);color:var(--muted);min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
-#hold{flex:0 0 64px!important;font-size:15px}
+#hold{flex:0 0 80px!important;font-size:15px}
 .card .micgrp{border:0;padding:0}
 .grid.locked .fx{opacity:.38}
 .lock{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--warn) 7%,transparent)}
@@ -254,9 +258,10 @@ html:has(#control:not([hidden])),html:has(#control:not([hidden])) body{height:10
   <section class="card" aria-label="Motion" data-ia="motion">
     <div class="slider d"><label for="speed" data-i="speed">Speed</label><input id="speed" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="speedD" title="Default speed" aria-label="Default speed" data-it="speedDef" data-ia="speedDef">↺</button></div>
     <div class="slider d" id="ixRow"><label for="ix" id="ixL">Intensity</label><input id="ix" type="range" min="0" max="100" step="1"><output></output><button class="dflt" id="ixD" title="Effect default" aria-label="Effect default" data-it="ixDef" data-ia="ixDef">↺</button></div>
+    <div class="switchrow"><span><span data-i="shuffle">Random speed and intensity</span><small data-i="shuffleD">New for each effect; off restores yours</small></span><button class="toggle" id="shuffle" role="switch" aria-checked="false" aria-label="Random speed and intensity" data-ia="shuffle"></button></div>
     <div class="switchrow"><span><span data-i="glitter">Glitter</span><small data-i="glitterD">White sparks over any effect</small></span><button class="toggle" id="glitter" role="switch" aria-checked="false" aria-label="Glitter" data-ia="glitter"></button></div>
     <div class="slider" id="gdRow" hidden><label for="gd" data-i="sparks">Sparks</label><input id="gd" type="range" min="1" max="255"><output></output></div>
-    <div class="switchrow w"><span><span data-i="chScene">Change scene</span><small data-i="chSceneD">Picks from the ticked effects and palettes</small></span>
+    <div class="switchrow w"><span><span data-i="chScene">Change scene</span><small data-i="chSceneD">From the ticked effects and palettes</small></span>
       <select class="select" id="rot" aria-label="Change scene" data-ia="chScene"><option value="0" data-i="rot0">random 15–30 s</option><option value="30000" data-i="rot30">every 30 s</option><option value="60000" data-i="rot60">every 1 min</option><option value="120000" data-i="rot120">every 2 min</option><option value="300000" data-i="rot300">every 5 min</option><option value="-1" data-i="rotNever">never</option></select></div>
   </section>
 
@@ -387,7 +392,7 @@ html:has(#control:not([hidden])),html:has(#control:not([hidden])) body{height:10
 
 <div class="scrim" id="cus" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cusT">
   <div class="row"><h3 id="cusT" data-i="cusT">Custom palettes</h3><button class="iconbtn" data-close aria-label="Close" data-ia="close">✕</button></div>
-  <p data-i="cusP">Up to 6 colours each. Save sends the palette to the garland.</p>
+  <p data-i="cusP">Up to 16 colours each. Changes are saved by themselves; a palette with no colours is removed. Tick it in the list like any other palette.</p>
   <div class="col" id="slots"></div>
 </div></div>
 
@@ -407,8 +412,8 @@ const UI={fxF:'all',palF:'all',q:'',sort:'calm',look:'',mood:'',lit:'',by:'lvl',
 /* ---------- translations: en is the fallback for any missing key; arrays are plural forms (en: one, other · uk/ru: one, few, many) ---------- */
 const I18N={
 en:{garland:'Garland',settings:'Settings',power:'Power',garlands:'Garlands',bri:'Brightness',prev:'◀ Prev',next:'Next ▶',hold:'❚❚ Hold',resume:'▶ Resume',motion:'Motion',
-speed:'Speed',speedDef:'Default speed',ixDef:'Effect default',intensity:'Intensity',glitter:'Glitter',glitterD:'White sparks over any effect',sparks:'Sparks',
-chScene:'Change scene',chSceneD:'Picks from the ticked effects and palettes',rot0:'random 15–30 s',rot30:'every 30 s',rot60:'every 1 min',rot120:'every 2 min',rot300:'every 5 min',rotNever:'never',rotSec:'every {n} s',
+speed:'Speed',speedDef:'Default speed',ixDef:'Effect default',intensity:'Intensity',shuffle:'Random speed and intensity',shuffleD:'New for each effect; off restores yours',glitter:'Glitter',glitterD:'White sparks over any effect',sparks:'Sparks',
+chScene:'Change scene',chSceneD:'From the ticked effects and palettes',rot0:'random 15–30 s',rot30:'every 30 s',rot60:'every 1 min',rot120:'every 2 min',rot300:'every 5 min',rotNever:'never',rotSec:'every {n} s',
 quickSets:'Quick sets',quickSetsD:'one tap fills the scene change',effects:'Effects',all:'All',inRot:'In rotation',notRot:'Not in rotation',search:'Search',searchFx:'Search effects',
 order:'Order',look:'Look',mood:'Mood',lit:'Lit',any:'Any',
 s_calm:'Calm → busy',s_busy:'Busy → calm',s_az:'A–Z',s_orig:'Original',
@@ -419,8 +424,8 @@ set_evening:'Calm evening',set_cozy:'Cozy',set_xmascalm:'Quiet Christmas',set_xm
 nFx:['effect','effects'],nPal:['palette','palettes'],nLed:['LED','LEDs'],nCol:['colour','colours'],
 setEmpty:'This set is empty',dots:'dots',own:'own colours',inRotA:'{name} in rotation',noMatch:'No effects match.',fxCount:'{a} of {b} in rotation',palCount:'{a} in rotation',
 palettes:'Palettes',ownNote:'This effect draws its own colours — palettes don\'t apply to it.',
-g_xmas:'Christmas',g_warm:'Warm',g_cold:'Cold',g_color:'Colourful',g_custom:'Custom',customN:'Custom {n}',single:'Single colour',addCustom:'+ Custom palettes',
-cusT:'Custom palettes',cusP:'Up to 6 colours each. Save sends the palette to the garland.',empty:'empty',colourN:'Colour {n}',addColour:'Add colour',delColour:'Remove last colour',
+g_xmas:'Christmas',g_warm:'Warm',g_cold:'Cold',g_green:'Green',g_color:'Colourful',g_custom:'Custom',customN:'Custom {n}',single:'Single colour',addCustom:'+ Custom palettes',
+cusT:'Custom palettes',cusP:'Up to 16 colours each. Changes are saved by themselves; a palette with no colours is removed. Tick it in the list like any other palette.',colMax:'maximum',empty:'empty',colourN:'Colour {n}',addColour:'Add colour',delColour:'Remove colour',
 save:'Save',useNow:'Use now',clear:'Clear',cleared:'Custom {n} cleared',addOne:'Add at least one colour',saved:'Custom {n} saved',
 notConn:'Not connected to the garland',st_on:'connected',st_off:'disconnected',st_wait:'connecting',
 stays:'scene stays',onHold:'on hold',nextIn:'next scene in {t}',sec:'{n} s',
@@ -447,8 +452,8 @@ connecting:'Connecting to {s}…',joinTxt:'Saved. The garland restarts and joins
 joinFail:'If it can\'t join, its setup network {ap} comes back in about a minute: connect to it again to see why. Settings → Event log shows every step.',notAccepted:'The garland did not accept it — try again',metaFail:'Could not load the effect list',segOn:'Ticked',segOff:'Not ticked',groupBy:'Group by',by_lvl:'By pace',by_look:'By look',by_mood:'By mood',by_az:'A–Z',noMood:'No mood',allShown:'Everything shown ({n})',grpTick:'Tick or untick the whole group',tickedN:'Ticked: {x}',untickedN:'Unticked: {x}',sndElsewhere:'Sound effects are in the Sound tab.',searchPal:'Search palettes',noPalMatch:'No palettes match.',tabLight:'Light',plain:'Steady light',lightOn:'in use',lightOff:'not in use',lightNote:'Picking a colour paints the playing effect in it. Steady light switches to plain light in this colour and holds it.',tabNow:'Now',tabSets:'Sets',tabFx:'Effects',tabPal:'Palettes',tabSnd:'Sound',sndLock:'<b>Sound effects are locked.</b> They only move with sound: pick a source above, or run a WLED Audio Sync sender on the same Wi-Fi.',sndLockT:'Set up a sound source first'},
 
 uk:{garland:'Гірлянда',settings:'Налаштування',power:'Живлення',garlands:'Гірлянди',bri:'Яскравість',prev:'◀ Назад',next:'Далі ▶',hold:'❚❚ Пауза',resume:'▶ Продовжити',motion:'Рух',
-speed:'Швидкість',speedDef:'Стандартна швидкість',ixDef:'Як задумано в ефекті',intensity:'Інтенсивність',glitter:'Блискітки',glitterD:'Білі іскри поверх будь-якого ефекту',sparks:'Іскри',
-chScene:'Зміна сцени',chSceneD:'Обирає з позначених ефектів і палітр',rot0:'випадково, 15–30 с',rot30:'кожні 30 с',rot60:'щохвилини',rot120:'кожні 2 хв',rot300:'кожні 5 хв',rotNever:'ніколи',rotSec:'кожні {n} с',
+speed:'Швидкість',speedDef:'Стандартна швидкість',ixDef:'Як задумано в ефекті',intensity:'Інтенсивність',shuffle:'Випадкові параметри',shuffleD:'Нові швидкість та інтенсивність щоразу',glitter:'Блискітки',glitterD:'Білі іскри поверх будь-якого ефекту',sparks:'Іскри',
+chScene:'Зміна сцени',chSceneD:'З позначених ефектів і палітр',rot0:'випадково, 15–30 с',rot30:'кожні 30 с',rot60:'щохвилини',rot120:'кожні 2 хв',rot300:'кожні 5 хв',rotNever:'ніколи',rotSec:'кожні {n} с',
 quickSets:'Готові набори',quickSetsD:'зміна сцен одним дотиком',effects:'Ефекти',all:'Усі',inRot:'Обрані',notRot:'Не обрані',search:'Пошук',searchFx:'Пошук ефектів',
 order:'Порядок',look:'Вигляд',mood:'Настрій',lit:'Світіння',any:'Усі',
 s_calm:'Спокійні → жваві',s_busy:'Жваві → спокійні',s_az:'А–Я',s_orig:'Як у прошивці',
@@ -459,8 +464,8 @@ set_evening:'Тихий вечір',set_cozy:'Затишок',set_xmascalm:'Ти
 nFx:['ефект','ефекти','ефектів'],nPal:['палітра','палітри','палітр'],nLed:['світлодіод','світлодіоди','світлодіодів'],nCol:['колір','кольори','кольорів'],
 setEmpty:'Цей набір порожній',dots:'вогники',own:'власні кольори',inRotA:'{name}: обрано',noMatch:'Таких ефектів немає.',fxCount:'обрано {a} з {b}',palCount:'обрано {a}',
 palettes:'Палітри',ownNote:'Цей ефект має власні кольори — палітри на нього не діють.',
-g_xmas:'Різдвяні',g_warm:'Теплі',g_cold:'Холодні',g_color:'Різнобарвні',g_custom:'Власні',customN:'Власна {n}',single:'Один колір',addCustom:'+ Власні палітри',
-cusT:'Власні палітри',cusP:'До 6 кольорів у кожній. «Зберегти» надсилає палітру на гірлянду.',empty:'порожня',colourN:'Колір {n}',addColour:'Додати колір',delColour:'Прибрати останній колір',
+g_xmas:'Різдвяні',g_warm:'Теплі',g_cold:'Холодні',g_green:'Зелені',g_color:'Різнобарвні',g_custom:'Власні',customN:'Власна {n}',single:'Один колір',addCustom:'+ Власні палітри',
+cusT:'Власні палітри',cusP:'До 16 кольорів у кожній. Зміни зберігаються самі; палітра без кольорів видаляється. Позначайте її в списку, як будь-яку іншу.',colMax:'максимум',empty:'порожня',colourN:'Колір {n}',addColour:'Додати колір',delColour:'Видалити колір',
 save:'Зберегти',useNow:'Увімкнути',clear:'Очистити',cleared:'Власну {n} очищено',addOne:'Додайте хоча б один колір',saved:'Власну {n} збережено',
 notConn:'Немає зв’язку з гірляндою',st_on:'підключено',st_off:'немає зв’язку',st_wait:'підключення…',
 stays:'сцена не змінюється',onHold:'на паузі',nextIn:'наступна сцена через {t}',sec:'{n} с',
@@ -487,8 +492,8 @@ connecting:'Підключення до {s}…',joinTxt:'Збережено. Г�
 joinFail:'Якщо не вийде, мережа налаштування {ap} з’явиться знову приблизно за хвилину: підключіться до неї, щоб побачити причину. Налаштування → Журнал подій показує кожен крок.',notAccepted:'Гірлянда не прийняла дані — спробуйте ще',metaFail:'Не вдалося завантажити список ефектів',segOn:'Обрані',segOff:'Не обрані',groupBy:'Групувати',by_lvl:'За темпом',by_look:'За виглядом',by_mood:'За настроєм',by_az:'А–Я',noMood:'Без настрою',allShown:'Усе показане ({n})',grpTick:'Обрати або зняти всю групу',tickedN:'Обрано: {x}',untickedN:'Знято: {x}',sndElsewhere:'Звукові ефекти — на вкладці «Звук».',searchPal:'Пошук палітр',noPalMatch:'Таких палітр немає.',tabLight:'Світло',plain:'Рівне світло',lightOn:'увімкнено',lightOff:'не використовується',lightNote:'Вибір кольору фарбує ним поточний ефект. Рівне світло вмикає просто світло цього кольору й тримає його.',tabNow:'Зараз',tabSets:'Набори',tabFx:'Ефекти',tabPal:'Палітри',tabSnd:'Звук',sndLock:'<b>Звукові ефекти вимкнено.</b> Вони рухаються лише під звук: оберіть джерело вище або запустіть передавач WLED Audio Sync у тій самій Wi-Fi мережі.',sndLockT:'Спершу налаштуйте джерело звуку'},
 
 ru:{garland:'Гирлянда',settings:'Настройки',power:'Питание',garlands:'Гирлянды',bri:'Яркость',prev:'◀ Назад',next:'Далее ▶',hold:'❚❚ Пауза',resume:'▶ Продолжить',motion:'Движение',
-speed:'Скорость',speedDef:'Обычная скорость',ixDef:'Как задумано в эффекте',intensity:'Интенсивность',glitter:'Блёстки',glitterD:'Белые искры поверх любого эффекта',sparks:'Искры',
-chScene:'Смена сцены',chSceneD:'Выбирает из отмеченных эффектов и палитр',rot0:'случайно, 15–30 с',rot30:'каждые 30 с',rot60:'каждую минуту',rot120:'каждые 2 мин',rot300:'каждые 5 мин',rotNever:'никогда',rotSec:'каждые {n} с',
+speed:'Скорость',speedDef:'Обычная скорость',ixDef:'Как задумано в эффекте',intensity:'Интенсивность',shuffle:'Случайные параметры',shuffleD:'Новые скорость и интенсивность каждый раз',glitter:'Блёстки',glitterD:'Белые искры поверх любого эффекта',sparks:'Искры',
+chScene:'Смена сцены',chSceneD:'Из отмеченных эффектов и палитр',rot0:'случайно, 15–30 с',rot30:'каждые 30 с',rot60:'каждую минуту',rot120:'каждые 2 мин',rot300:'каждые 5 мин',rotNever:'никогда',rotSec:'каждые {n} с',
 quickSets:'Готовые наборы',quickSetsD:'смена сцен одним касанием',effects:'Эффекты',all:'Все',inRot:'Выбранные',notRot:'Не выбранные',search:'Поиск',searchFx:'Поиск эффектов',
 order:'Порядок',look:'Вид',mood:'Настроение',lit:'Свечение',any:'Все',
 s_calm:'Спокойные → активные',s_busy:'Активные → спокойные',s_az:'А–Я',s_orig:'Как в прошивке',
@@ -499,8 +504,8 @@ set_evening:'Тихий вечер',set_cozy:'Уют',set_xmascalm:'Тихий �
 nFx:['эффект','эффекта','эффектов'],nPal:['палитра','палитры','палитр'],nLed:['светодиод','светодиода','светодиодов'],nCol:['цвет','цвета','цветов'],
 setEmpty:'Этот набор пуст',dots:'огоньки',own:'свои цвета',inRotA:'{name}: выбран',noMatch:'Таких эффектов нет.',fxCount:'выбрано {a} из {b}',palCount:'выбрано {a}',
 palettes:'Палитры',ownNote:'У этого эффекта свои цвета — палитры на него не действуют.',
-g_xmas:'Новогодние',g_warm:'Тёплые',g_cold:'Холодные',g_color:'Разноцветные',g_custom:'Свои',customN:'Своя {n}',single:'Один цвет',addCustom:'+ Свои палитры',
-cusT:'Свои палитры',cusP:'До 6 цветов в каждой. «Сохранить» отправляет палитру на гирлянду.',empty:'пустая',colourN:'Цвет {n}',addColour:'Добавить цвет',delColour:'Убрать последний цвет',
+g_xmas:'Новогодние',g_warm:'Тёплые',g_cold:'Холодные',g_green:'Зелёные',g_color:'Разноцветные',g_custom:'Свои',customN:'Своя {n}',single:'Один цвет',addCustom:'+ Свои палитры',
+cusT:'Свои палитры',cusP:'До 16 цветов в каждой. Изменения сохраняются сами; палитра без цветов удаляется. Отмечайте её в списке, как любую другую.',colMax:'максимум',empty:'пустая',colourN:'Цвет {n}',addColour:'Добавить цвет',delColour:'Удалить цвет',
 save:'Сохранить',useNow:'Включить',clear:'Очистить',cleared:'Своя {n} очищена',addOne:'Добавьте хотя бы один цвет',saved:'Своя {n} сохранена',
 notConn:'Нет связи с гирляндой',st_on:'подключено',st_off:'нет связи',st_wait:'подключение…',
 stays:'сцена не меняется',onHold:'на паузе',nextIn:'следующая сцена через {t}',sec:'{n} с',
@@ -619,7 +624,7 @@ function applyState(m){
   $('#gName').textContent=S.name||t('garland');document.title=(S.name||t('garland'));
   $('#power').setAttribute('aria-pressed',!!S.on);$('#now').classList.toggle('off',!S.on);
   if(S.bri!=null){setSl('bri',B2P(S.bri));setSl('bri2',B2P(S.bri))}setPct('speed',S.speed,128);setPct('ix',S.ix,ixDef());setSl('gd',S.gd);
-  $('#glitter').setAttribute('aria-checked',!!S.glitter);$('#gdRow').hidden=!S.glitter;
+  $('#shuffle').setAttribute('aria-checked',!!S.shuffle);$('#glitter').setAttribute('aria-checked',!!S.glitter);$('#gdRow').hidden=!S.glitter;
   const r=$('#rot');if(document.activeElement!==r){const v=String(S.rot==null?0:S.rot);
     if(![].some.call(r.options,o=>o.value===v)){const o=document.createElement('option');o.value=v;o.dataset.rs=Math.round(v/1000);o.textContent=t('rotSec',{n:o.dataset.rs});r.appendChild(o)}r.value=v}
   {const h=$('#hold');h.setAttribute('aria-pressed',!!S.hold);h.textContent=S.hold?'▶\uFE0E':'❚❚';h.title=t(S.hold?'resume':'hold').replace(/^\S+ /,'');h.setAttribute('aria-label',h.title)}
@@ -828,38 +833,57 @@ function renderPal(){
   let h=(M.groups||[]).map(g=>part('p'+g,gname(g),M.pal.filter(p=>p.group===g&&ok(p)))).join('');
   const cus=[];(S.custom||[]).forEach((c,i)=>{if(c&&c.length){const p=palInfo('custom'+i);if(ok(p))cus.push(p)}});
   h+=part('pcustom',gname('custom'),cus,`<button class="pal add" data-id="add">${t('addCustom')}</button>`);
+  $('#palGrid').classList.toggle('pairs',!!M.pairs);
   $('#palGrid').innerHTML=(shown.length?'':'<p class="note">'+t('noPalMatch')+'</p>')+h;
   master('#palAll','palOn',shown);
   markGrids();
 }
 
 /* ---------- custom palette editor ---------- */
-let ed=[];
-function openCustom(){ed=[0,1,2,3].map(i=>((S.custom||[])[i]||[]).slice());drawSlots();$('#cus').hidden=false}
+let ed=[],edSel=null;   // edSel = [slot, colour] being picked
+function openCustom(){ed=[0,1,2,3].map(i=>((S.custom||[])[i]||[]).slice());edSel=null;drawSlots();$('#cus').hidden=false}
 function drawSlots(){
-  $('#slots').innerHTML=ed.map((c,i)=>`<div class="slot" data-s="${i}"><div class="row"><b style="flex:1">${t('customN',{n:i+1})}</b><span class="note">${c.length?pl('nCol',c.length):t('empty')}</span></div>
+  $('#slots').innerHTML=ed.map((c,i)=>`<div class="slot" data-s="${i}"><div class="row"><b style="flex:1">${t('customN',{n:i+1})}</b><span class="note">${c.length?pl('nCol',c.length)+(c.length>=16?' · '+t('colMax'):''):t('empty')}</span></div>
 <div class="strip" style="height:18px;background:${grad(c)}"></div>
-<div class="cs">${c.map((x,j)=>`<input type="color" value="#${esc(x)}" data-j="${j}" aria-label="${t('colourN',{n:j+1})}">`).join('')}${c.length<6?'<button data-a="add" aria-label="'+t('addColour')+'">+</button>':''}${c.length?'<button data-a="del" aria-label="'+t('delColour')+'">−</button>':''}</div>
-<div class="row"><button class="primary sm" data-a="save" style="flex:1">${t('save')}</button><button class="ghost sm" data-a="use" style="flex:1"${(S.custom[i]||[]).length?'':' disabled'}>${t('useNow')}</button><button class="ghost sm" data-a="clr" style="flex:1">${t('clear')}</button></div></div>`).join('');
+<div class="cs">${c.map((x,j)=>`<button class="sw" data-j="${j}" style="background:#${esc(x)}" aria-pressed="${!!edSel&&edSel[0]===i&&edSel[1]===j}" aria-label="${t('colourN',{n:j+1})}"></button>`).join('')}${c.length<16?'<button class="add" data-a="add" aria-label="'+t('addColour')+'">+</button>':''}</div>
+${edSel&&edSel[0]===i?`<div class="cpick"><div class="presets">${PRE.map(x=>`<button data-c="${x}" style="background:#${x}" aria-label="#${x}"></button>`).join('')}</div>
+<div class="slider"><label data-i="colour">${t('colour')}</label><input class="hue" type="range" min="0" max="359" data-p="h"></div>
+<div class="slider"><label data-i="whiter">${t('whiter')}</label><input class="sat" type="range" min="0" max="100" data-p="s"></div>
+<button class="ghost sm rm" data-a="rm">${t('delColour')}</button></div>`:''}</div>`).join('');
+  if(edSel)pickShow(true);
 }
-$('#slots').oninput=e=>{const s=e.target.closest('.slot');if(!s||e.target.type!=='color')return;const i=+s.dataset.s;ed[i][+e.target.dataset.j]=e.target.value.slice(1);s.querySelector('.strip').style.background=grad(ed[i])};
-$('#slots').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.slot').dataset.s,a=b.dataset.a;
-  if(a==='add'){const c=ed[i];c.push(c.length?c[c.length-1]:'ffb347');drawSlots()}
-  else if(a==='del'){ed[i].pop();drawSlots()}
-  else if(a==='clr'){ed[i]=[];if(send({t:'custom',slot:i,c:[]}))toast(t('cleared',{n:i+1}));drawSlots()}
-  else if(a==='save'){if(!ed[i].length)return toast(t('addOne'));if(send({t:'custom',slot:i,c:ed[i].slice()})){S.custom[i]=ed[i].slice();toast(t('saved',{n:i+1}));drawSlots();renderPal()}}
-  else if(a==='use'){if(send({t:'set',pal:'custom'+i})){S.pal='custom'+i;applyState({})}}
-};
+/* the colour being picked: its swatch, the strip and the sliders follow every change */
+function pickShow(sliders){const[i,j]=edSel,s=$(`#slots .slot[data-s="${i}"]`),c=ed[i][j];if(!s||c==null)return;
+  s.querySelector(`.sw[data-j="${j}"]`).style.background='#'+c;s.querySelector('.strip').style.background=grad(ed[i]);
+  const h=s.querySelector('[data-p=h]'),st=s.querySelector('[data-p=s]');
+  if(sliders){const[hh,ss]=toHs(c);h.value=hh;st.value=ss}
+  st.style.setProperty('--hc','#'+hsv(+h.value,1));[h,st].forEach(fill)}
+/* every change is saved by itself 0.3 s later; a palette with no colours is removed on the garland */
+const edTm=[];
+function edSave(i){clearTimeout(edTm[i]);edTm[i]=setTimeout(()=>edPush(i),300)}
+function edPush(i){clearTimeout(edTm[i]);const c=ed[i].slice();if(JSON.stringify(c)===JSON.stringify((S.custom||[])[i]||[]))return;
+  if(send({t:'custom',slot:i,c})){S.custom[i]=c;renderPal()}}
+$('#slots').oninput=e=>{if(!edSel||!e.target.dataset.p)return;const s=e.target.closest('.slot');
+  ed[edSel[0]][edSel[1]]=hsv(+s.querySelector('[data-p=h]').value,s.querySelector('[data-p=s]').value/100);pickShow(false);edSave(edSel[0])};
+$('#slots').onclick=e=>{const sw=e.target.closest('.sw'),pc=e.target.closest('.cpick [data-c]'),slot=e.target.closest('.slot');
+  if(sw){const i=+slot.dataset.s,j=+sw.dataset.j;edSel=edSel&&edSel[0]===i&&edSel[1]===j?null:[i,j];drawSlots();return}
+  if(pc&&edSel){ed[edSel[0]][edSel[1]]=pc.dataset.c;pickShow(true);edSave(edSel[0]);return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const i=+slot.dataset.s,a=b.dataset.a;
+  if(a==='add'){const c=ed[i];if(c.length>=16)return;c.push(c.length?c[c.length-1]:'ffb347');edSel=[i,c.length-1]}
+  else if(a==='rm'&&edSel){ed[i].splice(edSel[1],1);edSel=null}
+  else return;
+  drawSlots();edSave(i)};
 
 /* ---------- buttons ---------- */
 $('#power').onclick=()=>{if(send({t:'set',on:!S.on})){S.on=!S.on;applyState({})}};
+$('#shuffle').onclick=()=>{if(send({t:'set',shuffle:!S.shuffle})){S.shuffle=!S.shuffle;applyState({})}};
 $('#glitter').onclick=()=>{if(send({t:'set',glitter:!S.glitter})){S.glitter=!S.glitter;applyState({})}};
 $('#rot').onchange=e=>{send({t:'set',rot:+e.target.value});e.target.blur()};
 $('#hold').onclick=()=>{if(send({t:'set',hold:!S.hold})){S.hold=!S.hold;applyState({})}};
 $('#next').onclick=()=>send({t:'next'});$('#prev').onclick=()=>send({t:'prev'});
 
 /* ---------- sheets ---------- */
-function closeSheet(s){s.hidden=true;if(s.id==='cal')send({t:'calib',n:0});if(s.id==='ord')send({t:'test'})}
+function closeSheet(s){s.hidden=true;if(s.id==='cus')ed.forEach((_,i)=>edPush(i));if(s.id==='cal')send({t:'calib',n:0});if(s.id==='ord')send({t:'test'})}
 $$('[data-close]').forEach(b=>b.onclick=()=>closeSheet(b.closest('.scrim')));
 $$('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheet(s)}));
 addEventListener('keydown',e=>{if(e.key==='Escape')$$('.scrim').forEach(s=>{if(!s.hidden)closeSheet(s)})});
@@ -1029,10 +1053,10 @@ const Mock=MOCK?(()=>{
   MT={twinklefox:'2tw cz xm',stars:'2tw cz xm',candle:'3fi cz sp',fire:'3fi cz sp',meteor:'4mv d pt',comets:'3mv d xm',colorwaves:'2wv cz pt',pride:'2wv pt',pacifica:'1wv cz',salut:'4bu d xm pt',bouncing:'4mv d pt',curiouseyes:'3mv d fn sp',sleepyface:'1st fn cz',vumeter:'4so',spectrum:'3so'},
   fx=[['vumeter','VU Meter','Sensitivity'],['spectrum','Spectrum','Sensitivity'],['twinklefox','TwinkleFox','Density'],['stars','Stars',''],['candle','Candle','Flicker'],['fire','Fire 2012','Sparks'],['meteor','Meteor','Tail'],['comets','Comets',''],['colorwaves','Colorwaves','Spread'],['pride','Pride','',1],['pacifica','Pacifica','',1],['salut','Salut',''],['bouncing','Bouncing Balls','Balls'],['curiouseyes','Curious Eyes','Eyes & moods'],['sleepyface','Sleepy Face','Peeks']].map(a=>({id:a[0],name:a[1],ix:a[2],own:!!a[3],tags:MT[a[0]]})),
   pal=[['c9','Retro C9','xmas','b80400 902c02 b80400 046002 046002 070758 606820'],['rgw','Red Green White','xmas','ff0000 ff0000 808080 008000 008000'],['candy','Candy Cane','xmas','ff0000 808080 ff0000 808080'],['fairy','Fairy Light','warm','ffe42d 7f7216 ffe42d 3f390b ffe42d'],['lava','Lava','warm','000000 710000 d52c02 ff9c04 ffff04 ffffff'],['heat','Heat','warm','700070 ff0000 ffff00 ffffcc'],['ice','Ice','cold','0c1040 182080 5080c0'],['icefire','Icefire','cold','000000 0026ff 17c7ff ffffff'],['aurora','Aurora','cold','01052d 00c817 00ff00 008707 01052d'],['rainbow','Rainbow','color','ff0000 ff8000 ffff00 00ff00 00ffff 0000ff 5500ab'],['rgb','RGB','color','ff0000 00ff00 0000ff']].map(a=>({id:a[0],name:a[1],group:a[2],c:C(a[3])})),
-  meta={fx,pal,groups:['xmas','warm','cold','color']},
+  meta={fx,pal,groups:['xmas','warm','cold','green','color']},
   peerL=[{id:'51bd',name:'Garland',ip:'garland.local',self:true},{id:'a2f0',name:'Tree',ip:'192.168.1.51',self:false}],
   devs={};let scanAt=0;
-  const dev=h=>devs[h]||(devs[h]={t:'state',on:true,bri:150,fx:'twinklefox',pal:'c9',speed:128,ix:160,glitter:false,gd:64,rot:0,hold:false,next:20000,leds:h==='garland.local'?150:312,order:'GRB',limit:2000,name:h==='garland.local'?'Garland':'Tree',ver:'0.1.0',mA:140,fxOn:['twinklefox','stars','candle','meteor','colorwaves'],palOn:['c9','rgw','fairy','ice'],custom:[['ffb000','ffffff','0030ff'],[],[],[]],calib:0,color:'ff8800',audio:Q.has('audio')});
+  const dev=h=>devs[h]||(devs[h]={t:'state',on:true,bri:150,fx:'twinklefox',pal:'c9',speed:128,ix:160,shuffle:false,glitter:false,gd:64,rot:0,hold:false,next:20000,leds:h==='garland.local'?150:312,order:'GRB',limit:2000,name:h==='garland.local'?'Garland':'Tree',ver:'0.1.0',mA:140,fxOn:['twinklefox','stars','candle','meteor','colorwaves'],palOn:['c9','rgw','fairy','ice'],custom:[['ffb000','ffffff','0030ff'],[],[],[]],calib:0,color:'ff8800',audio:Q.has('audio')});
   const rnd=a=>a[Math.random()*a.length|0];
   class WS{constructor(h){this.h=h;this.readyState=0;const d=dev(h);
     this.iv=setInterval(()=>{if(d.hold||d.rot===-1)return;d.next-=1000;if(d.next<=0){d.fx=rnd(d.fxOn);d.pal=rnd(d.palOn);this.scene(d)}this.push()},1000);

@@ -5,7 +5,7 @@
 #include "fx/color.h"
 #include "fx/rng.h"
 
-enum PalGroup : uint8_t { G_XMAS, G_WARM, G_COLD, G_COLOR, G_CUSTOM };
+enum PalGroup : uint8_t { G_XMAS, G_WARM, G_COLD, G_COLOR, G_CUSTOM, G_GREEN };
 enum PalFlag : uint8_t { F_BRIGHT = 1, F_PREGAMMA = 2 };
 enum class PalKind : uint8_t { List, Gradient };
 

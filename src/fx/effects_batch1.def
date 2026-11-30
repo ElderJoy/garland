@@ -1,5 +1,5 @@
 // New effects, batch 1 (src/fx/effects/b1_*.cpp) — ports from WLED v0.14.4 (MIT) and FastLED examples (MIT)
-EFFECT(twinklefox,   fxTwinkleFox,    "TwinkleFox@Density;;2tw cz xm",          retro_c9,   140)
+EFFECT(twinklefox,   fxTwinkleFox,    "TwinkleFox@Density;;2tw cz xm",          c9_new,     140)
 EFFECT(fairytwinkle, fxFairyTwinkle,  "Fairy Twinkle@Blink rate;;1tw cz xm",    c9_new,     128)
 EFFECT(candle,       fxCandle,        "Candle@Flicker depth;;3fi cz sp",        fairy,      224)
 EFFECT(tricolor,     fxTriColorChase, "Tri-colour Chase@Block size;;3mv xm", rgw,        64)

@@ -1,0 +1,7 @@
+// The palette table to compile. -DPAL_COMPARE (env ota_compare) swaps in the reference-vs-firmware
+// pairs made by tools/palette_compare.py. Plain includes, so the build's dependency scan sees both files.
+#ifdef PAL_COMPARE
+#include "pal/palettes_compare.def"
+#else
+#include "pal/palettes.def"
+#endif

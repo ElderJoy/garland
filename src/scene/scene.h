@@ -15,7 +15,9 @@ public:
     static constexpr uint32_t kRotateRandom = 0;  // rotateMs = 0 → 15..30 s random
     static constexpr uint32_t kRotateNever = 0xFFFFFFFFu;
 
-    struct Custom { Rgb c[6]; uint8_t n = 0; };
+    static constexpr uint8_t kMaxColors = 16;  // per custom palette (Palette::kMaxClean)
+
+    struct Custom { Rgb c[kMaxColors]; uint8_t n = 0; };
 
     // buffers are owned by the caller and sized for maxLeds; arena ≥ FX_ARENA_BYTES
     void begin(Rgb* bufA, Rgb* bufB, uint8_t* arena, size_t arenaSize, uint16_t maxLeds, uint32_t seed);
@@ -28,6 +30,7 @@ public:
     void setPower(bool on) { _on = on; }
     void setSpeed(uint8_t s);
     void setIntensity(uint8_t ix);                 // for the current effect; remembered per effect
+    void setShuffle(bool on);                      // on: each new effect gets a random speed and intensity
     void setGlitter(bool on, uint8_t density = 0) { _glitterOn = on; if (density) _glitterDensity = density; }
     void setRotation(uint32_t ms) { _rotateMs = ms; scheduleNext(); }
     void setHold(bool hold) { _hold = hold; if (!hold) scheduleNext(); }
@@ -50,8 +53,11 @@ public:
     // ---- state for the UI ----
     uint8_t fxIndex() const { return _fx; }
     uint8_t palIndex() const { return _palIdx; }
-    uint8_t speed() const { return _speed; }
-    uint8_t intensity() const { return _ix[_fx]; }
+    uint8_t speed() const { return _speed; }           // the saved value; shuffle never changes it
+    uint8_t intensity() const { return _ix[_fx]; }     // the saved value of the current effect
+    uint8_t liveSpeed() const { return _speedLive; }   // what plays now (random while shuffled)
+    uint8_t liveIntensity() const { return _ixLive; }
+    bool shuffle() const { return _shuffle; }
     uint8_t intensityOf(uint8_t fx) const { return _ix[fx]; }
     void setIntensityOf(uint8_t fx, uint8_t v) { if (fx < 64) _ix[fx] = v; }
     bool power() const { return _on; }
@@ -69,6 +75,7 @@ public:
 private:
     void restart(bool crossfade);
     void loadPalette(uint8_t pal);
+    void useSpeed(uint8_t s);
     void scheduleNext();
     uint8_t pickFx();
     uint8_t pickPal();
@@ -85,7 +92,8 @@ private:
     uint8_t _ix[64];
 
     uint8_t _fx = 0, _palIdx = 0;
-    uint8_t _speed = DEFAULT_SPEED;
+    uint8_t _speed = DEFAULT_SPEED, _speedLive = DEFAULT_SPEED, _ixLive = 128;
+    bool _shuffle = false, _shuffleNext = false;
     uint16_t _speedQ8 = 256;
     uint32_t _clockAcc = 0;
 

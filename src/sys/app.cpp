@@ -70,6 +70,7 @@ const char* groupName(uint8_t g) {
     case G_XMAS: return "xmas";
     case G_WARM: return "warm";
     case G_COLD: return "cold";
+    case G_GREEN: return "green";
     default: return "color";
     }
 }
@@ -119,6 +120,7 @@ void save() {
     d["pal"] = palId(sc.palIndex());
     d["color"] = singleColor;
     d["speed"] = sc.speed();
+    d["shuffle"] = sc.shuffle();
     d["glitter"] = sc.glitter();
     d["gd"] = sc.glitterDensity();
     d["rot"] = sc.rotation() == Scene::kRotateNever ? -1 : int32_t(sc.rotation());
@@ -166,7 +168,7 @@ void load() {
     for (uint8_t s = 0; s < Scene::kMaxCustom; ++s) {
         Scene::Custom c;
         for (JsonVariantConst v : d["custom"][s].as<JsonArrayConst>())
-            if (c.n < 6) c.c[c.n++] = Rgb(v.as<uint32_t>());
+            if (c.n < Scene::kMaxColors) c.c[c.n++] = Rgb(v.as<uint32_t>());
         sc.setCustom(s, c);
     }
     for (JsonPairConst p : d["ix"].as<JsonObjectConst>()) {
@@ -175,6 +177,7 @@ void load() {
     }
     sc.setLists(maskFromOff(d["fxOff"], true), maskFromOff(d["palOff"], false));
     sc.setSpeed(d["speed"] | DEFAULT_SPEED);
+    sc.setShuffle(d["shuffle"] | false);
     sc.setGlitter(d["glitter"] | false, d["gd"] | 64);
     const int32_t rot = d["rot"] | 0;
     sc.setRotation(rot < 0 ? Scene::kRotateNever : uint32_t(rot));
@@ -246,6 +249,7 @@ void set(JsonObjectConst in) {
     if (in["bri"].is<int>()) cfg.bri = constrain(in["bri"].as<int>(), 1, 255);
     if (in["speed"].is<int>()) sc.setSpeed(constrain(in["speed"].as<int>(), 0, 255));
     if (in["ix"].is<int>()) sc.setIntensity(constrain(in["ix"].as<int>(), 0, 255));
+    if (in["shuffle"].is<bool>()) sc.setShuffle(in["shuffle"]);
     if (in["glitter"].is<bool>() || in["gd"].is<int>())
         sc.setGlitter(in["glitter"] | sc.glitter(), constrain(in["gd"] | sc.glitterDensity(), 1, 255));
     if (in["hold"].is<bool>()) sc.setHold(in["hold"]);
@@ -320,7 +324,7 @@ void setCustom(uint8_t slot, JsonArrayConst colors) {
     Scene::Custom c;
     for (JsonVariantConst v : colors) {
         uint32_t rgb;
-        if (c.n < 6 && parseHex(v.as<const char*>(), rgb)) c.c[c.n++] = Rgb(rgb);
+        if (c.n < Scene::kMaxColors && parseHex(v.as<const char*>(), rgb)) c.c[c.n++] = Rgb(rgb);
     }
     sc.setCustom(slot, c);
     touch();
@@ -354,8 +358,9 @@ void stateJson(JsonDocument& d) {
     char h[8];
     hex(h, singleColor);
     d["color"] = h;
-    d["speed"] = sc.speed();
-    d["ix"] = sc.intensity();
+    d["speed"] = sc.liveSpeed();
+    d["ix"] = sc.liveIntensity();
+    d["shuffle"] = sc.shuffle();
     d["glitter"] = sc.glitter();
     d["gd"] = sc.glitterDensity();
     d["rot"] = sc.rotation() == Scene::kRotateNever ? -1 : int32_t(sc.rotation());
@@ -439,7 +444,11 @@ void streamMeta(Print& out) {
         out.print(F("]}"));
         yield();
     }
-    out.print(F("],\"groups\":[\"xmas\",\"warm\",\"cold\",\"color\"],\"maxLeds\":"));
+    out.print(F("],\"groups\":[\"xmas\",\"warm\",\"cold\",\"green\",\"color\"],"));
+#ifdef PAL_COMPARE
+    out.print(F("\"pairs\":true,"));   // palettes come in orig/mine pairs: the page shows two per row
+#endif
+    out.print(F("\"maxLeds\":"));
     out.print(MAX_LEDS);
     out.print('}');
 }

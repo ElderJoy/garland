@@ -249,7 +249,7 @@ void test_scene_rotation_never_repeats() {
         s.render(t);
         if (s.fxIndex() != prev) { ++changes; prev = s.fxIndex(); }
     }
-    TEST_ASSERT_TRUE(changes >= 50);
+    TEST_ASSERT_TRUE(changes >= 45);   // ~60 periods; an effect that is mid-cycle may hold its scene longer (ROTATE_BUSY_MAX_MS)
 }
 
 // switched off: no scene change and the effect stands still; on again: a full period before the next change
@@ -293,6 +293,37 @@ void test_scene_speed_curve() {
     TEST_PASS();
 }
 
+// shuffle: new effects get random 10 %-step values, the saved ones stay and come back when off
+void test_scene_shuffle_keeps_saved_values() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    s.setLeds(50);
+    s.setSpeed(200);
+    s.play(1);
+    s.setIntensity(33);
+    s.setShuffle(true);
+    bool differs = false;
+    for (int k = 0; k < 20; ++k) {
+        s.next();
+        const uint8_t sp = s.liveSpeed(), ix = s.liveIntensity();
+        TEST_ASSERT_TRUE(sp >= 51 && sp <= 204);
+        TEST_ASSERT_TRUE(ix >= 51 && ix <= 229);
+        if (sp != 200) differs = true;
+        s.setPalette(s.palIndex());   // a palette change keeps the random values
+        TEST_ASSERT_EQUAL_UINT8(sp, s.liveSpeed());
+        TEST_ASSERT_EQUAL_UINT8(ix, s.liveIntensity());
+    }
+    TEST_ASSERT_TRUE(differs);
+    TEST_ASSERT_EQUAL_UINT8(200, s.speed());
+    s.play(1);
+    s.setShuffle(false);
+    TEST_ASSERT_EQUAL_UINT8(200, s.liveSpeed());
+    TEST_ASSERT_EQUAL_UINT8(33, s.liveIntensity());
+    s.next();
+    TEST_ASSERT_EQUAL_UINT8(200, s.liveSpeed());
+    TEST_ASSERT_EQUAL_UINT8(s.intensityOf(s.fxIndex()), s.liveIntensity());
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_registry_ids_unique);
@@ -310,5 +341,6 @@ int main(int, char**) {
     RUN_TEST(test_scene_off_pauses);
     RUN_TEST(test_scene_calibration_pattern);
     RUN_TEST(test_scene_speed_curve);
+    RUN_TEST(test_scene_shuffle_keeps_saved_values);
     return UNITY_END();
 }

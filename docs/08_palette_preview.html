@@ -1,0 +1,537 @@
+<title>Garland Palettes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one long column of palette rows, each a thick glowing strip over a row of bulbs; meta and review on the side. Dark on purpose: LEDs are judged against the dark. */
+:root{
+  --bg:#0d0f14; --panel:#151821; --line:#252a36; --fg:#e8e6df; --muted:#8d93a3;
+  --accent:#ffc861; --keep:#5fd38d; --change:#ffc861; --drop:#ff6b6b;
+  --f-display:"Unbounded",system-ui,sans-serif; --f-body:"Onest",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1{font:700 30px/1.15 var(--f-display);margin:0;letter-spacing:.01em;text-wrap:balance}
+h2{font:500 17px/1.3 var(--f-display);margin:12px 0 0;letter-spacing:.02em;color:var(--accent)}
+.lead{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.fbox{flex:1 1 560px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.frow{display:flex;gap:8px;align-items:center;min-width:0}
+.fl{flex:0 0 92px;font:500 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#fQ{font:13px var(--f-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;width:min(320px,100%);min-width:0}
+#fQ:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.act{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px #ffffff30}
+.mostly{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted)}
+.mostly span{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.mostly i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff30}
+@media (max-width:760px){.fl{flex-basis:64px}.act{flex-direction:row;align-items:center;flex-wrap:wrap}}
+.chip{font:500 12px var(--f-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.chip:focus-visible,.vb:focus-visible,textarea:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sp{flex:1}
+.tally{font:12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.copy{font:600 13px var(--f-body);background:var(--accent);color:#1a1405;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.list{display:flex;flex-direction:column;gap:14px}
+.pal{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px 20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.pal[data-v="keep"]{border-color:color-mix(in srgb,var(--keep) 55%,var(--line))}
+.pal[data-v="change"]{border-color:color-mix(in srgb,var(--change) 55%,var(--line))}
+.pal[data-v="drop"]{opacity:.55}
+.main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.title b{font:500 19px var(--f-display)}
+.title code{font:12px var(--f-mono);color:var(--muted)}
+.tag{font:500 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.o-legacy{color:#ffb38a;border-color:#6b4330}
+.o-fastled{color:#8ad1ff;border-color:#2c5670}
+.o-wled{color:#c9a6ff;border-color:#4f3a75}
+.o-own{color:var(--keep);border-color:#2f6b47}
+.o-cand{color:var(--accent);border-color:#6b5320}
+canvas.strip{width:100%;height:64px;border-radius:8px;display:block;image-rendering:auto}
+canvas.bulbs{width:100%;height:26px;display:block}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.c{display:inline-flex;align-items:center;gap:6px;font:11px var(--f-mono);color:var(--muted);background:#0f1218;border:1px solid var(--line);border-radius:6px;padding:3px 7px 3px 3px;font-variant-numeric:tabular-nums}
+.c i{width:18px;height:18px;border-radius:4px;display:block;box-shadow:inset 0 0 0 1px #ffffff14}
+.c em{font-style:normal;color:var(--fg)}
+.mean{margin:0;max-width:75ch}
+.note{margin:0;color:var(--muted);font-size:13px}
+.side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.vbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vb{font:600 13px var(--f-body);background:#0f1218;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 0;cursor:pointer}
+.vb[aria-pressed="true"][data-v="keep"]{color:#0c1a11;background:var(--keep);border-color:var(--keep)}
+.vb[aria-pressed="true"][data-v="change"]{color:#1a1405;background:var(--change);border-color:var(--change)}
+.vb[aria-pressed="true"][data-v="drop"]{color:#1c0808;background:var(--drop);border-color:var(--drop)}
+textarea{font:13px/1.4 var(--f-body);color:var(--fg);background:#0f1218;border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;min-height:62px;width:100%}
+.facts{font:12px var(--f-mono);color:var(--muted);display:flex;flex-direction:column;gap:2px}
+#out{width:100%;min-height:160px;font:12px var(--f-mono)}
+/* editor */
+.edbar{display:flex;gap:6px}
+.edbar button{flex:1;font:600 13px var(--f-body);background:#0f1218;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 0;cursor:pointer}
+.edbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.edbar .rst{color:var(--drop)}
+.ed{display:flex;flex-wrap:wrap;gap:8px}
+.it{display:flex;align-items:center;gap:4px;background:#0f1218;border:1px solid var(--line);border-radius:8px;padding:4px}
+.it input[type=color]{width:34px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.it input[type=text],.it input[type=number]{font:12px var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 5px;width:70px}
+.it input[type=number]{width:54px}
+.it button,.ed .add{font:600 13px var(--f-body);background:none;color:var(--muted);border:1px solid var(--line);border-radius:5px;width:26px;height:28px;cursor:pointer;padding:0}
+.it button:hover:not(:disabled){color:var(--fg)}
+.it button[data-k=x]:hover:not(:disabled){color:var(--drop)}
+.it button:disabled,.ed .add:disabled{opacity:.3;cursor:default}
+.ed .add{width:auto;padding:0 12px;border-style:dashed;height:40px}
+.it input:focus-visible,.it button:focus-visible,.edbar button:focus-visible,.ed .add:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.warn{color:var(--change);font-size:13px;margin:0}
+.vhint{margin:0;font-size:12px;color:var(--muted);min-height:1em}
+.vhint:empty{display:none}
+.tag.ed-t{color:var(--accent);border-color:#6b5320}
+.tag.vt-o{color:#8ad1ff;border-color:#2c5670}.tag.vt-y{color:var(--keep);border-color:#2f6b47}
+.altw{display:flex;align-items:center;gap:10px;font:500 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.altw span{flex:0 0 96px}
+canvas.alt{flex:1;min-width:0;height:14px;border-radius:4px;display:block;opacity:.85}
+.flip{flex:1;font:600 13px var(--f-body);background:#0f1218;color:#8ad1ff;border:1px solid #2c5670;border-radius:8px;padding:7px 0;cursor:pointer}
+.flip[aria-pressed="true"]{background:#8ad1ff;color:#08131c;border-color:#8ad1ff}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hb{font:600 12px var(--f-body);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;font-variant-numeric:tabular-nums}
+.hb:disabled{opacity:.35;cursor:default}
+.hb:focus-visible,.flip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* colour picker */
+.it.sel{border-color:var(--accent)}
+.swb{width:34px!important;height:30px!important;border-radius:6px!important;border:1px solid #ffffff22!important;cursor:pointer}
+.pk{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 18px;background:#0f1218;border:1px solid var(--accent);border-radius:10px;padding:12px}
+.pk-l{display:flex;flex-direction:column;gap:8px}
+.pk canvas{display:block;border-radius:6px;cursor:crosshair;touch-action:none;max-width:100%}
+.pk .sv{width:260px;height:170px}.pk .hue{width:260px;height:16px}
+.pk-r{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pk-prev{display:flex;gap:0;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line);max-width:260px}
+.pk-prev i{flex:1;display:flex;align-items:flex-end;padding:2px 6px;font:10px var(--f-mono);font-style:normal;color:#fff;text-shadow:0 0 3px #000}
+.pk-row{display:grid;grid-template-columns:18px minmax(0,1fr) 58px;gap:8px;align-items:center;font:12px var(--f-mono);color:var(--muted);max-width:420px}
+.pk-row input[type=range]{width:100%;accent-color:var(--accent)}
+.pk input[type=number],.pk input[type=text]{font:12px var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:3px 5px;width:58px}
+.pk-hx{display:flex;gap:8px;align-items:center;font:12px var(--f-mono);color:var(--muted)}
+.pk-hx input[type=text]{width:84px}
+.pk-pre{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+.pk-pre div{display:flex;flex-wrap:wrap;gap:5px}
+.pk-pre b{font:500 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pk-pre button{width:26px;height:26px;border-radius:6px;border:1px solid #ffffff22;cursor:pointer;padding:0}
+.pk-pre button:focus-visible,.swb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pk-foot{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.pk-foot button{font:600 13px var(--f-body);background:none;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 14px;cursor:pointer}
+.pal.picking canvas.strip{cursor:crosshair}
+@media (max-width:560px){.pk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.pal{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Garland Palettes</h1>
+    <p class="lead">Every palette in the firmware, drawn with the firmware's own blending: the thick strip is the full 256-step palette, the dots under it are 50 LEDs of a garland. Below the firmware set are WLED gradients we have not taken yet. Press Edit colours on any palette to change, add, remove or move its colours; the strip redraws as you go. Mark each one Keep, Change or Drop, add a note, then copy the review and paste it to Claude: edited palettes come out ready to paste into the firmware.</p>
+    <p class="lead">Palettes you recoloured in the first review carry a <b>Show original</b> button: it flips the palette between its source colours and your version, and the thin strip under the bulbs always shows the other one. The flip is the choice: whichever version is shown is what Copy review exports. Undo and Redo (also Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y) cover colour edits, flips and marks.</p>
+  </header>
+  <div class="legend" id="legend"></div>
+  <div class="bar" id="bar">
+    <div class="fbox">
+      <div class="frow"><span class="fl">Name</span><input type="search" id="fQ" placeholder="e.g. c9, aurora, candy" aria-label="Filter by name" autocomplete="off"></div>
+      <div class="frow"><span class="fl">Source</span><span class="fchips" id="fSrc"></span></div>
+      <div class="frow"><span class="fl">Group</span><span class="fchips" id="fGrp"></span></div>
+      <div class="frow"><span class="fl">Main colour</span><span class="fchips" id="fCol"></span></div>
+      <div class="frow"><span class="fl">Your mark</span><span class="fchips" id="fMark"></span></div>
+      <div class="frow"><span class="fl">Vs source</span><span class="fchips" id="fEd"></span></div>
+    </div>
+    <div class="act"><div class="hist"><button class="hb" id="undo" type="button" disabled title="Undo (Ctrl+Z)">↶ Undo</button><button class="hb" id="redo" type="button" disabled title="Redo (Ctrl+Shift+Z or Ctrl+Y)">↷ Redo</button><button class="hb" id="flipAll" type="button" title="Flip every shown palette that has an original">Show all originals</button></div><button class="copy" id="copy" type="button">Copy review</button><span class="tally" id="tally"></span><span class="tally" id="shown"></span></div>
+  </div>
+  <textarea id="out" hidden readonly aria-label="Review text"></textarea>
+  <section class="list" id="fw"><h2>In the firmware</h2></section>
+  <section class="list" id="cand"><h2>Candidates, not in the firmware (WLED)</h2></section>
+</div>
+
+<script>
+const PALS=[{"id": "rgw", "name": "Red Green White", "group": "Christmas", "kind": "list", "bright": false, "pregamma": true, "origin": "FastLED · TwinkleFox example", "meaning": "Mostly red, a short white glint, then green: classic Christmas trio.", "note": "", "inFw": true, "colors": ["00ff00", "808080", "ff0000"], "orig": ["ff0000", "ff0000", "ff0000", "ff0000", "ff0000", "ff0000", "ff0000", "ff0000", "ff0000", "ff0000", "808080", "808080", "008000", "008000", "008000", "008000"]}, {"id": "candycane", "name": "Candy Cane", "group": "Christmas", "kind": "list", "bright": false, "pregamma": true, "origin": "FastLED · TwinkleFox example", "meaning": "Red and white in equal stripes: a candy cane.", "note": "FastLED calls it RedWhite_p.", "inFw": true, "colors": ["ff0000", "ff0000", "ff0000", "ff0000", "808080", "808080", "808080", "808080", "ff0000", "ff0000", "ff0000", "ff0000", "808080", "808080", "808080", "808080"]}, {"id": "c9_new", "name": "C9", "group": "Christmas", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Four solid blocks with hard edges: red, orange, green, blue. C9 bulbs.", "note": "WLED C9_new_gp.", "inFw": true, "stops": [[0, 255, 5, 0], [60, 255, 5, 0], [60, 196, 57, 2], [120, 196, 57, 2], [120, 6, 126, 2], [180, 6, 126, 2], [180, 4, 30, 114], [255, 4, 30, 114]]}, {"id": "jul", "name": "Jul", "group": "Christmas", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "“Jul” is Swedish for Christmas: red → dark green → green → dark red.", "note": "WLED ib_jul01_gp, from cpt-city ing/xmas.", "inFw": true, "stops": [[0, 194, 1, 1], [94, 1, 29, 18], [132, 57, 131, 28], [255, 113, 1, 1]]}, {"id": "candy", "name": "Candy", "group": "Christmas", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Yellow → orange → purple → deep navy.", "note": "WLED candy_gp, from cpt-city bhw1_04.", "inFw": true, "stops": [[0, 229, 227, 1], [15, 227, 101, 3], [142, 40, 1, 80], [198, 17, 1, 79], [255, 0, 0, 45]]}, {"id": "fairy", "name": "Gold", "group": "Christmas", "kind": "list", "bright": true, "pregamma": true, "origin": "FastLED · TwinkleFox example", "meaning": "Warm gold fairy lights, with a few half- and quarter-bright spots.", "note": "Was “Fairy Light”; id kept as fairy.", "inFw": true, "colors": ["ffe42d", "ffe42d", "ffe42d", "ffe42d", "7f7216", "7f7216", "ffe42d", "ffe42d", "3f390b", "3f390b", "ffe42d", "ffe42d", "ffe42d", "ffe42d", "ffe42d", "ffe42d"]}, {"id": "fire", "name": "Fire", "group": "Warm", "kind": "list", "bright": false, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Deep maroon rising to red, orange and gold: embers in a fireplace.", "note": "", "inFw": true, "colors": ["300000", "440000", "880000", "ff0000", "ff6600", "ffcc00"]}, {"id": "heat2", "name": "Heat 2", "group": "Warm", "kind": "grad", "bright": false, "pregamma": true, "origin": "FastLED · built-in", "meaning": "Black → red → orange → yellow → white in 16 even steps: the palette of the classic Fire 2012 effect.", "note": "FastLED HeatColors_p (a list); converted by Claude into a 16-stop gradient.", "inFw": true, "stops": [[0, 0, 0, 0], [17, 51, 0, 0], [34, 102, 0, 0], [51, 153, 0, 0], [68, 204, 0, 0], [85, 255, 0, 0], [102, 255, 51, 0], [119, 255, 102, 0], [136, 255, 153, 0], [153, 255, 204, 0], [170, 255, 255, 0], [187, 255, 255, 51], [204, 255, 255, 102], [221, 255, 255, 153], [238, 255, 255, 204], [255, 255, 255, 255]]}, {"id": "heat", "name": "Heat", "group": "Warm", "kind": "list", "bright": false, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Purple → red → yellow → pale cream: glowing hot metal.", "note": "", "inFw": true, "colors": ["700070", "ff0000", "ffff00", "ffffcc"]}, {"id": "yelblu_hot", "name": "Yelblu Hot", "group": "Warm", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Near-black violet → dark red → orange → yellow.", "note": "WLED yelblu_hot_gp, recoloured 2026-11-27.", "inFw": true, "stops": [[0, 13, 0, 38], [58, 13, 0, 38], [122, 132, 0, 114], [158, 255, 13, 0], [183, 255, 64, 0], [219, 255, 132, 0], [255, 251, 255, 0]], "orig": [[0, 4, 2, 9], [58, 16, 0, 47], [122, 24, 0, 16], [158, 144, 9, 1], [183, 179, 45, 1], [219, 220, 114, 2], [255, 234, 237, 1]]}, {"id": "sunset", "name": "Sunset", "group": "Warm", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Dark red → orange → rose → purple → deep blue: a real sunset.", "note": "WLED Sunset_Real_gp.", "inFw": true, "stops": [[0, 120, 0, 0], [22, 179, 22, 0], [51, 255, 104, 0], [85, 167, 22, 18], [135, 100, 0, 103], [198, 16, 0, 130], [255, 0, 0, 160]]}, {"id": "sun", "name": "Sun", "group": "Warm", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Five close shades from lemon yellow to orange: warm sunshine.", "note": "", "inFw": true, "colors": ["fff95b", "ffe048", "ffc635", "ffad22", "ff930f", "ff6000"], "orig": ["fff95b", "ffe048", "ffc635", "ffad22", "ff930f"]}, {"id": "autumn", "name": "Autumn", "group": "Warm", "kind": "list", "bright": false, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Rust, amber, pine green, burgundy, plum and olive brown: autumn leaves.", "note": "", "inFw": true, "colors": ["8b1509", "ce7612", "168260", "801138", "320f52", "7a5000"], "orig": ["8b1509", "ce7612", "11805d", "801138", "32154b", "724c04"]}, {"id": "ice", "name": "Ice", "group": "Cold", "kind": "list", "bright": false, "pregamma": true, "origin": "FastLED · TwinkleFox example", "meaning": "Dark navy, a little blue, one icy highlight.", "note": "", "inFw": true, "colors": ["090c30", "101552", "212980", "5080c0", "ffffff"], "orig": ["0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "0c1040", "182080", "182080", "182080", "5080c0"]}, {"id": "blue", "name": "Blue", "group": "Cold", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "White, blue and cyan: cold and icy.", "note": "", "inFw": true, "colors": ["ffffff", "0000ff", "00ffff"]}, {"id": "icefire", "name": "Icefire", "group": "Cold", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Black → navy → blue → cyan → white: cold fire.", "note": "WLED fierce_ice_gp.", "inFw": true, "stops": [[0, 0, 0, 0], [59, 0, 9, 45], [119, 0, 38, 255], [149, 3, 100, 255], [180, 23, 199, 255], [217, 100, 235, 255], [255, 255, 255, 255]]}, {"id": "breeze", "name": "Breeze", "group": "Cold", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Dark teal → teal → light blue → sea teal: an ocean breeze.", "note": "WLED es_ocean_breeze_036_gp, from cpt-city.", "inFw": true, "stops": [[0, 1, 6, 7], [89, 1, 99, 111], [153, 144, 209, 255], [255, 0, 73, 82]]}, {"id": "fairy_reaf", "name": "Fairy Reaf", "group": "Cold", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Magenta → turquoise → pale aqua → white.", "note": "WLED fairy_reaf_gp.", "inFw": true, "stops": [[0, 184, 1, 128], [160, 1, 193, 182], [219, 153, 227, 190], [255, 255, 255, 255]]}, {"id": "april_night", "name": "April Night", "group": "Cold", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Dark navy sky with five narrow coloured flashes: teal, green, amber, orange, pink.", "note": "WLED April_Night_gp.", "inFw": true, "stops": [[0, 1, 5, 45], [25, 5, 169, 175], [61, 1, 5, 45], [76, 45, 175, 31], [112, 1, 5, 45], [127, 249, 150, 5], [162, 1, 5, 45], [178, 255, 92, 0], [214, 1, 5, 45], [229, 223, 45, 72], [255, 1, 5, 45]], "orig": [[0, 1, 5, 45], [10, 1, 5, 45], [25, 5, 169, 175], [40, 1, 5, 45], [61, 1, 5, 45], [76, 45, 175, 31], [91, 1, 5, 45], [112, 1, 5, 45], [127, 249, 150, 5], [143, 1, 5, 45], [162, 1, 5, 45], [178, 255, 92, 0], [193, 1, 5, 45], [214, 1, 5, 45], [229, 223, 45, 72], [244, 1, 5, 45], [255, 1, 5, 45]]}, {"id": "greens", "name": "Greens", "group": "Green", "kind": "list", "bright": false, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Pale mint down to dark forest green: a fir tree.", "note": "", "inFw": true, "colors": ["d2f7cd", "91f086", "48bf53", "11823b", "008000", "044323", "07281a", "011712"], "orig": ["e5f2e5", "91f086", "48bf53", "11823b", "008000", "004d25", "18392b", "02231c"]}, {"id": "lime", "name": "Lime", "group": "Green", "kind": "list", "bright": false, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Dark green, then bright lime → yellow → amber.", "note": "Recoloured 2026-11-27.", "inFw": true, "colors": ["002600", "68f000", "ccff00", "f0ff00", "ffff36", "ffd500"], "orig": ["51f000", "6fff00", "96ff00", "c9ff00", "f0ff00"]}, {"id": "rgb", "name": "RGB", "group": "Colourful", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Pure red, green and blue in turn: the three LED primaries, nothing in between but blends.", "note": "", "inFw": true, "colors": ["ff0000", "00ff00", "0000ff"]}, {"id": "rainbow", "name": "Rainbow", "group": "Colourful", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "The full spectrum red → orange → yellow → green → cyan → blue → violet, wrapping back to red.", "note": "", "inFw": true, "colors": ["ff0000", "ff8000", "ffff00", "00ff00", "00ffff", "0000ff", "5500ab"]}, {"id": "rainbow_stripe", "name": "Rainbow Stripe", "group": "Colourful", "kind": "list", "bright": false, "pregamma": true, "origin": "FastLED · built-in", "meaning": "Eight rainbow colours with black between each one: separated stripes.", "note": "FastLED RainbowStripeColors_p.", "inFw": true, "colors": ["ff0000", "000000", "ab5500", "000000", "abab00", "000000", "00ff00", "000000", "00ab55", "000000", "0000ff", "000000", "5500ab", "000000", "ab0055", "000000"]}, {"id": "temperature", "name": "Temperature", "group": "Colourful", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Blue → cyan → green → yellow → orange → red: a thermometer scale.", "note": "WLED temperature_gp.", "inFw": true, "stops": [[0, 1, 27, 105], [14, 1, 40, 127], [28, 1, 70, 168], [42, 1, 92, 197], [56, 1, 119, 221], [70, 3, 130, 151], [84, 23, 156, 149], [99, 67, 182, 112], [113, 121, 201, 52], [127, 142, 203, 11], [141, 224, 223, 1], [155, 252, 187, 2], [170, 247, 147, 1], [184, 237, 87, 1], [198, 229, 43, 1], [226, 171, 2, 2], [240, 80, 3, 3], [255, 80, 3, 3]]}, {"id": "party", "name": "Party", "group": "Colourful", "kind": "list", "bright": false, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Purple, red, orange and yellow, then back through pink to blue. No green at all.", "note": "The same 16 colours as FastLED PartyColors_p.", "inFw": true, "colors": ["5500ab", "84007c", "b5004b", "e5001b", "e81700", "b84700", "ab7700", "abab00", "ab5500", "dd2200", "f2000e", "c2003e", "8f0071", "5f00a1", "2f00d0", "0007f9"]}, {"id": "magenta", "name": "Magenta", "group": "Colourful", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Navy → blue → violet → magenta → white.", "note": "WLED BlacK_Blue_Magenta_White_gp, recoloured 2026-11-27.", "inFw": true, "stops": [[0, 25, 0, 119], [42, 25, 0, 119], [84, 27, 0, 255], [127, 117, 56, 255], [170, 255, 0, 255], [212, 255, 55, 255], [255, 255, 255, 255]], "orig": [[0, 0, 0, 0], [42, 0, 0, 45], [84, 0, 0, 255], [127, 42, 0, 255], [170, 255, 0, 255], [212, 255, 55, 255], [255, 255, 255, 255]]}, {"id": "rewhi", "name": "Rewhi", "group": "Colourful", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Lavender, rose, orange, red, mauve and dusky violet.", "note": "WLED ib15_gp, recoloured 2026-11-27.", "inFw": true, "stops": [[0, 113, 91, 147], [72, 157, 88, 78], [89, 208, 85, 33], [107, 255, 29, 11], [141, 137, 31, 39], [255, 59, 33, 89]]}, {"id": "red_reaf", "name": "Red Reaf", "group": "Colourful", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Navy → light blue → red → dark red.", "note": "WLED red_reaf_gp.", "inFw": true, "stops": [[0, 3, 13, 43], [104, 78, 141, 240], [188, 255, 0, 0], [255, 28, 1, 1]]}, {"id": "toxy_reaf", "name": "Toxy Reaf", "group": "Colourful", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Neon green → purple.", "note": "WLED toxy_reaf_gp.", "inFw": true, "stops": [[0, 1, 221, 53], [255, 73, 3, 178]]}, {"id": "carousel", "name": "Carousel", "group": "Colourful", "kind": "list", "bright": false, "pregamma": false, "origin": "Dmitry · custom palette", "meaning": "Orange, blue, green, pink, sky blue and violet: a bright fairground mix.", "note": "Made on the garland page as custom palette 1; added 2026-11-30.", "inFw": true, "colors": ["ff9a3c", "0000ff", "00ff00", "ff3cb4", "00b4ff", "8a00ff"]}, {"id": "summer", "name": "Summer", "group": "Colourful", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Red, pink, orange, yellow, lime, sea green, teal and navy: a beach mix.", "note": "", "inFw": true, "colors": ["b81616", "f13057", "f68118", "f2ab1e", "f9ca00", "aef133", "19ee9f", "0ea7b5", "0c457d"]}, {"id": "pastel", "name": "Pastel", "group": "Colourful", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Muted green, blue, sand, brick and lavender: soft and calm.", "note": "", "inFw": true, "colors": ["75aa68", "5960ae", "e4be6c", "ca5959", "8366ac"]}, {"id": "gaang", "name": "Gaang", "group": "Colourful", "kind": "list", "bright": true, "pregamma": false, "origin": "Legacy · ESPurna garland", "meaning": "Saffron, sky blue, brown, sage, mauve and slate. The name likely refers to the hero team of the cartoon “Avatar”.", "note": "", "inFw": true, "colors": ["e7a532", "46a8ca", "af7440", "b4d29d", "9f5b72", "585c82"]}, {"id": "c_c9", "name": "C9", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Four solid blocks, red, orange, green, blue: the darker, older version of C9.", "inFw": false, "note": "WLED C9_gp. Survey rating: ★★★.", "stops": [[0, 184, 4, 0], [60, 184, 4, 0], [65, 144, 44, 2], [125, 144, 44, 2], [130, 4, 96, 2], [190, 4, 96, 2], [195, 7, 7, 88], [255, 7, 7, 88]]}, {"id": "c_c9_2", "name": "C9 2", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Solid blocks of green, blue, red, orange and amber.", "inFw": false, "note": "WLED C9_2_gp. Survey rating: ★★★.", "stops": [[0, 6, 126, 2], [45, 6, 126, 2], [45, 4, 30, 114], [90, 4, 30, 114], [90, 255, 5, 0], [135, 255, 5, 0], [135, 196, 57, 2], [180, 196, 57, 2], [180, 137, 85, 2], [255, 137, 85, 2]]}, {"id": "c_candy2", "name": "Candy2", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Gold and orange glints on near-black brown and blue: ornaments in the dark.", "inFw": false, "note": "WLED candy2_gp. Survey rating: ★★ gold.", "stops": [[0, 39, 33, 34], [25, 4, 6, 15], [48, 49, 29, 22], [73, 224, 173, 1], [89, 177, 35, 5], [130, 4, 6, 15], [163, 255, 114, 6], [186, 224, 173, 1], [211, 39, 33, 34], [255, 1, 1, 1]]}, {"id": "c_pink_candy", "name": "Pink Candy", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "White, blue and magenta in turn, with a purple dip.", "inFw": false, "note": "WLED pink_candy_gp. Survey rating: ★.", "stops": [[0, 255, 255, 255], [45, 7, 12, 255], [112, 227, 1, 127], [112, 227, 1, 127], [140, 255, 255, 255], [155, 227, 1, 127], [196, 45, 1, 99], [255, 255, 255, 255]]}, {"id": "c_aurora_2", "name": "Aurora 2", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Green → lime → teal → pink → lilac: a softer, more colourful aurora.", "inFw": false, "note": "WLED Aurora2_gp. Survey rating: ★.", "stops": [[0, 17, 177, 13], [64, 121, 242, 5], [128, 25, 173, 121], [192, 250, 77, 127], [255, 171, 101, 221]]}, {"id": "c_atlantica", "name": "Atlantica", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Navy → blue → green → teal → green: deep sea.", "inFw": false, "note": "WLED Atlantica_gp. Survey rating: ★.", "stops": [[0, 0, 28, 112], [50, 32, 96, 255], [100, 0, 243, 45], [150, 12, 95, 82], [200, 25, 190, 95], [255, 40, 170, 80]]}, {"id": "c_lite_light", "name": "Lite Light", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Almost black with faint grey and violet. Too dim for most effects.", "inFw": false, "note": "WLED lite_light_gp. Survey rating: — (very dim).", "stops": [[0, 0, 0, 0], [9, 1, 1, 1], [40, 5, 5, 6], [66, 5, 5, 6], [101, 10, 1, 12], [255, 0, 0, 0]]}, {"id": "c_red_flash", "name": "Red Flash", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Black → red → a peach flash → red → black.", "inFw": false, "note": "WLED red_flash_gp. Survey rating: ★★.", "stops": [[0, 0, 0, 0], [99, 227, 1, 1], [130, 249, 199, 95], [155, 227, 1, 1], [255, 0, 0, 0]]}, {"id": "c_blink_red", "name": "Blink Red", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Near-black and dark violet, then pink, purple and blue.", "inFw": false, "note": "WLED blink_red_gp. Survey rating: ★.", "stops": [[0, 1, 1, 1], [43, 4, 1, 11], [76, 10, 1, 3], [109, 161, 4, 29], [127, 255, 86, 123], [165, 125, 16, 160], [204, 35, 13, 223], [255, 18, 2, 18]]}, {"id": "c_red_shift", "name": "Red Shift", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Plum → dark red → gold → orange → red → black.", "inFw": false, "note": "WLED red_shift_gp. Survey rating: ★.", "stops": [[0, 31, 1, 27], [45, 34, 1, 16], [99, 137, 5, 9], [132, 213, 128, 10], [175, 199, 22, 1], [201, 199, 9, 6], [255, 1, 0, 1]]}, {"id": "c_departure", "name": "Departure", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Dark brown → orange → cream → white → light green → green → dark green.", "inFw": false, "note": "WLED departure_gp. Survey rating: ★.", "stops": [[0, 8, 3, 0], [42, 23, 7, 0], [63, 75, 38, 6], [84, 169, 99, 38], [106, 213, 169, 119], [116, 255, 255, 255], [138, 135, 255, 138], [148, 22, 255, 24], [170, 0, 255, 0], [191, 0, 136, 0], [212, 0, 55, 0], [255, 0, 55, 0]]}, {"id": "c_tiamat", "name": "Tiamat", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Navy → teal → aqua → magenta → purple → aqua → light blue → white.", "inFw": false, "note": "WLED Tiamat_gp. Survey rating: ★.", "stops": [[0, 1, 2, 14], [33, 2, 5, 35], [100, 13, 135, 92], [120, 43, 255, 193], [140, 247, 7, 249], [160, 193, 17, 208], [180, 39, 255, 154], [200, 4, 213, 236], [220, 39, 252, 135], [240, 193, 213, 253], [255, 255, 249, 255]]}, {"id": "c_sakura", "name": "Sakura", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Red, coral, pink and salmon: cherry blossom.", "inFw": false, "note": "WLED Sakura_gp. Survey rating: ★.", "stops": [[0, 196, 19, 10], [65, 255, 69, 45], [130, 223, 45, 72], [195, 255, 82, 103], [255, 223, 13, 17]]}, {"id": "c_retro_clown", "name": "Retro Clown", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Orange → red → purple.", "inFw": false, "note": "WLED retro_clown_gp. Survey rating: ★.", "stops": [[0, 227, 101, 3], [117, 194, 18, 19], [255, 92, 8, 192]]}, {"id": "c_aqua_flash", "name": "Aqua Flash", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Black → aqua → yellow → white flash → yellow → aqua → black.", "inFw": false, "note": "WLED aqua_flash_gp. Survey rating: ★.", "stops": [[0, 0, 0, 0], [66, 57, 227, 233], [96, 255, 255, 8], [124, 255, 255, 255], [153, 255, 255, 8], [188, 57, 227, 233], [255, 0, 0, 0]]}, {"id": "c_red_blue", "name": "Red & Blue", "group": "Candidate", "kind": "grad", "bright": false, "pregamma": true, "origin": "WLED v0.14.4", "meaning": "Navy, plum, red, purple and slate: a red and blue mix.", "inFw": false, "note": "WLED rgi_15_gp. Survey rating: ★.", "stops": [[0, 4, 1, 70], [31, 55, 1, 30], [63, 255, 4, 7], [95, 59, 2, 29], [127, 11, 3, 50], [159, 39, 8, 60], [191, 112, 19, 40], [223, 78, 11, 39], [255, 29, 8, 59]]}];
+const $=s=>document.querySelector(s);
+const hex=v=>[parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16)];
+const toHex=c=>c.map(x=>x.toString(16).padStart(2,'0')).join('');
+const lerp=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t/255));
+
+// Same maths as Palette::loadList / loadGradient (src/pal/palette.cpp), on the authored colours.
+function lut(p){
+  const L=[];
+  if(p.kind==='list'){
+    const c=p.colors.slice(0,16).map(hex),n=c.length;
+    for(let k=0;k<256;k++){const pos=k*n,i0=(pos>>8)%n,i1=(i0+1)%n;L.push(lerp(c[i0],c[i1],pos&255))}
+  }else{
+    const s=p.stops.slice(0,20),n=s.length;let seg=0;
+    for(let k=0;k<256;k++){
+      while(seg+1<n&&k>s[seg+1][0])seg++;
+      const c=st=>st.slice(1);
+      if(seg+1>=n){L.push(c(s[n-1]));continue}
+      const a=s[seg][0],b=s[seg+1][0];
+      if(k<=a||b===a){L.push(c(s[seg]));continue}
+      L.push(lerp(c(s[seg]),c(s[seg+1]),Math.floor((k-a)*255/(b-a))));
+    }
+  }
+  return L;
+}
+
+function originKey(o){return o.startsWith('Legacy')?'legacy':o.startsWith('FastLED')?'fastled':o.startsWith('Dmitry')?'own':'wled'}
+
+function drawStrip(cv,L){
+  cv.width=256;cv.height=1;const x=cv.getContext('2d'),d=x.createImageData(256,1);
+  L.forEach((c,i)=>{d.data.set([c[0],c[1],c[2],255],i*4)});x.putImageData(d,0,0);
+}
+function drawBulbs(cv,L){
+  const w=cv.clientWidth||600,h=26,dpr=Math.min(2,window.devicePixelRatio||1),N=50;
+  cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const step=w/N,r=Math.min(5,step*.32);
+  x.strokeStyle='#2a2f3b';x.lineWidth=1;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();
+  for(let i=0;i<N;i++){
+    const c=L[Math.floor(i*256/N)],cx=step*(i+.5),cy=h/2,col=`rgb(${c})`;
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,r*2.4);
+    g.addColorStop(0,`rgba(${c},.55)`);g.addColorStop(1,`rgba(${c},0)`);
+    x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.4,0,7);x.fill();
+    x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  }
+}
+
+function swatches(p){
+  if(p.kind==='list'){
+    const runs=[];p.colors.forEach(c=>{const l=runs[runs.length-1];if(l&&l.c===c)l.n++;else runs.push({c,n:1})});
+    return runs.map(r=>`<span class="c"><i style="background:#${r.c}"></i><em>#${r.c}</em>${r.n>1?' ×'+r.n:''}</span>`).join('');
+  }
+  return p.stops.map(s=>`<span class="c" title="position ${s[0]} of 255"><i style="background:rgb(${s.slice(1)})"></i>${String(s[0]).padStart(3,' ')} <em>#${toHex(s.slice(1))}</em></span>`).join('');
+}
+
+// ---- review and edits, kept in this browser only ----
+// R: marks and notes (round 2: the first review's marks were applied to the firmware on 2026-11-27)
+// E: colour edits on top of the firmware colours · V: palettes flipped to their original (source) colours
+let R={},E={},V={};
+try{R=JSON.parse(localStorage.getItem('palReview2')||'{}')}catch(e){}
+try{E=JSON.parse(localStorage.getItem('palEdits')||'{}')}catch(e){}
+try{V=JSON.parse(localStorage.getItem('palFlip')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('palReview2',JSON.stringify(R))}catch(e){}};
+const saveE=()=>{try{localStorage.setItem('palEdits',JSON.stringify(E))}catch(e){}};
+const saveV=()=>{try{localStorage.setItem('palFlip',JSON.stringify(V))}catch(e){}};
+const key=p=>p.kind==='list'?'colors':'stops';
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// edits left from the first review are now the firmware colours: drop them, and those of palettes no longer here
+Object.keys(E).forEach(id=>{const p=PALS.find(q=>q.id===id);if(!p||!E[id][key(p)]||same(E[id][key(p)],p[key(p)]))delete E[id]});
+Object.keys(V).forEach(id=>{if(!PALS.some(q=>q.id===id&&q.orig))delete V[id]});
+saveE();saveV();
+const mine=p=>E[p.id]?{...p,...E[p.id]}:p;                       // your version: firmware colours plus edits made here
+const eff=p=>V[p.id]&&p.orig?{...p,[key(p)]:p.orig}:mine(p);     // what is shown and exported
+const verOf=p=>V[p.id]&&p.orig?'original':E[p.id]?(p.orig?'re-edited here':'edited here'):p.orig?'your edit':'unchanged';
+
+// ---- undo / redo: snapshots of edits, flips and marks; a drag in the picker is one step
+const H={u:[],r:[],k:null,t:0};
+const snap=()=>JSON.stringify({E,V,M:Object.fromEntries(Object.entries(R).filter(([,r])=>r.v).map(([id,r])=>[id,r.v]))});
+function remember(k){const now=Date.now();
+  if(k&&k===H.k&&now-H.t<1200){H.t=now;return}
+  H.k=k||null;H.t=now;H.u.push(snap());if(H.u.length>300)H.u.shift();H.r=[];histUi()}
+function restore(t){const o=JSON.parse(t);E=o.E;V=o.V;
+  Object.keys(R).forEach(id=>{const v=o.M[id];R[id]={...R[id],v}});Object.entries(o.M).forEach(([id,v])=>{R[id]={...(R[id]||{}),v}});
+  saveE();saveV();save();refreshAll()}
+function undo(){if(!H.u.length)return;H.r.push(snap());restore(H.u.pop());H.k=null;histUi()}
+function redo(){if(!H.r.length)return;H.u.push(snap());restore(H.r.pop());H.k=null;histUi()}
+function histUi(){$('#undo').disabled=!H.u.length;$('#redo').disabled=!H.r.length;
+  $('#undo').textContent=`↶ Undo${H.u.length?' '+H.u.length:''}`;$('#redo').textContent=`↷ Redo${H.r.length?' '+H.r.length:''}`}
+const MAX=p=>p.kind==='list'?16:20, MIN=p=>p.kind==='list'?1:2;
+const items=p=>p.kind==='list'?p.colors.map(c=>({c})):p.stops.map(s=>({c:toHex(s.slice(1)),pos:s[0]}));
+function setItems(p,it,k){
+  remember(k);
+  const v=p.kind==='list'?it.map(x=>x.c):it.map(x=>[x.pos,...hex(x.c)]);
+  delete V[p.id];delete E[p.id];
+  if(p.orig&&same(v,p.orig))V[p.id]=true;else if(!same(v,p[key(p)]))E[p.id]={[key(p)]:v};
+  saveE();saveV();
+}
+
+function editor(p,sel){
+  const it=items(eff(p)),g=p.kind==='grad',n=it.length;
+  return `<div class="ed">${it.map((x,j)=>`<div class="it${j===sel?' sel':''}" data-j="${j}">
+      <button type="button" class="swb" data-k="pick" style="background:#${x.c}" title="Open the colour picker" aria-label="Choose colour ${j+1}"></button>
+      <input type="text" data-k="hex" value="#${x.c}" maxlength="7" spellcheck="false" aria-label="Hex of colour ${j+1}">
+      ${g?`<input type="number" data-k="pos" min="0" max="255" value="${x.pos}" title="Position 0–255" aria-label="Position of stop ${j+1}">`:''}
+      <button type="button" data-k="l" title="Move left" ${j?'':'disabled'}>‹</button>
+      <button type="button" data-k="r" title="Move right" ${j<n-1?'':'disabled'}>›</button>
+      <button type="button" data-k="x" title="Remove" ${n>MIN(p)?'':'disabled'}>×</button>
+    </div>`).join('')}
+    <button type="button" class="add" data-k="add" ${n<MAX(p)?'':'disabled'}>+ Add ${g?'stop':'colour'}</button>${sel!=null?picker(p,sel):''}</div>`;
+}
+function warn(p){
+  const e=eff(p);if(p.kind!=='grad')return '';
+  const s=e.stops,w=[];
+  if(s[0][0]!==0)w.push('the first stop must be at 0');
+  if(s[s.length-1][0]!==255)w.push('the last stop must be at 255');
+  return w.length?`Firmware rule: ${w.join(' and ')}.`:'';
+}
+
+// Main colours: each of the 256 palette steps falls in one bucket; the share is how much of the palette it covers.
+const BK={red:['Red','#ff2a2a'],orange:['Orange','#ff8a1f'],yellow:['Yellow','#ffe23a'],green:['Green','#33d65a'],cyan:['Cyan','#2fe0e0'],
+  blue:['Blue','#3b5bff'],purple:['Purple','#9b4dff'],pink:['Pink','#ff5fb8'],white:['White','#f4f1e8'],dark:['Dark','#2b303d']};
+function bucket([r,g,b]){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  if(mx<48)return 'dark';
+  if((mx-mn)/mx<.22)return mx>=100?'white':'dark';
+  const d=mx-mn;let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;
+  return h<12?'red':h<40?'orange':h<70?'yellow':h<160?'green':h<200?'cyan':h<250?'blue':h<290?'purple':h<340?'pink':'red';
+}
+function shares(L){const o={};L.forEach(c=>{const k=bucket(c);o[k]=(o[k]||0)+1/256});return o}
+
+// ---- detailed colour picker ----
+const PRESETS=[['Warm white','ffb35c'],['Soft white','ffd9a8'],['Cool white','e8f0ff'],['Red','ff0000'],['Deep orange','ff3000'],['Orange','ff6000'],['Amber','ffa000'],
+  ['Yellow','ffe000'],['Lime','9aff00'],['Green','00ff00'],['Spring','00ff60'],['Teal','00ffb0'],['Cyan','00ffff'],['Sky','0090ff'],['Blue','0000ff'],
+  ['Violet','5000ff'],['Purple','a000ff'],['Magenta','ff00ff'],['Pink','ff2080'],['Rose','ff6070'],['Navy','01052d'],['Dim grey','303030'],['Black','000000']];
+function rgb2hsv([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}
+  return [Math.round(h),mx?Math.round(d/mx*100):0,Math.round(mx/2.55)]}
+function hsv2rgb(h,s,v){s/=100;v/=100;const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return [f(5),f(3),f(1)]}
+function picker(p,j){
+  const own=[...new Set(items(eff(p)).map(x=>x.c))];
+  const row=(lab,k,i,max)=>`<label class="pk-row"><span>${lab}</span><input type="range" min="0" max="${max}" data-${k}="${i}" aria-label="${lab}"><input type="number" min="0" max="${max}" data-${k}="${i}" aria-label="${lab} value"></label>`;
+  return `<div class="pk">
+    <div class="pk-l"><canvas class="sv" width="520" height="340" aria-label="Saturation and brightness"></canvas><canvas class="hue" width="520" height="32" aria-label="Hue"></canvas></div>
+    <div class="pk-r">
+      <div class="pk-prev"><i class="po" title="Before">before</i><i class="pn" title="Now">now</i></div>
+      ${row('R','c',0,255)}${row('G','c',1,255)}${row('B','c',2,255)}
+      ${row('H','h',0,359)}${row('S','h',1,100)}${row('V','h',2,100)}
+      <div class="pk-hx">Hex <input type="text" data-k="pkhex" maxlength="7" spellcheck="false" aria-label="Hex"></div>
+    </div>
+    <div class="pk-pre"><b>Garland colours</b><div>${PRESETS.map(([n,c])=>`<button type="button" data-k="pre" data-c="${c}" style="background:#${c}" title="${n} #${c}" aria-label="${n}"></button>`).join('')}</div>
+      <b>Already in this palette</b><div>${own.map(c=>`<button type="button" data-k="pre" data-c="${c}" style="background:#${c}" title="#${c}" aria-label="#${c}"></button>`).join('')}</div></div>
+    <div class="pk-foot"><span>Tip: click or drag on the wide strip above to take a colour from it.</span><button type="button" data-k="pkclose">Close picker</button></div>
+  </div>`;
+}
+function openPk(el,p,j){const c=items(eff(p))[j].c,[h,s,v]=rgb2hsv(hex(c));el._pk={j,orig:c,h,s,v};paint(el,p)}
+function setPk(el,p,rgb,hsv){
+  const pk=el._pk,it=items(eff(p));it[pk.j].c=toHex(rgb);setItems(p,it,`pk:${p.id}:${pk.j}`);
+  if(hsv)[pk.h,pk.s,pk.v]=hsv;else{const t=rgb2hsv(rgb);if(t[1]&&t[2])pk.h=t[0];if(t[2])pk.s=t[1];pk.v=t[2]}
+  paint(el,p,false);drawPk(el);
+}
+const pkRgb=el=>hex(items(eff(PALS.find(q=>q.id===el.dataset.id)))[el._pk.j].c); // the stored colour, not an HSV round trip
+function drawPk(el){
+  const pk=el._pk,box=el.querySelector('.pk');if(!pk||!box)return;
+  const c=pkRgb(el),h=toHex(c),act=document.activeElement;
+  const sv=box.querySelector('.sv'),x=sv.getContext('2d'),W=sv.width,H=sv.height;
+  x.fillStyle=`rgb(${hsv2rgb(pk.h,100,100)})`;x.fillRect(0,0,W,H);
+  let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const mx=pk.s/100*W,my=(1-pk.v/100)*H;x.lineWidth=4;x.strokeStyle='#000';x.beginPath();x.arc(mx,my,12,0,7);x.stroke();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();
+  const hu=box.querySelector('.hue'),y=hu.getContext('2d');g=y.createLinearGradient(0,0,hu.width,0);
+  for(let i=0;i<=6;i++)g.addColorStop(i/6,`rgb(${hsv2rgb(i*60,100,100)})`);y.fillStyle=g;y.fillRect(0,0,hu.width,hu.height);
+  const hx=pk.h/360*hu.width;y.fillStyle='#fff';y.fillRect(hx-3,0,6,hu.height);y.strokeStyle='#000';y.lineWidth=2;y.strokeRect(hx-3,1,6,hu.height-2);
+  box.querySelector('.po').style.background='#'+pk.orig;box.querySelector('.pn').style.background='#'+h;
+  box.querySelectorAll('[data-c]:not([data-k])').forEach(i=>{if(i!==act)i.value=c[+i.dataset.c]});
+  box.querySelectorAll('[data-h]').forEach(i=>{if(i!==act)i.value=[pk.h,pk.s,pk.v][+i.dataset.h]});
+  const hi=box.querySelector('[data-k=pkhex]');if(hi!==act)hi.value='#'+h;
+  const it=el.querySelector(`.it[data-j="${pk.j}"]`);if(it){it.querySelector('.swb').style.background='#'+h;it.querySelector('[data-k=hex]').value='#'+h}
+}
+function dragOn(cv,fn){cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}fn(e);
+  const mv=ev=>fn(ev),up=()=>{cv.removeEventListener('pointermove',mv);cv.removeEventListener('pointerup',up)};
+  cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',up)})}
+const frac=(e,cv,ax)=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(1,ax==='x'?(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height))};
+
+// Keep / Add = take the palette exactly as it is on screen now, with any edits.
+function vhint(el,p){const v=(R[p.id]||{}).v,ed=!!E[p.id],k=p.inFw?'Keep':'Add';
+  el.querySelector('.vhint').textContent=v==='keep'?(verOf(p)!=='unchanged'?`${k}: the version shown (${verOf(p)}) goes into the firmware.`:`${k}: the colours go in unchanged.`)
+    :v==='change'?'Change: not final yet. Say in the note what to do, or edit it and press '+k+'.'
+    :v==='drop'?(p.inFw?'Drop: removed from the firmware.':'Skip: not added.')
+    :ed?`Edited but not marked. Press ${k} to take these colours.`:'';}
+function paint(el,p,full=true){
+  const e=eff(p),L=lut(e);el._L=L;
+  drawStrip(el.querySelector('.strip'),L);drawBulbs(el.querySelector('.bulbs'),L);
+  if(full){if(el._pk&&el._pk.j>=items(e).length)el._pk=null;el.querySelector('.sw').innerHTML=el._ed?editor(p,el._pk?el._pk.j:null):swatches(e);if(el._pk)drawPk(el);}
+  el.classList.toggle('picking',!!el._pk);
+  vhint(el,p);
+  el._sh=shares(L);
+  el.querySelector('.mostly').innerHTML='Mostly: '+Object.entries(el._sh).sort((a,b)=>b[1]-a[1]).filter(([,v],i)=>i<3&&v>=.1)
+    .map(([k,v])=>`<span><i style="background:${BK[k][1]}"></i>${BK[k][0].toLowerCase()} ${Math.round(v*100)}%</span>`).join(' · ');
+  el.querySelector('.warn').textContent=warn(p);
+  el.querySelector('.ed-t').hidden=!E[p.id];
+  el.querySelector('.rst').hidden=!E[p.id]&&!V[p.id];
+  if(p.orig){const o=!!V[p.id],vt=el.querySelector('.vt'),fb=el.querySelector('.flip');
+    vt.textContent=o?'showing original':'showing your version';vt.className='tag vt '+(o?'vt-o':'vt-y');
+    fb.setAttribute('aria-pressed',o);fb.textContent=o?'Show your version':'Show original';
+    el.querySelector('.altw span').textContent=o?'Your version':'Original';
+    drawStrip(el.querySelector('.alt'),lut(o?mine(p):{...p,[key(p)]:p.orig}));}
+  const nC=e[key(p)].length;
+  el.querySelector('.kindf').textContent=p.kind==='list'?`List · ${nC} colours, spaced evenly`:`Gradient · ${nC} stops at set positions`;
+  tally();
+}
+
+function row(p){
+  const el=document.createElement('article');el.className='pal';el.dataset.id=p.id;
+  const ok=originKey(p.origin),r=R[p.id]||{};
+  const verbs=p.inFw?[['keep','Keep'],['change','Change'],['drop','Drop']]:[['keep','Add'],['change','Change'],['drop','Skip']];
+  el.innerHTML=`
+    <div class="main">
+      <div class="title"><b>${p.name}</b><code>${p.id}</code>
+        <span class="tag o-${ok}">${p.origin}</span>${p.inFw?'':'<span class="tag o-cand">candidate</span>'}
+        <span class="tag">${p.group}</span><span class="tag ed-t" hidden>edited here</span>${p.orig?'<span class="tag vt"></span>':''}</div>
+      <canvas class="strip" aria-label="${p.name} palette"></canvas>
+      <canvas class="bulbs" aria-hidden="true"></canvas>
+      ${p.orig?'<div class="altw"><span></span><canvas class="alt" aria-label="The other version, for comparison"></canvas></div>':''}
+      <div class="sw"></div>
+      <div class="mostly"></div>
+      <p class="warn"></p>
+      ${p.meaning?`<p class="mean">${p.meaning}</p>`:''}
+      ${p.note?`<p class="note">${p.note}</p>`:''}
+    </div>
+    <div class="side">
+      <div class="vbs">${verbs.map(([v,l])=>`<button type="button" class="vb" data-v="${v}" aria-pressed="${r.v===v}">${l}</button>`).join('')}</div>
+      <p class="vhint"></p>
+      ${p.orig?'<div class="edbar"><button type="button" class="flip" aria-pressed="false">Show original</button></div>':''}
+      <div class="edbar"><button type="button" class="edt" aria-pressed="false">Edit colours</button><button type="button" class="rst" hidden>Reset</button></div>
+      <textarea id="n-${p.id}" placeholder="What to change, or why">${r.n||''}</textarea>
+      <div class="facts">
+        <span class="kindf"></span>
+        ${p.bright?'<span>Bright: no dark colours</span>':''}
+        ${p.pregamma?'<span>Authored for no gamma (linearised on load)</span>':''}
+      </div>
+    </div>`;
+  if(r.v)el.dataset.v=r.v;
+  el.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{
+    const cur=(R[p.id]||{}).v,v=cur===b.dataset.v?undefined:b.dataset.v;
+    remember();R[p.id]={...(R[p.id]||{}),v};save();marks(el,p);tally();vhint(el,p);
+    if(FL.mark!=='all')applyFilters();
+  });
+  el.querySelector('textarea').oninput=e=>{R[p.id]={...(R[p.id]||{}),n:e.target.value};save();tally()};
+  const edt=el.querySelector('.edt'),rst=el.querySelector('.rst');
+  edt.onclick=()=>{el._ed=!el._ed;el._pk=null;edt.setAttribute('aria-pressed',el._ed);edt.textContent=el._ed?'Done':'Edit colours';paint(el,p)};
+  const fb=el.querySelector('.flip');
+  if(fb)fb.onclick=()=>{remember();el._pk=null;if(V[p.id])delete V[p.id];else V[p.id]=true;saveV();paint(el,p);flipUi();if(FL.ed!=='all')applyFilters()};
+  rst.onclick=()=>{if(rst.dataset.sure){remember();el._pk=null;delete E[p.id];delete V[p.id];saveE();saveV();delete rst.dataset.sure;rst.textContent='Reset';paint(el,p)}
+    else{rst.dataset.sure=1;rst.textContent='Sure? Reset';setTimeout(()=>{delete rst.dataset.sure;rst.textContent='Reset'},2500)}};
+  const sw=el.querySelector('.sw');
+  sw.addEventListener('pointerdown',e=>{const pk=el._pk,cv=e.target;if(!pk||cv.tagName!=='CANVAS'||cv.dataset.on)return;
+    cv.dataset.on=1;const f=cv.classList.contains('sv')?ev=>setPk(el,p,hsv2rgb(pk.h,Math.round(frac(ev,cv,'x')*100),Math.round((1-frac(ev,cv,'y'))*100)),[pk.h,Math.round(frac(ev,cv,'x')*100),Math.round((1-frac(ev,cv,'y'))*100)])
+      :ev=>{const h=Math.min(359,Math.round(frac(ev,cv,'x')*360));setPk(el,p,hsv2rgb(h,pk.s,pk.v),[h,pk.s,pk.v])};
+    dragOn(cv,f);f(e);},true);
+  dragOn(el.querySelector('.strip'),e=>{if(!el._pk)return;const k=Math.min(255,Math.floor(frac(e,el.querySelector('.strip'),'x')*256));setPk(el,p,el._L[k].slice())});
+  sw.addEventListener('input',e=>{const t=e.target,pk=el._pk;if(!pk||!t.closest('.pk'))return;
+    if(t.dataset.c!=null&&!t.dataset.k){const c=pkRgb(el);c[+t.dataset.c]=Math.max(0,Math.min(255,+t.value||0));setPk(el,p,c)}
+    else if(t.dataset.h!=null){const v=[pk.h,pk.s,pk.v];v[+t.dataset.h]=Math.max(0,Math.min(+t.max,+t.value||0));setPk(el,p,hsv2rgb(...v),v)}
+    else if(t.dataset.k==='pkhex'){const m=t.value.trim().match(/^#?([0-9a-f]{6})$/i);if(m)setPk(el,p,hex(m[1].toLowerCase()))}
+    e.stopImmediatePropagation();},true);
+  sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+    if(k==='pick'){const j=+b.closest('.it').dataset.j;if(el._pk&&el._pk.j===j)el._pk=null;else return void openPk(el,p,j);paint(el,p)}
+    else if(k==='pre')setPk(el,p,hex(b.dataset.c));
+    else if(k==='pkclose'){el._pk=null;paint(el,p)}
+    else return;
+    e.stopImmediatePropagation();},true);
+  const cur=()=>items(eff(p));
+  sw.addEventListener('input',e=>{
+    const t=e.target,j=+t.closest('.it')?.dataset.j;if(isNaN(j))return;
+    if(t.dataset.k==='col'){const it=cur();it[j].c=t.value.slice(1).toLowerCase();setItems(p,it);
+      t.parentNode.querySelector('[data-k=hex]').value=t.value;paint(el,p,false)}
+  });
+  sw.addEventListener('change',e=>{
+    const t=e.target,j=+t.closest('.it')?.dataset.j;if(isNaN(j))return;const it=cur();
+    if(t.dataset.k==='hex'){const m=t.value.trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+      if(!m){t.value='#'+it[j].c;return}
+      let h=m[1].toLowerCase();if(h.length===3)h=h.replace(/./g,'$&$&');if(h===it[j].c)return;it[j].c=h;setItems(p,it);paint(el,p)}
+    if(t.dataset.k==='pos'){it[j].pos=Math.max(0,Math.min(255,Math.round(+t.value||0)));
+      it.sort((a,b)=>a.pos-b.pos);setItems(p,it);paint(el,p)}
+  });
+  sw.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k,it=cur();
+    const j=+b.closest('.it')?.dataset.j;
+    if(k==='l'||k==='r'){const o=k==='l'?j-1:j+1;[it[j].c,it[o].c]=[it[o].c,it[j].c];if(el._pk&&el._pk.j===j)el._pk.j=o;else if(el._pk&&el._pk.j===o)el._pk.j=j}
+    else if(k==='x'){it.splice(j,1);el._pk=null}
+    else if(k==='add'){
+      if(p.kind==='list')it.push({c:it[it.length-1].c});
+      else{let g=0;for(let i=1;i<it.length;i++)if(it[i].pos-it[i-1].pos>it[g+1].pos-it[g].pos)g=i-1;
+        const a=it[g],z=it[g+1],pos=Math.round((a.pos+z.pos)/2);
+        it.splice(g+1,0,{pos,c:toHex(lerp(hex(a.c),hex(z.c),128))})}
+    }else return;
+    setItems(p,it);paint(el,p);
+  });
+  return el;
+}
+
+const FW=PALS.filter(p=>p.inFw),CA=PALS.filter(p=>!p.inFw);
+const ROWS=[];
+FW.forEach(p=>{const el=row(p);$('#fw').append(el);ROWS.push([el,p])});
+CA.forEach(p=>{const el=row(p);$('#cand').append(el);ROWS.push([el,p])});
+const redrawBulbs=()=>document.querySelectorAll('.pal').forEach(el=>el.offsetParent&&drawBulbs(el.querySelector('.bulbs'),el._L));
+ROWS.forEach(([el,p])=>paint(el,p));
+addEventListener('resize',()=>{clearTimeout(redrawBulbs.t);redrawBulbs.t=setTimeout(redrawBulbs,150)});
+
+// legend + filters
+const ORG=[['legacy','Legacy · ESPurna garland','your earlier firmware, kept verbatim'],['fastled','FastLED','the FastLED library or its TwinkleFox example'],['wled','WLED v0.14.4','WLED gradient palettes, most from the cpt-city archive'],['own','Dmitry · custom palette','made by you on the garland page']];
+$('#legend').innerHTML=ORG.map(([k,l,d])=>`<span><span class="tag o-${k}">${l}</span>${d}</span>`).join('')+
+  `<span>Created by Claude: none. Claude only converted FastLED's Heat colours into the “Heat 2” gradient.</span>`;
+const SRC=[['all','All'],['fw','In firmware'],['cand','Candidates'],['legacy','Legacy'],['fastled','FastLED'],['wled','WLED'],['own','Yours'],['marked','Marked or edited']];
+const GRP=[['all','All'],['Christmas','Christmas'],['Warm','Warm'],['Cold','Cold'],['Green','Green'],['Colourful','Colourful']];
+const COL=[['all','Any'],...Object.entries(BK).map(([k,[l]])=>[k,l])];
+const MARK=[['all','All'],['keep','Keep / Add'],['change','Change'],['drop','Drop / Skip'],['none','No mark']];
+const EDF=[['all','All'],['changed','Changed from source'],['yours','Showing your version'],['orig','Showing original'],['same','Same as source']];
+const FL={src:'all',grp:'all',col:'all',mark:'all',ed:'all'};
+const chips=(id,list,f)=>{$(id).innerHTML=list.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${FL[f]===k}">${f==='col'&&BK[k]?`<span class="dot" style="background:${BK[k][1]}"></span>`:''}${l}</button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;FL[f]=b.dataset.k;$(id).querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilters()}};
+chips('#fSrc',SRC,'src');chips('#fEd',EDF,'ed');chips('#fMark',MARK,'mark');chips('#fGrp',GRP,'grp');chips('#fCol',COL,'col');
+const MAJOR=.2; // a colour counts as a main colour when it covers at least 20% of the palette
+function applyFilters(){
+  let n=0;const q=$('#fQ').value.trim().toLowerCase();
+  ROWS.forEach(([el,p])=>{const r=R[p.id]||{},s=FL.src,c=FL.col;
+    const okS=s==='all'||(s==='fw'&&p.inFw)||(s==='cand'&&!p.inFw)||s===originKey(p.origin)||(s==='marked'&&!!(r.v||(r.n&&r.n.trim())||E[p.id]||V[p.id]));
+    const okE=FL.ed==='all'||(FL.ed==='changed'&&!!p.orig)||(FL.ed==='yours'&&!!p.orig&&!V[p.id])||(FL.ed==='orig'&&!!V[p.id])||(FL.ed==='same'&&!p.orig);
+    const okG=FL.grp==='all'||p.group===FL.grp;
+    const okC=c==='all'||(el._sh[c]||0)>=MAJOR;
+    const okM=FL.mark==='all'||(FL.mark==='none'?!r.v:r.v===FL.mark);
+    const okQ=!q||[p.name,p.id,p.note,p.origin].join(' ').toLowerCase().includes(q);
+    el.hidden=!(okS&&okG&&okC&&okM&&okQ&&okE);if(!el.hidden)n++;});
+  // with a colour chosen, the palettes with most of it come first
+  ['#fw','#cand'].forEach(q=>{const sec=$(q),rows=ROWS.filter(([el])=>el.parentNode===sec);
+    rows.slice().sort((a,b)=>FL.col==='all'?ROWS.indexOf(a)-ROWS.indexOf(b):(b[0]._sh[FL.col]||0)-(a[0]._sh[FL.col]||0)).forEach(([el])=>sec.append(el));
+    sec.hidden=!rows.some(([el])=>!el.hidden)});
+  $('#shown').textContent=`${n} of ${ROWS.length} shown`;
+  redrawBulbs();flipUi();
+}
+// the global flip acts on the shown palettes that have an original: all to original, or all back to your versions
+const flippable=()=>ROWS.filter(([el,p])=>p.orig&&!el.hidden);
+function flipUi(){const f=flippable(),toO=f.some(([,p])=>!V[p.id]);$('#flipAll').disabled=!f.length;
+  $('#flipAll').textContent=toO?'Show all originals':'Show all your versions'}
+$('#flipAll').onclick=()=>{const f=flippable();if(!f.length)return;const toO=f.some(([,p])=>!V[p.id]);remember();
+  f.forEach(([el,p])=>{el._pk=null;if(toO)V[p.id]=true;else delete V[p.id];paint(el,p)});saveV();flipUi();if(FL.ed!=='all')applyFilters()};
+function marks(el,p){const v=(R[p.id]||{}).v;el.querySelectorAll('.vb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+  if(v)el.dataset.v=v;else delete el.dataset.v}
+function refreshAll(){ROWS.forEach(([el,p])=>{marks(el,p);paint(el,p)});applyFilters()}
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const t=e.target,k=e.key.toLowerCase();
+  if(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search)$/.test(t.type)))return;   // their own text undo
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
+histUi();
+$('#fQ').oninput=applyFilters;
+applyFilters();
+
+function tally(){
+  const c={keep:0,change:0,drop:0};let notes=0;
+  Object.values(R).forEach(r=>{if(r.v)c[r.v]++;if(r.n&&r.n.trim())notes++});
+  $('#tally').textContent=`keep ${c.keep} · change ${c.change} · drop ${c.drop} · notes ${notes} · edited ${Object.keys(E).length} · original ${Object.keys(V).length}`;
+}
+
+const GK={Christmas:'G_XMAS',Warm:'G_WARM',Cold:'G_COLD',Green:'G_GREEN',Colourful:'G_COLOR',Candidate:'G_COLOR'};
+function defLine(p){
+  const e=eff(p),f=[p.bright&&'F_BRIGHT',p.pregamma&&'F_PREGAMMA'].filter(Boolean).join(' | ')||'0';
+  const head=`(${p.id}, "${p.name}", ${GK[p.group]||'G_COLOR'}, ${f}, `;
+  return p.kind==='list'?`PAL_LIST${head}${e.colors.map(c=>'0x'+c.toUpperCase()).join(', ')})`
+    :`PAL_GRAD${head}${e.stops.map(s=>s.join(',')).join(', ')})`;
+}
+const defWithVer=p=>`${defLine(p)}   // ${verOf(p)}`;
+function reviewText(){
+  const lab={keep:'KEEP',change:'CHANGE',drop:'DROP'},labC={keep:'ADD',change:'CHANGE',drop:'SKIP'};
+  const line=p=>{const r=R[p.id]||{},n=r.n&&r.n.trim(),ver=verOf(p);if(!r.v&&!n&&ver==='unchanged')return null;
+    return `- ${p.id} (${p.name}): ${ver.toUpperCase()}${r.v?', '+(p.inFw?lab:labC)[r.v]:''}${n?' — '+n.replace(/\s*\n\s*/g,' / '):''}`};
+  const a=FW.map(line).filter(Boolean),b=CA.map(line).filter(Boolean);
+  const take=[...FW.filter(p=>(R[p.id]||{}).v!=='drop'),...CA.filter(p=>(R[p.id]||{}).v==='keep')].map(defWithVer);
+  return `Palette review, round 2 (current state of the page)\n\nIn firmware:\n${a.join('\n')||'- (nothing marked)'}\n\nCandidates:\n${b.join('\n')||'- (nothing marked)'}\n`+
+    `\nCurrent colours of every palette to ship, in palettes.def format (dropped ones left out; the comment says which version):\n${take.join('\n')}\n`;
+}
+$('#copy').onclick=()=>{const t=reviewText(),o=$('#out');o.value=t;
+  const show=()=>{o.hidden=false;o.focus();o.select();$('#copy').textContent='Select and copy the text below'};
+  try{navigator.clipboard.writeText(t).then(()=>{o.hidden=false;$('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy review',1500)},show)}catch(e){show()}};
+</script>

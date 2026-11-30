@@ -10,7 +10,7 @@
     static const char pal_id_##id[] PROGMEM = #id;                    \
     static const char pal_name_##id[] PROGMEM = name;                 \
     static const uint8_t pal_data_##id[] PROGMEM = {__VA_ARGS__};
-#include "pal/palettes.def"
+#include "pal/palette_table.def"
 #undef PAL_LIST
 #undef PAL_GRAD
 
@@ -19,7 +19,7 @@
 #define PAL_GRAD(id, name, group, flags, ...) \
     {pal_id_##id, pal_name_##id, pal_data_##id, uint8_t(sizeof(pal_data_##id) / 4), PalKind::Gradient, uint8_t(flags), group},
 static const PaletteDef kPalettes[] PROGMEM = {
-#include "pal/palettes.def"
+#include "pal/palette_table.def"
 };
 #undef PAL_LIST
 #undef PAL_GRAD

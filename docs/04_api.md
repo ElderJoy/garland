@@ -22,7 +22,7 @@ Ids (effect, palette) are stable strings; indexes are never sent.
 
 Server → page (JSON text frames):
 
-- `{"t":"state", "on":true,"bri":150,"fx":"stars","pal":"rgb","speed":128,"ix":128,"glitter":false,"gd":64,"rot":0,"hold":false,"next":12000,"leds":150,"order":"GRB","limit":0,"name":"Garland","ver":"0.1.0","mA":140,"fxOn":["stars",…],"palOn":["rgb",…],"custom":[["ff0000","ffffff"],[],[],[]],"calib":0}`
+- `{"t":"state", "on":true,"bri":150,"fx":"stars","pal":"rgb","speed":128,"ix":128,"shuffle":false,"glitter":false,"gd":64,"rot":0,"hold":false,"next":12000,"leds":150,"order":"GRB","limit":0,"name":"Garland","ver":"0.1.0","mA":140,"fxOn":["stars",…],"palOn":["rgb",…],"custom":[["ff0000","ffffff"],[],[],[]],"calib":0}`
   - `rot`: scene duration in ms; `0` = random 15–30 s; `-1` = never change. `next`: ms until the next change (`-1` none / on hold).
   - `pal` may be `"custom0"`..`"custom3"` (user palettes) or `"color"` with `"color":"ff8800"` (one colour).
   - `audio`: `true` while WLED Audio Sync packets arrive (one within the last second); the sound effects react only then.
@@ -32,10 +32,11 @@ Server → page (JSON text frames):
 Page → server: one message per user action.
 
 - `{"t":"set", …any subset of state keys…}` — e.g. `{"t":"set","bri":80}`, `{"t":"set","fx":"stars"}`, `{"t":"set","pal":"jul"}`, `{"t":"set","fxOn":["stars","run"]}`, `{"t":"set","color":"ff8800"}`, `{"t":"set","leds":150}`, `{"t":"set","name":"Tree"}`
+  - `shuffle`: `true` gives every new effect (rotation, Next, Prev, a tap) a random speed (20–80 %) and intensity (20–90 %) in 10 % steps; a palette change keeps them. `speed` and `ix` in `state` show what plays now; the saved values are not changed, and `false` brings them back at once. Moving a slider while shuffled saves that value as usual.
 - `{"t":"next"}` / `{"t":"prev"}` — next / previous scene
 - `{"t":"test","c":"ff0000"}` — whole strip one colour through the current colour order (colour-order check); `{"t":"test"}` ends it, and it ends by itself after 2 min
 - binary frame, 44 bytes — one WLED Audio Sync v2 packet (same layout as the UDP one, docs/07_ideas_sound.md §4.1). The page sends these from the phone microphone (Sound → "This phone's microphone"), about 40 per second; sound effects treat them like UDP packets
 - `{"t":"calib","n":120}` — light LEDs 1..n, n-th red; `n:0` ends
-- `{"t":"custom","slot":0,"c":["ff0000","ffffff"]}` — 1..6 colours; `[]` clears
+- `{"t":"custom","slot":0,"c":["ff0000","ffffff"]}` — 1..16 colours; `[]` clears
 
 Multi-garland: the page opens one WebSocket per peer IP and switches which one the controls talk to (chips at the top). All garlands accept `Access-Control-Allow-Origin: *` on `/api/meta`.

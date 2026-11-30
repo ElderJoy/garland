@@ -201,7 +201,7 @@ Cross-origin rules: the WebSocket accepts only private-network or `.local` origi
 - **Top:** garland switcher chips — `All` · `Tree` · `Window` · `Porch` (each with online dot); power button; brightness slider.
 - **Now playing:** effect name, palette gradient, rotation timer; optional live strip preview (D6).
 - **Effects:** grid of cards grouped Twinkle · Fire · Movers · Waves · Festive. Tap = play now; checkbox = in rotation. Search box.
-- **Palettes:** gradient chips grouped Christmas · Warm · Cold · Rainbow · Custom; tap = use now, check = in rotation; "+" opens the custom palette editor (2–6 colour stops).
+- **Palettes:** gradient chips grouped Christmas · Warm · Cold · Rainbow · Custom; tap = use now, check = in rotation; "+" opens the custom palette editor (1–16 colour stops).
 - **Motion:** speed, intensity (label from the effect), glitter, rotate every N s / fixed.
 - **Settings sheet:** name, LED count (guided, §7.4), colour order, PSU limit, Wi-Fi, firmware.
 - Dark theme by default (evening use), light theme follows the phone. Works one-handed on a phone; no external fonts or CDNs (the portal has no internet).
@@ -262,14 +262,16 @@ Sources: WLED v0.14.4 (MIT), FastLED examples (MIT), WS2812FX (MIT); algorithms,
 
 ## 10. Palettes in v1
 
+34 palettes, chosen and recoloured with Dmitry on 2026-11-27 and 2026-11-30 in `docs/08_palette_preview.html` (generator `tools/palette_preview.py`). Sources: ESPurna garland, FastLED (MIT), WLED v0.14.4 (MIT); per-palette origin in that page.
+
 | Group | Palettes |
 |---|---|
-| Existing 14 (verbatim, audit §3) | RGB, Rainbow, Party, Heat, Fire, Blue, Sun, Lime, Greens, Pastel, Summer, Autumn, Winter, Gaang |
-| Christmas (FastLED TwinkleFox, MIT) | Retro C9, Red Green White, Holly, Candy Cane (RedWhite), Fairy Light, Snow, Ice, Blue White |
-| Christmas (WLED gradients) | Jul, C9 New, Candy |
-| Warm / fire | Lava (WLED "Fire"), Heat 2 (FastLED HeatColors), Red Tide, Orangery |
-| Cold / night | Icefire, Aurora, Semi Blue, April Night, Pacifica (3 ocean palettes, used by Pacifica only) |
-| Custom | up to 4 user palettes from the page (2–6 colour stops each), plus "Single colour" |
+| Christmas | Red Green White, Candy Cane, C9, Jul, Candy, Gold (id `fairy`) |
+| Warm | Fire, Heat 2, Heat, Yelblu Hot, Sunset, Sun, Autumn |
+| Cold | Ice, Blue, Icefire, Breeze, Fairy Reaf, April Night; Pacifica's 3 ocean palettes are internal to that effect |
+| Green | Greens, Lime |
+| Colourful | RGB, Rainbow, Rainbow Stripe, Temperature, Party, Magenta, Rewhi, Red Reaf, Toxy Reaf, Carousel (Dmitry's own), Summer, Pastel, Gaang |
+| Custom | up to 4 user palettes from the page (1–16 colours each), plus "Single colour" |
 
 **Format:** one line per palette in `palettes.def`; data in `PROGMEM` either as a colour list (the existing 14, cyclic linear blend, exactly as today `palette.h:25-32`) or as WLED gradient stops `{index,r,g,b}`. The active palette is expanded once into a 256-entry RAM table (768 B), so each LED costs one array read (today: a lazy cache per palette, ~11.5 KB when all are touched).
 

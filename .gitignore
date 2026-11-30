@@ -3,3 +3,4 @@
 node_modules/
 src/net/ui_gz.h
 *.bin
+__pycache__/

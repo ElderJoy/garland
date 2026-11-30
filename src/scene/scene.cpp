@@ -44,6 +44,7 @@ void Scene::loadPalette(uint8_t pal) {
 void Scene::play(uint8_t fxi, uint8_t pal) {
     _fx = fxi < fx::count() ? fxi : 0;
     if (pal != kNoPal) loadPalette(pal);
+    _shuffleNext = _shuffle;
     restart(true);
     scheduleNext();
 }
@@ -63,19 +64,35 @@ void Scene::setSingleColor(Rgb c) {
 void Scene::setCustom(uint8_t slot, const Custom& c) {
     if (slot >= kMaxCustom) return;
     _custom[slot] = c;
-    if (_custom[slot].n > 6) _custom[slot].n = 6;
+    if (_custom[slot].n > kMaxColors) _custom[slot].n = kMaxColors;
     if (_palIdx == kCustomBase + slot) setPalette(_palIdx);
 }
 
 void Scene::setSpeed(uint8_t s) {
     _speed = s;
+    useSpeed(s);
+}
+
+void Scene::useSpeed(uint8_t s) {
+    _speedLive = s;
     // 0 → 0.25x, 128 → ~1x, 255 → 4x (exponential, Q8)
     _speedQ8 = uint16_t(64.0f * powf(2.0f, 4.0f * s / 255.0f) + 0.5f);
 }
 
 void Scene::setIntensity(uint8_t ix) {
     _ix[_fx] = ix;
+    _ixLive = ix;
     _fx_.intensity = ix;
+}
+
+void Scene::setShuffle(bool on) {
+    if (on == _shuffle) return;
+    _shuffle = on;
+    if (on) return;               // the next effect gets random values
+    useSpeed(_speed);             // off: the saved values come back at once
+    _ixLive = _ix[_fx];
+    _fx_.intensity = _ixLive;
+    ++_changes;
 }
 
 void Scene::calibrate(uint16_t n) {
@@ -96,8 +113,17 @@ void Scene::restart(bool crossfade) {
         _fading = false;
     }
     _fx_.start(_cur, _n);
-    _fx_.intensity = _ix[_fx];
-    _fx_.speed = _speed;
+    if (_shuffleNext) {
+        // 10 % steps like the page sliders: speed 20..80 %, intensity 20..90 %
+        useSpeed(uint8_t((20 + 10 * _rng.below(7)) * 255 / 100));
+        _ixLive = uint8_t((20 + 10 * _rng.below(8)) * 255 / 100);
+        _shuffleNext = false;
+    } else if (!_shuffle) {       // shuffled: a palette change keeps the random values
+        useSpeed(_speed);
+        _ixLive = _ix[_fx];
+    }
+    _fx_.intensity = _ixLive;
+    _fx_.speed = _speedLive;
     _started = true;
     ++_changes;
 }
@@ -178,7 +204,7 @@ void Scene::render(uint32_t nowMs) {
     if (inc > 100) inc = 100;
     _fx_.dt = uint16_t(inc);
     _fx_.now += inc;
-    _fx_.speed = _speed;
+    _fx_.speed = _speedLive;
 
     if (_fading && nowMs - _fadeStart >= FADE_MS) _fading = false;
 
