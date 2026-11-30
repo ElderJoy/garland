@@ -1,8 +1,9 @@
 // Woodcock — colour waves that rock like a woodcock walking: half-step forward, half-step back, again,
-// then one full step forward and a short rest ("- -  --"). Picked from the 0.3.0-woodcock.1 test build:
+// then one full step forward and a short rest ("- -  --"). Picked from the 0.3.0-woodcock.1 test build
+// ("Roding" is the woodcock's secret dusk flight; that variant felt mysterious, not like a walk):
 //   Woodcock   the dance; a flash when the full step lands, the palette shifts one notch per full step,
 //              and each landing crest leaves a footprint that fades over ~3 s
-//   D          the same plus a flock of 2-4 birds a little out of step, a stop now and then to look
+//   Roding     the same plus a flock of 2-4 birds a little out of step, a stop now and then to look
 //              around (a quick small wiggle), and with sound the full step lands on the music beat
 // Speed = tempo. Effect = step size (2..12 LEDs).
 #include "fx/fx.h"
@@ -167,4 +168,4 @@ void woodcock(Fx& fx, uint8_t opts) {
 }  // namespace
 
 void fxWoodcock(Fx& fx) { woodcock(fx, kAccent | kPrints); }
-void fxWoodcockD(Fx& fx) { woodcock(fx, kAccent | kPrints | kFlock | kSurprise | kMusic); }
+void fxRoding(Fx& fx) { woodcock(fx, kAccent | kPrints | kFlock | kSurprise | kMusic); }
