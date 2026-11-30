@@ -1,0 +1,150 @@
+Palette review of firmware 0.2.1 (2026-11-30). Proposals only; nothing is changed in the firmware yet.
+Checked: originality (closest other palette by colour set), range (brightness and colour change), harmony (clean blends, clear idea, no hard cut where the palette wraps).
+Verdict: GOOD · NOTE (small flaw, deliberate or your pick) · CHANGE · NEW.
+
+Red Green White (rgw, Christmas) — CHANGE
+  Problem: Red and green blend directly into each other, and the middle of that blend is a muddy olive-brown.
+  Proposal: Same three colours, new order: red, white, green, white. Each colour only meets white, so no brown appears.
+  Firmware line: PAL_LIST(rgw, "Red Green White", G_XMAS, F_PREGAMMA, 0xFF0000, 0xFF0000, 0x808080, 0x00FF00, 0x00FF00, 0x808080)
+
+Candy Cane (candycane, Christmas) — GOOD
+  Verdict: Clear idea: red and white stripes, like the sweet.
+
+C9 (c9_new, Christmas) — GOOD
+  Verdict: Clear idea: four solid blocks like old C9 bulbs. The hard edges are the point.
+
+Jul (jul, Christmas) — CHANGE
+  Problem: Red, dark teal, pale green and olive blend into khaki and brown (12 % of the palette). No clear idea comes through.
+  Proposal: Christmas "red and gold": wine red, crimson, gold, cream. All warm colours, so every blend stays clean.
+  Firmware line: PAL_LIST(jul, "Jul", G_XMAS, 0, 0x6A0018, 0xE0002A, 0xFFD25A, 0xFFF4D0, 0xFFD25A, 0xE0002A)
+
+Candy (candy, Christmas) — CHANGE
+  Problem: Yellow → orange → pink → purple → navy is a sunset, not candy. It is almost a copy of Yelblu Hot and Sunset, and it ends with a hard navy → yellow cut.
+  Proposal: Sweets: strawberry pink, white, mint, lemon, bubblegum. Halloween Eyes, which uses Candy now, would move to the new Halloween palette.
+  Firmware line: PAL_LIST(candy, "Candy", G_XMAS, F_BRIGHT, 0xFF2D55, 0xFFFFFF, 0x3DFFB0, 0xFFF27A, 0xFF7AC8, 0xFFFFFF)
+
+Gold (fairy, Christmas) — NOTE
+  Verdict: One hue (gold), with only a small change in brightness. It is the warm fairy-light colour that the Candle and Fairy effects are built around, so it stays as it is. The new Warm White covers the deeper range.
+
+Fire (fire, Warm) — GOOD
+  Verdict: Clear idea: embers, from dark maroon up to gold. Wide brightness range.
+
+Heat 2 (heat2, Warm) — GOOD
+  Verdict: Black → red → yellow → white heat ramp. Fire 2012 needs exactly this ramp, so it stays. It is close to Fire and Heat in colour; its white → black wrap is a hard cut, accepted because it is a ramp.
+
+Heat (heat, Warm) — GOOD
+  Verdict: Hot metal from purple through red and yellow to cream. The purple start makes it different from Fire and Heat 2.
+
+Yelblu Hot (yelblu_hot, Warm) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. bright yellow → dark purple. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(yelblu_hot, "Yelblu Hot", G_WARM, F_PREGAMMA, 0,13,0,38, 50,13,0,38, 104,132,0,114, 135,255,13,0, 156,255,64,0, 187,255,132,0, 218,251,255,0, 255,13,0,38)
+
+Sunset (sunset, Warm) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. deep blue → red. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(sunset, "Sunset", G_WARM, F_PREGAMMA, 0,120,0,0, 19,179,22,0, 44,255,104,0, 73,167,22,18, 115,100,0,103, 169,16,0,130, 218,0,0,160, 255,120,0,0)
+
+Sun (sun, Warm) — CHANGE
+  Problem: Six close shades of yellow-orange, all bright: one hue with almost no change in brightness, so it looks flat.
+  Proposal: A deep red-orange added at the end: a sunrise-to-sunset depth instead of one flat tone.
+  Firmware line: PAL_LIST(sun, "Sun", G_WARM, F_BRIGHT, 0xFFF95B, 0xFFE048, 0xFFC635, 0xFFAD22, 0xFF930F, 0xFF6000, 0xC83000, 0xFF930F)
+
+Autumn (autumn, Warm) — NOTE
+  Verdict: Your colours. It is the darkest palette (it never gets brighter than mid level), and 9 % of it is brownish blends. On the garland it looks dim next to the others. No change proposed, because these are your choices.
+
+Ice (ice, Cold) — GOOD
+  Verdict: Clear idea: dark blue to white ice, with a wide brightness range.
+
+Blue (blue, Cold) — GOOD
+  Verdict: White, blue and cyan: cold and clean.
+
+Icefire (icefire, Cold) — GOOD
+  Verdict: Black → blue → white ramp; the Meteor effect uses it as a ramp. Its white → black wrap is a hard cut, accepted for that reason.
+
+Breeze (breeze, Cold) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. teal → near-black. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(breeze, "Breeze", G_COLD, F_PREGAMMA, 0,1,6,7, 76,1,99,111, 131,144,209,255, 218,0,73,82, 255,1,6,7)
+
+Fairy Reaf (fairy_reaf, Cold) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. white → magenta. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(fairy_reaf, "Fairy Reaf", G_COLD, F_PREGAMMA, 0,184,1,128, 137,1,193,182, 187,153,227,190, 218,255,255,255, 255,184,1,128)
+
+April Night (april_night, Cold) — GOOD
+  Verdict: Original idea: a dark night with spaced dots of colour, like flowers in the dark. Nothing else looks like it.
+
+Greens (greens, Green) — GOOD
+  Verdict: One hue (green) with a very wide brightness range, from mint to dark forest: exactly right for a single-colour palette.
+
+Lime (lime, Green) — GOOD
+  Verdict: Dark green up to lime, yellow and amber: clear and lively.
+
+RGB (rgb, Colourful) — CHANGE
+  Problem: The red → green → blue blends make olive and teal in between, so the result is almost the same as Party and Rainbow.
+  Proposal: Three clean blocks of pure red, green and blue. That is what "RGB" means, and nothing else in the set looks like it.
+  Firmware line: PAL_GRAD(rgb, "RGB", G_COLOR, F_BRIGHT, 0,255,0,0, 85,255,0,0, 85,0,255,0, 170,0,255,0, 170,0,0,255, 255,0,0,255)
+
+Rainbow (rainbow, Colourful) — GOOD
+  Verdict: The full spectrum, evenly spaced.
+
+Rainbow Stripe (rainbow_stripe, Colourful) — GOOD
+  Verdict: Clear idea: rainbow stripes with black gaps between them.
+
+Temperature (temperature, Colourful) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. dark red → blue. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(temperature, "Temperature", G_COLOR, F_PREGAMMA, 0,1,27,105, 12,1,40,127, 24,1,70,168, 36,1,92,197, 48,1,119,221, 60,3,130,151, 72,23,156,149, 85,67,182,112, 97,121,201,52, 109,142,203,11, 121,224,223,1, 133,252,187,2, 145,247,147,1, 157,237,87,1, 169,229,43,1, 193,171,2,2, 205,80,3,3, 218,80,3,3, 255,1,27,105)
+
+Party (party, Colourful) — GOOD
+  Verdict: The classic FastLED party mix. One dull olive band; a minor flaw.
+
+Magenta (magenta, Colourful) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. white → violet. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(magenta, "Magenta", G_COLOR, F_PREGAMMA, 0,25,0,119, 36,25,0,119, 72,27,0,255, 109,117,56,255, 145,255,0,255, 181,255,55,255, 218,255,255,255, 255,25,0,119)
+
+Rose (rewhi, Colourful) — CHANGE
+  Problem: Washed out: dusty lilac, rose and orange, all at almost the same brightness and low colour. Earlier you kept the original; this proposes a different idea for it.
+  Proposal: Rose: plum → rose → coral → peach → cream. The same family with real depth, from dark plum to cream.
+  Firmware line: PAL_LIST(rewhi, "Rose", G_COLOR, 0, 0x4A1238, 0xB0185A, 0xFF5A6E, 0xFFB08A, 0xFFE6D2, 0xFF5A6E)
+
+Red Reaf (red_reaf, Colourful) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. dark red → navy. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(red_reaf, "Red Reaf", G_COLOR, F_PREGAMMA, 0,3,13,43, 89,78,141,240, 161,255,0,0, 218,28,1,1, 255,3,13,43)
+
+Toxy Reaf (toxy_reaf, Colourful) — CHANGE
+  Problem: Its last colour jumps straight to its first, e.g. purple → aquamarine. Effects that scroll through the palette (Gradient, Colorwaves, Plasma) show this as a sharp edge travelling along the garland. Fix: the last 15 % blends back to the first colour; the rest is unchanged.
+  Proposal: Seam closed.
+  Firmware line: PAL_GRAD(toxy_reaf, "Toxy Reaf", G_COLOR, F_PREGAMMA, 0,1,221,53, 218,73,3,178, 255,1,221,53)
+
+Carousel (carousel, Colourful) — GOOD
+  Verdict: Your palette: six bright, contrasting funfair colours. Clear idea.
+
+Summer (summer, Colourful) — GOOD
+  Verdict: A warm-to-cool beach mix; it reads well.
+
+Pastel (pastel, Colourful) — NOTE
+  Verdict: Muted, soft colours. Pastel and Gaang are close cousins: both are muted mixes of the same hues. Both were your picks, so no change is proposed; one of them could go if you want a tighter set.
+
+Gaang (gaang, Colourful) — NOTE
+  Verdict: Muted earth tones (26 % brownish, by design). Very close to Pastel; see Pastel.
+
+Warm White (warmwhite, Warm) — NEW
+  Why: A gap in the set: no palette gives the classic warm-white incandescent garland look.
+  Proposal: Warm White: cream, warm white, amber and a dim ember glow. One hue family, with brightness that varies.
+  Firmware line: PAL_LIST(warmwhite, "Warm White", G_WARM, 0, 0xFFD8A8, 0xFFB46B, 0xFF9A3A, 0x9A4A10, 0xFF9A3A, 0xFFB46B)
+
+Aurora (aurora, Green) — NEW
+  Why: A gap in the set: nothing goes from green through teal into violet and dark.
+  Proposal: Aurora: bright green → teal → blue → violet → near-dark → green, like northern lights.
+  Firmware line: PAL_LIST(aurora, "Aurora", G_GREEN, 0, 0x00FF8C, 0x00C8A0, 0x0078C8, 0x5A14B4, 0x14003C, 0x00785A)
+
+Halloween (halloween, Colourful) — NEW
+  Why: A gap in the set: no orange, purple and toxic-green palette. It is also needed as Halloween Eyes' new default once Candy becomes sweets.
+  Proposal: Halloween: orange, purple and toxic green, separated by near-black.
+  Firmware line: PAL_LIST(halloween, "Halloween", G_COLOR, 0, 0xFF6400, 0xFF6400, 0x200008, 0x7A10C8, 0x7A10C8, 0x200008, 0x50FF14, 0x200008)
+
+Also: Halloween Eyes default palette candy -> halloween (Candy becomes sweets).
