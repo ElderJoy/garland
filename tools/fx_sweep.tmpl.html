@@ -21,7 +21,7 @@ section.find{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(
 .find h3{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .find ul{margin:0;padding-left:18px}
 .find li{margin:3px 0}
-.find .fx-b{border-color:var(--fix)} .find .st-b{border-color:var(--steps)} .find .ok-b{border-color:var(--amber)}
+.find .fx-b{border-color:var(--fix)} .find .st-b{border-color:var(--steps)}
 .how{display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:.9rem}
 .how b{color:var(--ink)}
 .box{display:inline-block;width:22px;height:12px;border:2px solid var(--amber);vertical-align:-2px}
@@ -49,40 +49,26 @@ figure img{display:block;max-width:none;width:100%;min-width:640px;height:auto;i
 </style>
 <main>
   <div>
-    <h1>Effect sweep <span>· 60 effects × 49 settings</span></h1>
-    <p class="lede">Every effect ran on a simulated 100-LED garland at speeds 0, 15, 30, 50, 70, 85, 100&nbsp;% and the same seven Effect-slider values, with its default palette. The boxed cells are the proposed range ({{RANGES}}); dimmed cells fall outside it.</p>
+    <h1>{{TITLE}} <span>· 60 effects × 49 settings</span></h1>
+    <p class="lede">Every effect ran on a simulated 100-LED garland for 12&nbsp;s at {{GRID}}, with its default palette. The box marks {{BOX}} ({{RANGES}}); dimmed cells fall outside it.</p>
   </div>
 
-  <section class="find" aria-label="Main findings">
-    <div class="fx-b"><h3>Code fixes, not just ranges</h3><ul>
-      <li><b>Assemble</b>: the Pace slider does nothing on garlands under 128 LEDs.</li>
-      <li><b>Fireworks</b>: Frequency works only in its top 15&nbsp;%. At the default the strip is dark 79&nbsp;% of the time.</li>
-      <li><b>Noise</b>: Zoom above 20&nbsp;% is fizz. Rescale it.</li>
-      <li><b>Fairy Twinkle</b>: Blink rate 0–50&nbsp;% look the same. Rescale it.</li>
-      <li><b>Larson Scanner</b>: Fade rate 0–50&nbsp;% look the same, and 100&nbsp;% goes black.</li>
-      <li><b>Meteor, Sinelon, Juggle</b>: at Trail 100&nbsp;% the trail never fades, and the strip fills up.</li>
-      <li><b>Pacifica, Colorwaves</b>: their slider barely changes anything.</li>
-      <li><b>Aurora</b>: average brightness is only 1–4&nbsp;%.</li>
+  <section class="find" aria-label="Findings">
+    <div class="fx-b"><h3>{{FIX_H}} · {{N_FIX}}</h3><ul>
+{{FIX_LIST}}
     </ul></div>
-    <div class="ok-b"><h3>Speed is too fast at 50&nbsp;% for</h3><ul>
-      <li><b>Dancing Shadows</b>, <b>Start</b>, <b>Noise</b>: they already flicker at the shared default. Each needs its own default speed.</li>
-      <li>Most moving effects turn to flicker above 70&nbsp;%. Calm ones (Pacifica, Lake, Gradient, Stars) stay fine up to 85&nbsp;%.</li>
-      <li>Railway, Inchworm, Halloween Eyes and Cat &amp; Mouse barely move below 30–50&nbsp;%.</li>
-    </ul></div>
-    <div class="st-b"><h3>How a range could apply</h3><ul>
-      <li>The slider keeps 0–100&nbsp;% on the page, and the garland maps it onto the effect's good range. You can no longer reach a broken setting, and every slider step does something.</li>
-      <li>Shuffle would pick its random values inside the same ranges.</li>
-      <li>Sound effects were not judged: they need music.</li>
+    <div class="st-b"><h3>{{STEPS_H}} · {{N_STEPS}}</h3><ul>
+{{STEPS_LIST}}
     </ul></div>
   </section>
 
-  <div class="how"><span><b>Read a picture:</b> rows = speed, columns = Effect slider.</span><span>Each cell = 100 LEDs across × 6 s down.</span><span><i class="box"></i> proposed range</span></div>
+  <div class="how"><span><b>Read a picture:</b> rows = speed, columns = Effect slider.</span><span>Each cell = 100 LEDs across × 6 s down.</span><span><i class="box"></i> {{BOX}}</span></div>
 
   <div class="tools" role="toolbar" aria-label="Filter effects">
     <button type="button" id="f-all" data-f="all" aria-pressed="true">All 60</button>
-    <button type="button" id="f-fix" data-f="fix" aria-pressed="false">Needs a code change · {{N_FIX}}</button>
-    <button type="button" id="f-steps" data-f="steps" aria-pressed="false">Stepped slider · {{N_STEPS}}</button>
-    <button type="button" id="f-range" data-f="range" aria-pressed="false">Range only · {{N_RANGE}}</button>
+    <button type="button" id="f-fix" data-f="fix" aria-pressed="false">{{FIX_H}} · {{N_FIX}}</button>
+    <button type="button" id="f-steps" data-f="steps" aria-pressed="false">{{STEPS_H}} · {{N_STEPS}}</button>
+    <button type="button" id="f-range" data-f="range" aria-pressed="false">{{RANGE_H}} · {{N_RANGE}}</button>
     <input id="q" type="search" placeholder="Find an effect" aria-label="Find an effect">
   </div>
 

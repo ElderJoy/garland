@@ -1,7 +1,11 @@
 // Sweeps every effect over a grid of speed × intensity and measures how it looks (not a test).
 //   g++ -std=gnu++17 -O2 -DGARLAND_NATIVE -Isrc tools/fx_sweep.cpp src/fx/*.cpp src/fx/effects/*.cpp src/pal/*.cpp -o fx_sweep
 //   (tools/fx_sweep.py does this and turns the output into a picture report)
-//   ./fx_sweep OUT_DIR [fx_id,...]      → OUT_DIR/metrics.jsonl and OUT_DIR/<id>.rgb (time strips)
+//   ./fx_sweep OUT_DIR [fx_id,...|all] [mapped] [music] [long]   → OUT_DIR/metrics.jsonl and OUT_DIR/<id>.rgb
+// "music": a synthetic 120 bpm song feeds fx.audio (kick on the beat, swaying mids and treble);
+// "long": 60 s measured instead of 12 s (for effects with rare events, e.g. Sleepy Face).
+// "mapped": the grid is page-slider %, mapped onto each effect's range (effects_tune.def) as the scene does;
+// without it the grid is the raw value the effect sees.
 // Same clock as the scene: 50 fps, the effect clock scaled by 64·2^(4·speed/255)/256 (0.25x … 4x).
 // 100 LEDs (the default garland), effect default palette, 3 s warm-up, then 12 s measured.
 // One JSON line per (effect, speed %, intensity %):
@@ -22,7 +26,8 @@
 #include "fx/fx.h"
 
 static const int kPts[] = {0, 15, 30, 50, 70, 85, 100};
-static const int kN = 100, kWarm = 150, kMeasure = 600, kEvery = 5;
+static const int kN = 100, kWarm = 150;
+static int kMeasure = 600, kEvery = 5;   // 120 picture rows either way
 
 static bool wanted(const char* list, const char* id) {
     if (!list || !*list) return true;
@@ -47,13 +52,20 @@ static int hueBucket(const Rgb& c) {   // -1 = grey / dark
 int main(int argc, char** argv) {
     if (argc < 2) { fprintf(stderr, "usage: fx_sweep OUT_DIR [ids]\n"); return 2; }
     const std::string dir = argv[1];
+    bool mapped = false, music = false;
+    for (int a = 3; a < argc; ++a) {
+        if (!strcmp(argv[a], "mapped")) mapped = true;
+        else if (!strcmp(argv[a], "music")) music = true;
+        else if (!strcmp(argv[a], "long")) { kMeasure = 3000; kEvery = 25; }
+    }
     FILE* js = fopen((dir + "/metrics.jsonl").c_str(), "w");
     for (uint8_t e = 0; e < fx::count(); ++e) {
         const EffectDef d = fx::def(e);
-        if (!wanted(argc > 2 ? argv[2] : nullptr, d.id)) continue;
+        if (argc > 2 && strcmp(argv[2], "all") != 0 && !wanted(argv[2], d.id)) continue;
         FILE* img = fopen((dir + "/" + d.id + ".rgb").c_str(), "wb");
         for (int si : kPts) for (int ii : kPts) {
-            const uint8_t sp = uint8_t(lround(si * 2.55)), ix = uint8_t(lround(ii * 2.55));
+            uint8_t sp = uint8_t(lround(si * 2.55)), ix = uint8_t(lround(ii * 2.55));
+            if (mapped) { sp = fx::mapSpeed(e, sp); ix = fx::mapIntensity(e, ix); }
             std::vector<Rgb> px(kN), prev(kN);
             std::vector<uint8_t> arena(FX_ARENA_BYTES);
             std::vector<int> ext(kN, 0), dir_(kN, 0), cnt(kN, 0);
@@ -62,6 +74,8 @@ int main(int argc, char** argv) {
             Rng rng(1234);
             Fx fx;
             fx.arena = arena.data(); fx.arenaSize = arena.size(); fx.rng = &rng; fx.pal = &pal;
+            AudioFrame au;
+            if (music) fx.audio = &au;
             fx.start(px.data(), kN);
             fx.intensity = ix; fx.speed = sp;
             const uint32_t q8 = uint32_t(64.0f * powf(2.0f, 4.0f * sp / 255.0f) + 0.5f);
@@ -73,6 +87,18 @@ int main(int argc, char** argv) {
                 acc += 20 * q8;
                 uint32_t inc = acc >> 8; acc &= 0xFF; if (inc > 100) inc = 100;
                 fx.dt = uint16_t(inc); fx.now += inc;
+                if (music) {   // 120 bpm: a kick every 500 ms decays over 200 ms; mids and treble sway
+                    const int t = f * 20, ph = t % 500;
+                    const int kick = ph < 200 ? 230 * (200 - ph) / 200 : 0;
+                    au.active = true;
+                    au.peak = ph < 20;
+                    au.volRaw = uint8_t(std::min(255, 70 + kick / 2 + int(40 * sinf(t / 900.f))));
+                    au.vol = uint8_t((au.vol * 3 + au.volRaw) / 4);
+                    for (int b = 0; b < 16; ++b)
+                        au.bands[b] = uint8_t(std::min(255, b < 3 ? 40 + kick : int(60 + 50 * sinf(t / (300.f + 40 * b) + b) + (b > 10 ? (t % 250 < 30 ? 120 : 0) : 0))));
+                    au.peakHz = 120;
+                    ++au.seq;
+                }
                 fx.beginFrame(); d.fn(fx); ++fx.call;
                 if (f < kWarm) { prev = px; continue; }
                 const int m = f - kWarm;
@@ -113,6 +139,7 @@ int main(int argc, char** argv) {
                     d.id, si, ii, 100 * lit / t, 100 * bri / t / 765, 100 * move / t / 765, 100 * jump / t,
                     100 * edge / t / 765, 100 * blank / kMeasure, 100 * strobe / kMeasure, 100 * still / kMeasure,
                     double(peaks) / kN / (kMeasure / 50.0), hues, unsigned(fx.arenaPeak));
+            fx.audio = nullptr;
         }
         fclose(img);
         fprintf(stderr, "%s\n", d.id);
