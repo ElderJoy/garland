@@ -1,0 +1,67 @@
+Effect review of 0.2.1 (2026-11-30), after the D4 fixes: every effect at 7 x 7 PAGE-slider positions (0 15 30 50 70 85 100 %), with the
+0.2.1 range mapping applied, 100 LEDs, default palette, 12 s; sound effects with a synthetic 120 bpm song, eyes also over 60 s.
+Spd/Eff min-max = the part of the 0.2.1 page slider worth keeping (0-100 = keep all; every effect keeps all). Verdict: OK · MINOR (works, could be smoother) · CHANGE.
+Pictures: python3 tools/fx_sweep.py docs/13_effect_review_0.2.1.txt --mapped
+
+#   | Effect (id)                          | Verdict | Spd min  | Spd max  | Eff min  | Eff max  | Comment
+----+--------------------------------------+---------+----------+----------+----------+----------+-----------------------------------------
+1   | Solid (solid)                        | OK      | 0        | 100      | —        | —        | Speed drifts the colour; nothing to tune.
+2   | Gradient (gradient)                  | OK      | 0        | 100      | 0        | 100      | Even response on both sliders.
+3   | Start (start)                        | OK      | 0        | 100      | 0        | 100      | Redesigned: after the white sweep, palette sparkles dim to black instead of full-strip white noise. Abrupt changes 1.9 % at worst (was 23 %). Speed range now 10-25 %.
+4   | Glow (glow)                          | OK      | 0        | 100      | 0        | 100      |
+5   | Pixie Dust (pixiedust)               | OK      | 0        | 100      | 0        | 100      |
+6   | Sparkr (sparkr)                      | OK      | 0        | 100      | 0        | 100      | Sparks slider is mild but visible.
+7   | Stars (stars)                        | OK      | 0        | 100      | 0        | 100      |
+8   | Spread (spread)                      | OK      | 0        | 100      | 0        | 100      |
+9   | Random Cycle (randcyc)               | OK      | 0        | 100      | 0        | 100      |
+10  | Fly (fly)                            | OK      | 0        | 100      | 0        | 100      | Range now speed 0-30 %, Flies 15-85 %. Abrupt changes above 15 % only at the far corner (15.6 % at 100/100).
+11  | Comets (comets)                      | OK      | 0        | 100      | 0        | 100      |
+12  | Assemble (assemble)                  | OK      | 0        | 100      | 0        | 100      | Pace now works: 0.18 → 0.55 swings/s across the slider.
+13  | Dolphins (dolphins)                  | OK      | 0        | 100      | 0        | 100      |
+14  | Salut (salut)                        | OK      | 0        | 100      | 0        | 100      |
+15  | Fountain (fountain)                  | OK      | 0        | 100      | 0        | 100      | Fountain count 1-5 in even steps over the whole slider (range widened to 0-100 %, default 50 %).
+16  | Random Run (randrun)                 | OK      | 0        | 100      | 0        | 100      | Range now speed 0-35 %. Only the far corner reaches 16.5 % abrupt changes.
+17  | Long Waves (longwaves)               | OK      | 0        | 100      | 0        | 100      |
+18  | Short Waves (shortwaves)             | OK      | 0        | 100      | 0        | 100      |
+19  | Wave Comets (wavecomets)             | OK      | 0        | 100      | 0        | 100      |
+20  | Cross Waves (crosswaves)             | OK      | 0        | 100      | 0        | 100      |
+21  | TwinkleFox (twinklefox)              | OK      | 0        | 100      | 0        | 100      |
+22  | Fairy Twinkle (fairytwinkle)         | OK      | 0        | 100      | 0        | 100      | Blinking now spread over the whole slider.
+23  | Candle (candle)                      | OK      | 0        | 100      | 0        | 100      | Bright by design (48-73 % brightness): a candle, not a wash.
+24  | Tri-colour Chase (tricolor)          | OK      | 0        | 100      | 0        | 100      | Speed 0 % moves about one step per second: calm, fine.
+25  | Railway (railway)                    | OK      | 0        | 100      | 0        | 100      | Smoothness 0 % = hard switch every few seconds: the classic look, keep.
+26  | Colorwaves (colorwaves)              | OK      | 0        | 100      | 0        | 100      | Hue spread now limited to the useful 0-40 %: the whole slider changes the look.
+27  | Pride (pride)                        | OK      | 0        | 100      | —        | —        |
+28  | Meteor (meteor)                      | OK      | 0        | 100      | 0        | 100      |
+29  | Sinelon (sinelon)                    | OK      | 0        | 100      | 0        | 100      | Trail now 17-85 %: every step differs.
+30  | Juggle (juggle)                      | OK      | 0        | 100      | 0        | 100      | Trail now 17-85 %: every step differs.
+31  | Ripple (ripple)                      | OK      | 0        | 100      | 0        | 100      |
+32  | Fire 2012 (fire2012)                 | OK      | 0        | 100      | 0        | 100      |
+33  | Popcorn (popcorn)                    | OK      | 0        | 100      | 0        | 100      |
+34  | Bouncing Balls (bouncingballs)       | OK      | 0        | 100      | 0        | 100      |
+35  | Pacifica (pacifica)                  | OK      | 0        | 100      | 0        | 100      | Wave size now 0-70 %: every step differs.
+36  | Twinkleup (twinkleup)                | OK      | 0        | 100      | 0        | 100      |
+37  | Twinklecat (twinklecat)              | OK      | 0        | 100      | 0        | 100      |
+38  | Snow Sparkle (snowsparkle)           | OK      | 0        | 100      | 0        | 100      |
+39  | Fairy (fairy)                        | OK      | 0        | 100      | 0        | 100      | Bright by design.
+40  | Noise (noise)                        | OK      | 0        | 100      | 0        | 100      |
+41  | Plasma (plasma)                      | OK      | 0        | 100      | 0        | 100      |
+42  | Lake (lake)                          | OK      | 0        | 100      | 0        | 100      |
+43  | Aurora (aurora)                      | OK      | 0        | 100      | 0        | 100      | Now 2x brighter; slider adds waves evenly.
+44  | Starburst (starburst)                | OK      | 0        | 100      | 0        | 100      | Launch rate now linear in the slider: lit 33 → 57 % in even steps.
+45  | Fireworks (fireworks)                | OK      | 0        | 100      | 0        | 100      | Spark rate now linear over the whole slider (1 in 10 → every try): lit 3.6 → 28.7 % in even steps. Range widened to 0-100 %.
+46  | Drip (drip)                          | MINOR   | 0        | 100      | 0        | 100      | Stepped: only 4 drop counts. Fine for its look.
+47  | Heartbeat (heartbeat)                | OK      | 0        | 100      | 0        | 100      |
+48  | Larson Scanner (larson)              | OK      | 0        | 100      | 0        | 100      | Fade is dithered: the trail shortens smoothly (lit 71 → 33 %).
+49  | Dancing Shadows (dancingshadows)     | MINOR   | 0        | 100      | 0        | 100      | Range now speed 0-18 %, Effect 15-65 %. Still busy above the middle (15-21 % abrupt changes): the dotted spotlights shimmer as they move, which is how the effect is built.
+50  | Halloween Eyes (halloweeneyes)       | MINOR   | 0        | 100      | 0        | 100      | Dark by design (1 % lit). Speed changes nothing.
+51  | VU Meter (vumeter)                   | OK      | 0        | 100      | 0        | 100      | With music: Sensitivity works evenly. Speed changes nothing (the music sets the pace).
+52  | Spectrum (spectrum)                  | OK      | 0        | 100      | 0        | 100      | Sensitivity now starts at 15 %: lit 51 → 92 %, never dark. Speed changes nothing (the music sets the pace).
+53  | Beat Ripple (beatripple)             | MINOR   | 0        | 100      | 0        | 100      | Rings now 3 LEDs wide and fade slower: brightness 4.5-6.8 % (was 2-4 %). Still the dimmest sound effect. Speed changes nothing.
+54  | Bass & Sparkle (basssparkle)         | OK      | 0        | 100      | 0        | 100      | Sensitivity now starts at 15 %: never dark. Speed changes nothing (the music sets the pace).
+55  | Curious Eyes (curiouseyes)           | OK      | 0        | 100      | 0        | 100      | Eye pairs 1-4 in even steps.
+56  | Cat & Mouse (catmouse)               | OK      | 0        | 100      | 0        | 100      | Mice 1-3 in even steps.
+57  | Inchworm (inchworm)                  | OK      | 0        | 100      | 0        | 100      | Worms 1-3 and leaves 1-6 in even steps.
+58  | Squishy Ball (squishyball)           | OK      | 0        | 100      | 0        | 100      | Balls 1-4 in even steps.
+59  | Sleepy Face (sleepyface)             | OK      | 0        | 100      | 0        | 100      | Peeks 3x more often: about every 15 s at Effect 0 % and every 7 s at 100 % (was 48 s and 18 s).
+60  | Shy Eyes & Firefly (shyeyes)         | OK      | 0        | 100      | 0        | 100      | Fireflies 1-3 in even steps.

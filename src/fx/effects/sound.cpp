@@ -96,8 +96,8 @@ void fxBeatRipple(Fx& fx) {
     if (spawn)
         for (uint8_t k = 0; k < kRings; ++k)
             if (r[k].age >= kLife) { r[k] = Ring{uint16_t(fx.rnd(fx.n)), 0, uint8_t(fx.rnd(256))}; break; }
-    fadeToBlackBy(fx.px, fx.n, 60);
-    const uint8_t bg = hearing(fx) ? uint8_t(gain(fx, a.vol) / 8) : 0;
+    fadeToBlackBy(fx.px, fx.n, 40);
+    const uint8_t bg = hearing(fx) ? uint8_t(gain(fx, a.vol) / 5) : 0;
     if (bg)
         for (uint16_t i = 0; i < fx.n; ++i) fx.px[i] = maxOf(fx.px[i], fx.color(uint8_t(i * 256u / fx.n)).scaled(bg));
     for (uint8_t k = 0; k < kRings; ++k) {
@@ -105,8 +105,13 @@ void fxBeatRipple(Fx& fx) {
         if (g.age >= kLife) continue;
         const uint16_t rad = uint16_t(g.age * (fx.n < 60 ? 1 : fx.n / 60 + 1) / 2);
         const Rgb c = fx.color(g.hue).scaled(uint8_t(255 - g.age * 255 / kLife));
-        if (g.pos + rad < fx.n) fx.px[g.pos + rad] = maxOf(fx.px[g.pos + rad], c);
-        if (rad <= g.pos) fx.px[g.pos - rad] = maxOf(fx.px[g.pos - rad], c);
+        const Rgb h = c.scaled(110);   // a softer LED on each side makes the ring 3 LEDs wide
+        for (int8_t d = -1; d <= 1; ++d) {
+            const Rgb& cc = d ? h : c;
+            const int32_t o = int32_t(g.pos) + rad + d, i = int32_t(g.pos) - rad + d;
+            if (o >= 0 && o < fx.n) fx.px[o] = maxOf(fx.px[o], cc);
+            if (i >= 0 && i < fx.n && rad) fx.px[i] = maxOf(fx.px[i], cc);
+        }
         ++g.age;
     }
 }

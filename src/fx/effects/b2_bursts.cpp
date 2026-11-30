@@ -25,12 +25,12 @@ void fxStarburst(Fx& fx) {
     const uint32_t now = fx.now;
     const int32_t maxSpeed = 375 * 256;
     const uint32_t ignition = 250, fadeTime = 1500;
-    const uint8_t odds = uint8_t(144 - (fx.intensity >> 1));     // 1 in odds per 24 ms step
+    const uint32_t odds = 28u + fx.intensity * 213u / 255u;        // launch chance per 24 ms step, /4096 (1/144 .. 1/17)
 
     for (uint16_t k = fx.steps(24); k; --k)
         for (uint16_t j = 0; j < count; ++j) {
             Star& s = stars[j];
-            if (s.nfrag || fx.rnd(odds) != 0) continue;
+            if (s.nfrag || fx.rnd(4096) >= odds) continue;
             s.pos = uint16_t(n > 1 ? fx.rnd(n - 1u) : 0);
             const uint32_t mult = fx.rng->u8();
             s.vel = int32_t((uint64_t(maxSpeed) * fx.rng->u8() * mult) / (255u * 255u));
@@ -80,11 +80,13 @@ void fxStarburst(Fx& fx) {
 }
 
 // From WLED v0.14.4 mode_fireworks (MIT): random palette sparks that blur and fade.
-// Intensity = spark frequency.
+// Intensity = spark frequency, linear from 1 in 10 to every try.
 void fxFireworks(Fx& fx) {
     const uint16_t n = fx.n;
     if (fx.call == 0) fx.aux0 = fx.aux1 = 0xFFFF;                    // no spark yet
     const uint16_t tries = uint16_t(n / 20 > 1 ? n / 20 : 1);
+    const uint32_t odds = 410u + fx.intensity * 3686u / 255u;      // spark chance per try, /4096 (1/10 .. 1): linear
+
     for (uint16_t k = fx.steps(24); k; --k) {
         m8::fadeToBlackBy(fx.px, n, 64);                             // WLED fade_out(128)
         const bool v1 = fx.aux0 < n, v2 = fx.aux1 < n;
@@ -93,7 +95,7 @@ void fxFireworks(Fx& fx) {
         if (v1) fx.px[fx.aux0] = s1;                                 // sparks keep their colour
         if (v2) fx.px[fx.aux1] = s2;
         for (uint16_t i = 0; i < tries; ++i)
-            if (fx.rnd(uint32_t(129 - (fx.intensity >> 1))) == 0) {
+            if (fx.rnd(4096) < odds) {
                 const uint16_t at = uint16_t(fx.rnd(n));
                 fx.px[at] = fx.color(fx.rng->u8());
                 fx.aux1 = fx.aux0;

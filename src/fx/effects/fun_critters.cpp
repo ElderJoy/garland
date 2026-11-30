@@ -27,7 +27,7 @@ void newChase(Fx& fx, Chase& c) {
     const int32_t len = int32_t(fx.n) * 256;
     c.dir = fx.rng->coin() ? 1 : -1;
     c.catDir = c.dir;
-    c.mice = uint8_t(1 + fx.intensity * 2u / 255u);
+    c.mice = uint8_t(1 + fx.intensity * 3u / 256u);
     if (fx.n < 40) c.mice = 1;
     c.inHole = 0;
     c.catV = 0;
@@ -195,10 +195,10 @@ void fxInchworm(Fx& fx) {
         return;
     }
     const int32_t L8 = int32_t(n) * 256;
-    uint8_t worms = uint8_t(1 + fx.intensity * 2u / 255u);
+    uint8_t worms = uint8_t(1 + fx.intensity * 3u / 256u);
     const uint8_t fit = uint8_t(n / 40 > 0 ? n / 40 : 1);
     if (worms > fit) worms = fit;
-    uint8_t leaves = uint8_t(1 + fx.intensity * 5u / 255u);
+    uint8_t leaves = uint8_t(1 + fx.intensity * 6u / 256u);
     if (leaves > n / 20) leaves = uint8_t(n / 20);
     const uint8_t baseLen = uint8_t(n >= 40 ? 7 : n / 3 > 2 ? n / 3 : 2);
     const uint8_t maxLen = uint8_t(n / 3 > baseLen ? (n / 3 < kMaxLen ? n / 3 : kMaxLen) : baseLen);
@@ -337,7 +337,7 @@ void fxSquishyBall(Fx& fx) {
     // a fall from the top takes 1.2 s: h = g t² / 2 → g = 2 top / 1.44
     const int64_t g = int64_t(top) * 2 * 100 / 144;           // Q8 per s²
     const int32_t vTop = int32_t(int64_t(top) * 2 * 10 / 12);  // speed at the floor after a full fall
-    uint8_t balls = uint8_t(1 + fx.intensity * 3u / 255u);
+    uint8_t balls = uint8_t(1 + fx.intensity * 4u / 256u);
     if (n < 20) balls = 1;
 
     for (uint8_t i = 0; i < kMaxBalls; ++i) {

@@ -58,9 +58,10 @@ void shuffle(uint16_t* seq, uint16_t n, Rng& r) {
 }  // namespace
 
 // ---------------------------------------------------------------- Start (anim_start.h)
-// A white comet sweeps the strip, then white noise dims to black; then it repeats.
-// Intensity: tail length (fade per step 50 at 128). Long strips sweep several LEDs per step
-// so 600 LEDs no longer outlast the scene.
+// A white comet sweeps the strip, then it dissolves into colour sparkles that dim to black; then
+// it repeats. Intensity: tail length (fade per step 50 at 128). Long strips sweep several LEDs per
+// step so 600 LEDs no longer outlast the scene. The sparkles replace the old full-strip white
+// noise, which re-rolled every LED every step and read as harsh flicker.
 void fxLegacyStart(Fx& fx) {
     struct S { uint32_t phase; };
     S* s = fx.alloc<S>();
@@ -74,14 +75,11 @@ void fxLegacyStart(Fx& fx) {
             for (uint16_t a = 0; a < adv && s->phase < n; ++a) fx.px[s->phase++] = kWhite;
             for (uint16_t i = 0; i < n; ++i) fx.px[i].fade(fade);
         } else {
-            const int32_t base = int32_t(n) + 255 - int32_t(s->phase);
-            for (uint16_t i = 0; i < n; ++i) {
-                uint8_t ch[3];
-                for (uint8_t c = 0; c < 3; ++c) {
-                    const int32_t v = base + fx.rng->u8();
-                    ch[c] = uint8_t(v < 0 ? 0 : (v > 255 ? 255 : v));
-                }
-                fx.px[i] = Rgb(ch[0], ch[1], ch[2]);
+            const uint32_t env = 255u - (s->phase - n) / 2u;          // 255 → 0 over the 512 phases
+            for (uint16_t i = 0; i < n; ++i) fx.px[i].fade(12);
+            for (uint16_t k2 = uint16_t(1 + n / 25); k2--;) {
+                const Rgb c = fx.color(fx.rng->u8());
+                fx.px[fx.rnd(n)] = c.scaled(uint8_t(env));
             }
             s->phase += 2;
             if (s->phase > uint32_t(n) + 512) s->phase = 0;

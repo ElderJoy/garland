@@ -12,7 +12,7 @@ EFFECT(comets,     fxLegacyComets,     "Comets@Comets;;3mv d xm",              r
 EFFECT(assemble,   fxLegacyAssemble,   "Assemble@Pace;r;2mv xm",             rainbow, 128)
 EFFECT(dolphins,   fxLegacyDolphins,   "Dolphins@Dolphins;;3mv d",          rainbow, 74)
 EFFECT(salut,      fxLegacySalut,      "Salut@Sparks;;4bu d xm pt",               rainbow, 74)
-EFFECT(fountain,   fxLegacyFountain,   "Fountain@Fountains;;4bu d pt",         rainbow, 94)
+EFFECT(fountain,   fxLegacyFountain,   "Fountain@Fountains;;4bu d pt",         rainbow, 128)
 EFFECT(randrun,    fxLegacyRandRun,    "Random Run@Run speed;;5mv pt",       rainbow, 163)
 EFFECT(longwaves,  fxLegacyLongWaves,  "Long Waves@Wave length;;1wv cz",     rainbow, 106)
 EFFECT(shortwaves, fxLegacyShortWaves, "Short Waves@Wave length;;4wv pt",    rainbow, 127)

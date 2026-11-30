@@ -257,7 +257,7 @@ void fxLegacyFountain(Fx& fx) {
     const uint16_t n = fx.n;
     uint8_t* occ = fx.alloc<uint8_t>(n);
     if (!f || !occ) { fallback(fx); return; }
-    const uint8_t count = poolCount(3, fx.intensity, kMax);
+    const uint8_t count = uint8_t(1 + fx.intensity * 5u / 256u);   // 1..5, even steps
     if (fx.call == 0)
         for (uint8_t q = 0; q < count; ++q) makeFountain(f[q], fx);
     for (uint16_t k = fx.steps(kStepMs * 4); k--;) {

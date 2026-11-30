@@ -76,7 +76,7 @@ void fxCuriousEyes(Fx& fx) {
     const Geo g = geo(n);
     const uint32_t now = fx.now;
 
-    uint8_t pairs = uint8_t(1 + fx.intensity * 3u / 255u);
+    uint8_t pairs = uint8_t(1 + fx.intensity * 4u / 256u);
     uint16_t fit = uint16_t(n / (g.pairW + 4));
     if (fit < 1) fit = 1;
     if (pairs > fit) pairs = uint8_t(fit);
@@ -192,7 +192,7 @@ constexpr uint16_t kBreathMs = 6000;
 constexpr uint16_t kPeekMs = 2600;
 constexpr uint16_t kZMs = 2000;
 
-uint32_t peekGap(Fx& fx) { return uint32_t(fx.rng->range(20000, 40000)) * (384u - fx.intensity) / 256u; }
+uint32_t peekGap(Fx& fx) { return uint32_t(fx.rng->range(4000, 13000)) * (384u - fx.intensity) / 256u; }
 }  // namespace
 
 // Closed eyes over a slowly breathing glow; "Z" puffs drift away on each breath out, now and then
@@ -310,7 +310,7 @@ void fxShyEyes(Fx& fx) {
     const Geo g = geo(n);
     const bool eyes = n >= 20;
     const int32_t ec = int32_t(n) * 128;
-    const uint8_t flies = uint8_t(1 + fx.intensity * 2u / 255u);
+    const uint8_t flies = uint8_t(1 + fx.intensity * 3u / 256u);
     const int32_t cruise = int32_t(n) * 256 / 6;   // crosses the strip in ~6 s
     if (!s->ready) { s->ready = 1; s->open = 255; s->armed = 1; s->w = g.eyeW * 256; }
 

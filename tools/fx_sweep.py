@@ -147,7 +147,7 @@ def main():
                      "FIX_H": names["fix"], "STEPS_H": names["steps"], "RANGE_H": names["range"],
                      "FIX_LIST": "\n".join(find["fix"]) or "<li>None.</li>", "STEPS_LIST": "\n".join(find["steps"]) or "<li>None.</li>",
                      "N_FIX": str(counts["fix"]), "N_STEPS": str(counts["steps"]), "N_RANGE": str(counts["range"]),
-                     "TITLE": "Effect review 0.2.0" if review else "Effect sweep"}.items():
+                     "TITLE": "Effect review " + (re.search(r"\d+\.\d+\.\d+", rpath.name) or [""])[0] if review else "Effect sweep"}.items():
         page = page.replace("{{" + key + "}}", val)
     (out / "index.html").write_text(page)
     for f in out.glob("*.rgb"):

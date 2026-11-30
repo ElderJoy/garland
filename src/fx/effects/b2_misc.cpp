@@ -24,8 +24,11 @@ void fxLarson(Fx& fx) {
     const uint16_t counter = uint16_t(fx.now * 40u);                 // WLED speed 128: (128 >> 2) + 8
     const uint16_t index = uint16_t((uint32_t(counter) * n) >> 16);
     const uint8_t r = uint8_t((255 - fx.intensity) >> 1);            // WLED fade_out(): step = 1/(r+1)
-    const uint16_t amount = uint16_t(256 / (r + 1));
-    for (uint16_t k = fx.steps(24); k; --k) m8::fadeToBlackBy(fx.px, n, uint8_t(amount > 255 ? 255 : amount));
+    const uint32_t amountQ8 = 65536u / (r + 1u);                     // dithered, so the trail changes smoothly
+    for (uint16_t k = fx.steps(24); k; --k) {
+        const uint32_t a = (amountQ8 + fx.rnd(256)) >> 8;
+        m8::fadeToBlackBy(fx.px, n, uint8_t(a > 255 ? 255 : a));
+    }
     if (fx.step > index && fx.step - index > n / 2u) fx.aux0 = !fx.aux0;
     for (uint32_t i = fx.step; i < index; ++i) {
         const uint16_t j = uint16_t(fx.aux0 ? i : n - 1 - i);
