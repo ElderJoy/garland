@@ -1,0 +1,7 @@
+// Lakes (src/fx/effects/lakes.cpp): the palette spread along the garland with darker and brighter lakes
+// floating over it. Test build: five variants to choose from.
+EFFECT(lakes,         fxLakes,          "Lakes@Lake size;;2wv cz",            party,   128)
+EFFECT(driftlakes,    fxDriftingLakes,  "Drifting Lakes@Lake size;;2wv cz",   party,   128)
+EFFECT(shadowlakes,   fxShadowLakes,    "Shadow Lakes@Lake size;;2wv cz",     party,   128)
+EFFECT(colourlakes,   fxColourLakes,    "Colour Lakes@Lake size;;2wv cz",     party,   128)
+EFFECT(breathlakes,   fxBreathingLakes, "Breathing Lakes@Lake size;;1wv cz",  party,   128)

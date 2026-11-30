@@ -76,21 +76,31 @@ const char* groupName(uint8_t g) {
 }
 
 // rotation lists are saved as the ids switched OFF, so new effects/palettes start enabled
-uint64_t maskFromOff(JsonArrayConst off, bool isFx) {
+FxMask fxMaskFromOff(JsonArrayConst off) {
+    FxMask m;
+    for (JsonVariantConst v : off) { const int i = fx::find(v.as<const char*>()); if (i >= 0) m.clear(uint8_t(i)); }
+    return m;
+}
+FxMask fxMaskFromOn(JsonArrayConst on) {
+    FxMask m = FxMask::none();
+    for (JsonVariantConst v : on) { const int i = fx::find(v.as<const char*>()); if (i >= 0) m.set(uint8_t(i)); }
+    return m;
+}
+uint64_t palMaskFromOff(JsonArrayConst off) {
     uint64_t m = ~0ull;
     for (JsonVariantConst v : off) {
-        const int i = isFx ? fx::find(v.as<const char*>()) : findPal(v.as<const char*>());
+        const int i = findPal(v.as<const char*>());
         if (i >= 0 && i < 64) m &= ~(1ull << i);
-        else if (!isFx && i >= Scene::kCustomBase && i < kSingle) m &= ~(1ull << (60 + i - Scene::kCustomBase));
+        else if (i >= Scene::kCustomBase && i < kSingle) m &= ~(1ull << (60 + i - Scene::kCustomBase));
     }
     return m;
 }
-uint64_t maskFromOn(JsonArrayConst on, bool isFx) {
+uint64_t palMaskFromOn(JsonArrayConst on) {
     uint64_t m = 0;
     for (JsonVariantConst v : on) {
-        const int i = isFx ? fx::find(v.as<const char*>()) : findPal(v.as<const char*>());
-        if (i >= 0 && i < (isFx ? 64 : 60)) m |= 1ull << i;   // palette bits 60..63 are the custom slots
-        else if (!isFx && i >= Scene::kCustomBase && i < kSingle) m |= 1ull << (60 + i - Scene::kCustomBase);
+        const int i = findPal(v.as<const char*>());
+        if (i >= 0 && i < 60) m |= 1ull << i;   // bits 60..63 are the custom slots
+        else if (i >= Scene::kCustomBase && i < kSingle) m |= 1ull << (60 + i - Scene::kCustomBase);
     }
     return m;
 }
@@ -127,7 +137,7 @@ void save() {
     d["hold"] = sc.hold();
     JsonArray fxOff = d["fxOff"].to<JsonArray>();
     for (uint8_t i = 0; i < fx::count(); ++i)
-        if (!((sc.fxMask() >> i) & 1)) fxOff.add(fxId(i));
+        if (!sc.fxMask().has(i)) fxOff.add(fxId(i));
     JsonArray palOff = d["palOff"].to<JsonArray>();
     forEachPal([&](uint8_t i, uint8_t bit) { if (!((sc.palMask() >> bit) & 1)) palOff.add(palId(i)); });
     JsonObject ix = d["ix"].to<JsonObject>();
@@ -175,7 +185,7 @@ void load() {
         const int i = fx::find(p.key().c_str());
         if (i >= 0) sc.setIntensityOf(uint8_t(i), p.value().as<uint8_t>());
     }
-    sc.setLists(maskFromOff(d["fxOff"], true), maskFromOff(d["palOff"], false));
+    sc.setLists(fxMaskFromOff(d["fxOff"]), palMaskFromOff(d["palOff"]));
     sc.setSpeed(d["speed"] | DEFAULT_SPEED);
     sc.setShuffle(d["shuffle"] | false);
     sc.setGlitter(d["glitter"] | false, d["gd"] | 64);
@@ -257,8 +267,8 @@ void set(JsonObjectConst in) {
         const int32_t r = in["rot"];
         sc.setRotation(r < 0 ? Scene::kRotateNever : uint32_t(r < 5000 && r != 0 ? 5000 : r));
     }
-    if (in["fxOn"].is<JsonArrayConst>()) sc.setLists(maskFromOn(in["fxOn"], true), sc.palMask());
-    if (in["palOn"].is<JsonArrayConst>()) sc.setLists(sc.fxMask(), maskFromOn(in["palOn"], false));
+    if (in["fxOn"].is<JsonArrayConst>()) sc.setLists(fxMaskFromOn(in["fxOn"]), sc.palMask());
+    if (in["palOn"].is<JsonArrayConst>()) sc.setLists(sc.fxMask(), palMaskFromOn(in["palOn"]));
     if (in["color"].is<const char*>()) {
         uint32_t c;
         if (parseHex(in["color"], c)) { singleColor = c; sc.setSingleColor(Rgb(c)); }
@@ -376,7 +386,7 @@ void stateJson(JsonDocument& d) {
     d["calib"] = calib;
     JsonArray fxOn = d["fxOn"].to<JsonArray>();
     for (uint8_t i = 0; i < fx::count(); ++i)
-        if ((sc.fxMask() >> i) & 1) fxOn.add(fxId(i));
+        if (sc.fxMask().has(i)) fxOn.add(fxId(i));
     JsonArray palOn = d["palOn"].to<JsonArray>();
     forEachPal([&](uint8_t i, uint8_t bit) { if ((sc.palMask() >> bit) & 1) palOn.add(palId(i)); });
     JsonArray cu = d["custom"].to<JsonArray>();

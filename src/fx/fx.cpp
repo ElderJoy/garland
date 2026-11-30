@@ -48,7 +48,7 @@ static const EffectDef kEffects[] PROGMEM = {
 };
 #undef EFFECT
 
-static_assert(sizeof(kEffects) / sizeof(kEffects[0]) <= 64, "effect rotation mask is 64 bits");
+static_assert(sizeof(kEffects) / sizeof(kEffects[0]) <= 128, "effect rotation mask (FxMask) is 128 bits");
 
 // effect index by id, so a TUNE line naming an unknown effect fails to compile
 #define EFFECT(id, fn, meta, pal, ix) FXI_##id,

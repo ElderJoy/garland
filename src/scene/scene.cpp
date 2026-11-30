@@ -13,7 +13,7 @@ void Scene::begin(Rgb* bufA, Rgb* bufB, uint8_t* arena, size_t arenaSize, uint16
     _fx_.rng = &_rng;
     _fx_.pal = &_pal;
     _rng.seed_(seed);
-    for (uint8_t i = 0; i < 64; ++i) _ix[i] = i < fx::count() ? fx::def(i).defIntensity : 128;
+    for (uint8_t i = 0; i < 128; ++i) _ix[i] = i < fx::count() ? fx::def(i).defIntensity : 128;
     memset(static_cast<void*>(bufA), 0, sizeof(Rgb) * maxLeds);
     memset(static_cast<void*>(bufB), 0, sizeof(Rgb) * maxLeds);
     loadPalette(_palIdx);
@@ -133,9 +133,9 @@ void Scene::restart(bool crossfade) {
 
 uint8_t Scene::pickFx() {
     const uint8_t cnt = fx::count();
-    uint8_t cand[64], k = 0;
+    uint8_t cand[128], k = 0;
     for (uint8_t i = 0; i < cnt; ++i)
-        if ((_fxMask >> i) & 1 && i != _fx) cand[k++] = i;
+        if (_fxMask.has(i) && i != _fx) cand[k++] = i;
     return k ? cand[_rng.below(k)] : _fx;
 }
 

@@ -7,6 +7,15 @@
 #include "config.h"
 #include "fx/fx.h"
 
+// Which effects are ticked for rotation: one bit per effect, up to kMaxEffects.
+struct FxMask {
+    uint64_t w[2] = {~0ull, ~0ull};
+    static FxMask none() { FxMask m; m.w[0] = m.w[1] = 0; return m; }
+    bool has(uint8_t i) const { return i < 128 && ((w[i >> 6] >> (i & 63)) & 1); }
+    void set(uint8_t i) { if (i < 128) w[i >> 6] |= 1ull << (i & 63); }
+    void clear(uint8_t i) { if (i < 128) w[i >> 6] &= ~(1ull << (i & 63)); }
+};
+
 class Scene {
 public:
     static constexpr uint8_t kNoPal = 0xFF;
@@ -34,7 +43,7 @@ public:
     void setGlitter(bool on, uint8_t density = 0) { _glitterOn = on; if (density) _glitterDensity = density; }
     void setRotation(uint32_t ms) { _rotateMs = ms; scheduleNext(); }
     void setHold(bool hold) { _hold = hold; if (!hold) scheduleNext(); }
-    void setLists(uint64_t fxMask, uint64_t palMask) { _fxMask = fxMask; _palMask = palMask; }
+    void setLists(const FxMask& fxMask, uint64_t palMask) { _fxMask = fxMask; _palMask = palMask; }
     void setCustom(uint8_t slot, const Custom& c);
     void calibrate(uint16_t n);                    // 0 = off; else light 1..n with n red
     void test(bool on, Rgb c = Rgb()) { _test = on; _testColor = c; }   // whole strip one colour (colour-order check)
@@ -61,13 +70,13 @@ public:
     uint8_t effectIntensity() const { return _fx_.intensity; }
     bool shuffle() const { return _shuffle; }
     uint8_t intensityOf(uint8_t fx) const { return _ix[fx]; }
-    void setIntensityOf(uint8_t fx, uint8_t v) { if (fx < 64) _ix[fx] = v; }
+    void setIntensityOf(uint8_t fx, uint8_t v) { if (fx < 128) _ix[fx] = v; }
     bool power() const { return _on; }
     bool hold() const { return _hold; }
     bool glitter() const { return _glitterOn; }
     uint8_t glitterDensity() const { return _glitterDensity; }
     uint32_t rotation() const { return _rotateMs; }
-    uint64_t fxMask() const { return _fxMask; }
+    const FxMask& fxMask() const { return _fxMask; }
     uint64_t palMask() const { return _palMask; }
     uint32_t msToNext(uint32_t nowMs) const;
     const Custom& custom(uint8_t slot) const { return _custom[slot % kMaxCustom]; }
@@ -91,7 +100,7 @@ private:
     Rng _rng;
     Palette _pal;
     Custom _custom[kMaxCustom];
-    uint8_t _ix[64];
+    uint8_t _ix[128];
 
     uint8_t _fx = 0, _palIdx = 0;
     uint8_t _speed = DEFAULT_SPEED, _speedLive = DEFAULT_SPEED, _ixLive = 128;
@@ -104,7 +113,8 @@ private:
     uint16_t _glitter[8];
     uint8_t _level = 255;
 
-    uint64_t _fxMask = ~0ull, _palMask = ~0ull;
+    FxMask _fxMask;
+    uint64_t _palMask = ~0ull;
     uint32_t _rotateMs = kRotateRandom;
     uint32_t _nextAt = 0, _busySince = 0;
     bool _nextDue = false;
