@@ -1,0 +1,67 @@
+Effect tuning — PROPOSED ranges from the automatic sweep (2026-11-30). Same columns as 10_effect_tuning.txt.
+Each effect ran at 7 speeds × 7 Effect values (0 15 30 50 70 85 100 %), 100 LEDs, its default palette, 12 s each.
+Range = where it neither goes black / static nor turns into flicker. "—" = the effect has no Effect slider.
+Pictures of every combination with this range boxed: python3 tools/fx_sweep.py (writes .pio/sweep/index.html).
+
+#   | Effect (id)                          | Effect slider means  | Eff now  | Spd min  | Spd max  | Eff min  | Eff max  | Comment
+----+--------------------------------------+----------------------+----------+----------+----------+----------+----------+-----------------------------------------
+1   | Solid (solid)                        | —                    | 50%      | 0        | 100      | —        | —        | OK. No Effect slider; speed only drifts the colour slowly.
+2   | Gradient (gradient)                  | Stretch              | 50%      | 0        | 85       | 0        | 100      | OK everywhere. Above 85% speed the colours rush past.
+3   | Start (start)                        | Tail                 | 50%      | 10       | 40       | 0        | 100      | Above 40% speed it is a white-and-confetti strobe (44% of LED-frames jump). Tail only lengthens the white head, barely visible. Speed default 25%.
+4   | Glow (glow)                          | Colour change        | 50%      | 0        | 70       | 30       | 85       | Both sliders speed up the colour change. High speed + high Effect = fast rainbow bands. Effect < 30% stays on one colour.
+5   | Pixie Dust (pixiedust)               | Dust width           | 50%      | 15       | 85       | 30       | 100      | Effect < 30% = dust too thin to see. At speed 0% one sweep takes > 6 s.
+6   | Sparkr (sparkr)                      | Sparks               | 50%      | 15       | 85       | 0        | 100      | Sparks slider changes little: fine either way. Below 15% speed the fill takes too long.
+7   | Stars (stars)                        | Density              | 50%      | 0        | 85       | 15       | 100      | Effect 0% = black strip. Lovely at low speed + high density.
+8   | Spread (spread)                      | Drops                | 50%      | 30       | 100      | 15       | 100      | Effect 0% = black. Below 30% speed nothing happens for seconds.
+9   | Random Cycle (randcyc)               | Colour change        | 50%      | 0        | 50       | 30       | 85       | Speed and Effect both set the change rate: high + high = flashing. Effect < 30% is almost static.
+10  | Fly (fly)                            | Flies                | 50%      | 0        | 50       | 15       | 100      | Effect 0% = no flies (black). Above 50% speed flies become flicker (24-43% jumps).
+11  | Comets (comets)                      | Comets               | 50%      | 0        | 70       | 15       | 100      | Effect 0% and 15% look the same. Above 70% speed + many comets = streak noise.
+12  | Assemble (assemble)                  | Pace                 | 50%      | 30       | 85       | —        | —        | BUG: Pace slider does nothing on strips under 128 LEDs (integer rounding, legacy_simple.cpp:379). Fix it, then Effect 0..100 = pace. Slow below 30% speed.
+13  | Dolphins (dolphins)                  | Dolphins             | 50%      | 0        | 50       | 30       | 100      | Effect 0% and 15% look the same (1 dolphin). Above 50% speed they turn into dashes.
+14  | Salut (salut)                        | Sparks               | 50%      | 0        | 70       | 30       | 100      | Effect 0% = almost black. Above 70% speed sparks become dust.
+15  | Fountain (fountain)                  | Fountains            | 50%      | 0        | 70       | 30       | 85       | Effect is stepped: 0-30% look the same, 85% = 100%. Above 70% speed = confetti.
+16  | Random Run (randrun)                 | Run speed            | 50%      | 0        | 50       | 15       | 70       | Effect 0% = static stripes. High speed + high Effect = aliasing chaos (31-71% jumps).
+17  | Long Waves (longwaves)               | Wave length          | 50%      | 0        | 85       | 15       | 100      | Effect 0% = 1-LED stripes that shimmer (62% jumps). Everything else is smooth.
+18  | Short Waves (shortwaves)             | Wave length          | 50%      | 0        | 50       | 50       | 100      | Effect < 50% = stripes so short they shimmer (47-78% jumps). Above 50% speed flickers.
+19  | Wave Comets (wavecomets)             | Tail length          | 50%      | 0        | 50       | 50       | 100      | Same as Short Waves: Effect < 50% shimmers, speed > 50% flickers.
+20  | Cross Waves (crosswaves)             | Wave length          | 50%      | 0        | 85       | 30       | 100      | Effect 0-15% = fine moire. Calm and pretty at low speed.
+21  | TwinkleFox (twinklefox)              | Density              | 55%      | 0        | 70       | 15       | 100      | Works everywhere. Above 70% speed + high density = busy.
+22  | Fairy Twinkle (fairytwinkle)         | Blink rate           | 50%      | 0        | 100      | 70       | 100      | Effect 0-50% look the same (no visible blinking). Remap: slider 0..100 = today 70..100. Default → 85%.
+23  | Candle (candle)                      | Flicker depth        | 88%      | 0        | 50       | 15       | 85       | Effect 0% = steady light. Above 50% speed the flicker turns into noise (14-24% jumps).
+24  | Tri-colour Chase (tricolor)          | Block size           | 25%      | 0        | 100      | 15       | 100      | Effect 0% = 1-LED blocks that shimmer. Fine elsewhere.
+25  | Railway (railway)                    | Smoothness           | 50%      | 50       | 100      | 0        | 100      | Below 50% speed it barely changes in 6 s. Smoothness slider works.
+26  | Colorwaves (colorwaves)              | Hue spread           | 50%      | 0        | 85       | 0        | 100      | Hue spread slider changes almost nothing with C9 (2 hues seen). Check with Rainbow/Party; consider a wider spread scale.
+27  | Pride (pride)                        | —                    | 50%      | 0        | 70       | —        | —        | No Effect slider. Above 70% speed bands rush.
+28  | Meteor (meteor)                      | Trail                | 50%      | 0        | 85       | 0        | 70       | Effect 100% = trail never fades: whole strip white (broken). 85% is already messy.
+29  | Sinelon (sinelon)                    | Trail                | 50%      | 0        | 70       | 0        | 85       | Effect 100% = trail never fades: strip smeared. Above 70% speed = dots.
+30  | Juggle (juggle)                      | Trail                | 50%      | 0        | 70       | 0        | 85       | Effect 100% = white wash (broken). Above 70% speed = dots.
+31  | Ripple (ripple)                      | Drop rate            | 50%      | 0        | 70       | 15       | 100      | Effect 0% = black. Above 70% speed ripples become confetti.
+32  | Fire 2012 (fire2012)                 | Sparking             | 63%      | 0        | 70       | 30       | 100      | Effect 0% = black, 15% weak. Above 70% speed flames flicker hard. Low speed looks best.
+33  | Popcorn (popcorn)                    | Kernels              | 50%      | 0        | 50       | 30       | 100      | Effect < 30% = mostly black. Above 50% speed kernels become random dots.
+34  | Bouncing Balls (bouncingballs)       | Balls                | 50%      | 0        | 50       | 15       | 100      | Effect 0% = 1 ball, mostly black. Above 50% speed balls blur into dots.
+35  | Pacifica (pacifica)                  | Wave angle           | 51%      | 0        | 85       | 0        | 100      | Wave angle slider changes almost nothing (120+ix of ~250): hide it or widen its scale.
+36  | Twinkleup (twinkleup)                | Density              | 63%      | 0        | 70       | 15       | 100      | Effect 0% = black. Above 70% speed = fast blinking.
+37  | Twinklecat (twinklecat)              | Density              | 63%      | 0        | 70       | 15       | 100      | Like TwinkleFox. Above 70% speed + high density = busy.
+38  | Snow Sparkle (snowsparkle)           | Flakes               | 38%      | 0        | 85       | 15       | 100      | Works well. Effect 0% = almost no flakes.
+39  | Fairy (fairy)                        | Flashers             | 50%      | 0        | 70       | 15       | 85       | Effect 0% = steady light, nothing flashes. 100% = heavy dark flicker. Above 70% speed = jumpy.
+40  | Noise (noise)                        | Zoom                 | 38%      | 0        | 40       | 0        | 20       | Zoom is very non-linear: above 20% it is fine noise. Remap: slider 0..100 = today 0..20, default → 50% of new scale. Above 40% speed = fizz (17-57% jumps).
+41  | Plasma (plasma)                      | Brightness           | 50%      | 0        | 70       | 30       | 100      | Brightness slider is subtle. Above 70% speed = blobs.
+42  | Lake (lake)                          | Depth                | 50%      | 0        | 70       | 0        | 85       | Above 70% speed = checkerboard. Effect 100% = mostly dark.
+43  | Aurora (aurora)                      | Waves                | 50%      | 0        | 50       | 30       | 100      | Very dim: 1-4% average brightness, worse with the darker Greens. Effect < 30% = black. Consider a brighter look or palette.
+44  | Starburst (starburst)                | Frequency            | 50%      | 0        | 50       | 0        | 100      | Above 50% speed it becomes a strobe (5-20% of frames flash).
+45  | Fireworks (fireworks)                | Frequency            | 75%      | 0        | 50       | 85       | 100      | Frequency only works in its top 15%: at the default 75% the strip is dark 79% of the time. Remap: slider 0..100 = today 80..100, default → 50%.
+46  | Drip (drip)                          | Drops                | 50%      | 0        | 40       | 30       | 100      | Effect is stepped (0=15, 30=50). Above 40% speed drops fall as dots. Mostly dark by design.
+47  | Heartbeat (heartbeat)                | Fade                 | 50%      | 0        | 50       | 15       | 85       | Effect 0% = no pulse. Above 50% speed it strobes (10-19%).
+48  | Larson Scanner (larson)              | Fade rate            | 50%      | 0        | 70       | 50       | 85       | Effect 0-50% look the same; 100% = no trail, nearly black. Remap: slider 0..100 = today 50..90.
+49  | Dancing Shadows (dancingshadows)     | Spotlights           | 50%      | 0        | 30       | 15       | 100      | Already jumpy at default 50% speed (33% jumps). Speed default → 20%.
+50  | Halloween Eyes (halloweeneyes)       | Eye time             | 50%      | 50       | 100      | 30       | 100      | Mostly dark by design (1% of LEDs). Below 50% speed eyes barely open.
+51  | VU Meter (vumeter)                   | Sensitivity          | 50%      | 0        | 100      | 0        | 100      | Not tested: needs sound. The idle look ignores both sliders.
+52  | Spectrum (spectrum)                  | Sensitivity          | 50%      | 0        | 100      | 0        | 100      | Not tested: needs sound.
+53  | Beat Ripple (beatripple)             | Sensitivity          | 50%      | 0        | 100      | 0        | 100      | Not tested: needs sound. Idle = 2% lit.
+54  | Bass & Sparkle (basssparkle)         | Sensitivity          | 50%      | 0        | 100      | 0        | 100      | Not tested: needs sound.
+55  | Curious Eyes (curiouseyes)           | Eyes & moods         | 50%      | 30       | 100      | 0        | 100      | Effect is stepped (pairs of eyes): 0-30% look the same. Below 30% speed eyes stay still.
+56  | Cat & Mouse (catmouse)               | Chases & mice        | 50%      | 30       | 85       | 0        | 100      | Below 30% speed the chase hardly moves. Chases slider changes little.
+57  | Inchworm (inchworm)                  | Worms & leaves       | 50%      | 50       | 100      | 0        | 100      | Below 50% speed worms crawl too slowly. Effect 0-30% look the same.
+58  | Squishy Ball (squishyball)           | Balls                | 50%      | 0        | 50       | 0        | 100      | Effect is stepped (1-4 balls), 0-30% same. Above 50% speed balls become dots.
+59  | Sleepy Face (sleepyface)             | Peeks                | 50%      | 0        | 100      | 0        | 100      | Peeks come every 20-60 s: the 12 s test cannot judge it. Check by eye.
+60  | Shy Eyes & Firefly (shyeyes)         | Fireflies            | 25%      | 15       | 70       | 0        | 100      | Effect has only 2 steps (1 or 2 fireflies, switch at ~66%). Above 70% speed the firefly jumps.

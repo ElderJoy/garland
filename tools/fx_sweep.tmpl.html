@@ -1,0 +1,97 @@
+<title>Garland Effect Sweep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a light-table of LED time strips; one dark world (LEDs read best on black), one column of effect cards. */
+:root{
+  --ground:#0e0f14; --panel:#171922; --line:#2a2d3a; --ink:#e8e6df; --mute:#9a9cae;
+  --amber:#ffc45c; --fix:#ff7a6b; --steps:#7cc4ff; --ok:#8fd694;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+body{background:var(--ground);color:var(--ink);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+main{max-width:1060px;margin:0 auto;display:grid;gap:28px}
+h1{font:700 1.9rem/1.15 var(--body);margin:0;text-wrap:balance}
+h1 span{color:var(--amber)}
+.lede{color:var(--mute);max-width:68ch;margin:6px 0 0}
+section.find{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.find div{border-top:2px solid var(--line);padding-top:10px;min-width:0}
+.find h3{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.find ul{margin:0;padding-left:18px}
+.find li{margin:3px 0}
+.find .fx-b{border-color:var(--fix)} .find .st-b{border-color:var(--steps)} .find .ok-b{border-color:var(--amber)}
+.how{display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:.9rem}
+.how b{color:var(--ink)}
+.box{display:inline-block;width:22px;height:12px;border:2px solid var(--amber);vertical-align:-2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--ground);padding-block:10px;border-bottom:1px solid var(--line)}
+.tools button{font:600 .85rem var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tools button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.tools button:focus-visible,.tools input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tools input{flex:1 1 160px;min-width:0;font:.9rem var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+#list{display:grid;gap:34px}
+.fx{display:grid;gap:8px;min-width:0}
+.fx header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fx h2{margin:0;font-size:1.25rem}
+.fx code{font:.8rem var(--mono);color:var(--mute)}
+.chip{font:600 .72rem var(--body);font-style:normal;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid}
+.c-fix{color:var(--fix);border-color:var(--fix)} .c-steps{color:var(--steps);border-color:var(--steps)} .c-range{color:var(--ok);border-color:var(--ok)}
+.rng{display:flex;gap:16px;flex-wrap:wrap;font:.88rem var(--mono);font-variant-numeric:tabular-nums}
+.rng b{font-family:var(--body);color:var(--amber);font-weight:700}
+.dim{color:var(--mute)}
+.fx p{margin:0;max-width:75ch}
+figure{margin:0;overflow-x:auto;border-radius:6px;background:#000}
+figure img{display:block;max-width:none;width:100%;min-width:640px;height:auto;image-rendering:pixelated}
+.met{font:.78rem var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.axis{font:.8rem var(--mono);color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.tools button{transition:border-color .15s,color .15s}}
+</style>
+<main>
+  <div>
+    <h1>Effect sweep <span>· 60 effects × 49 settings</span></h1>
+    <p class="lede">Every effect ran on a simulated 100-LED garland at speeds 0, 15, 30, 50, 70, 85, 100&nbsp;% and the same seven Effect-slider values, with its default palette. The boxed cells are the proposed range ({{RANGES}}); dimmed cells fall outside it.</p>
+  </div>
+
+  <section class="find" aria-label="Main findings">
+    <div class="fx-b"><h3>Code fixes, not just ranges</h3><ul>
+      <li><b>Assemble</b>: the Pace slider does nothing on garlands under 128 LEDs.</li>
+      <li><b>Fireworks</b>: Frequency works only in its top 15&nbsp;%. At the default the strip is dark 79&nbsp;% of the time.</li>
+      <li><b>Noise</b>: Zoom above 20&nbsp;% is fizz. Rescale it.</li>
+      <li><b>Fairy Twinkle</b>: Blink rate 0–50&nbsp;% look the same. Rescale it.</li>
+      <li><b>Larson Scanner</b>: Fade rate 0–50&nbsp;% look the same, and 100&nbsp;% goes black.</li>
+      <li><b>Meteor, Sinelon, Juggle</b>: at Trail 100&nbsp;% the trail never fades, and the strip fills up.</li>
+      <li><b>Pacifica, Colorwaves</b>: their slider barely changes anything.</li>
+      <li><b>Aurora</b>: average brightness is only 1–4&nbsp;%.</li>
+    </ul></div>
+    <div class="ok-b"><h3>Speed is too fast at 50&nbsp;% for</h3><ul>
+      <li><b>Dancing Shadows</b>, <b>Start</b>, <b>Noise</b>: they already flicker at the shared default. Each needs its own default speed.</li>
+      <li>Most moving effects turn to flicker above 70&nbsp;%. Calm ones (Pacifica, Lake, Gradient, Stars) stay fine up to 85&nbsp;%.</li>
+      <li>Railway, Inchworm, Halloween Eyes and Cat &amp; Mouse barely move below 30–50&nbsp;%.</li>
+    </ul></div>
+    <div class="st-b"><h3>How a range could apply</h3><ul>
+      <li>The slider keeps 0–100&nbsp;% on the page, and the garland maps it onto the effect's good range. You can no longer reach a broken setting, and every slider step does something.</li>
+      <li>Shuffle would pick its random values inside the same ranges.</li>
+      <li>Sound effects were not judged: they need music.</li>
+    </ul></div>
+  </section>
+
+  <div class="how"><span><b>Read a picture:</b> rows = speed, columns = Effect slider.</span><span>Each cell = 100 LEDs across × 6 s down.</span><span><i class="box"></i> proposed range</span></div>
+
+  <div class="tools" role="toolbar" aria-label="Filter effects">
+    <button type="button" id="f-all" data-f="all" aria-pressed="true">All 60</button>
+    <button type="button" id="f-fix" data-f="fix" aria-pressed="false">Needs a code change · {{N_FIX}}</button>
+    <button type="button" id="f-steps" data-f="steps" aria-pressed="false">Stepped slider · {{N_STEPS}}</button>
+    <button type="button" id="f-range" data-f="range" aria-pressed="false">Range only · {{N_RANGE}}</button>
+    <input id="q" type="search" placeholder="Find an effect" aria-label="Find an effect">
+  </div>
+
+  <div id="list">
+{{CARDS}}
+  </div>
+</main>
+<script>
+(()=>{const bs=[...document.querySelectorAll('.tools button')],q=document.getElementById('q'),cards=[...document.querySelectorAll('.fx')];let f='all';
+const apply=()=>{const s=q.value.trim().toLowerCase();cards.forEach(c=>{c.hidden=!((f==='all'||c.dataset.k===f)&&(!s||c.dataset.q.includes(s)))})};
+bs.forEach(b=>b.onclick=()=>{f=b.dataset.f;bs.forEach(x=>x.setAttribute('aria-pressed',x===b));apply()});q.oninput=apply;})();
+</script>
