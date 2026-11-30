@@ -89,7 +89,7 @@ uint64_t maskFromOn(JsonArrayConst on, bool isFx) {
     uint64_t m = 0;
     for (JsonVariantConst v : on) {
         const int i = isFx ? fx::find(v.as<const char*>()) : findPal(v.as<const char*>());
-        if (i >= 0 && i < 60) m |= 1ull << i;
+        if (i >= 0 && i < (isFx ? 64 : 60)) m |= 1ull << i;   // palette bits 60..63 are the custom slots
         else if (!isFx && i >= Scene::kCustomBase && i < kSingle) m |= 1ull << (60 + i - Scene::kCustomBase);
     }
     return m;
