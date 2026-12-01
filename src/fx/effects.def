@@ -19,3 +19,4 @@
 #include "fx/effects_fun.def"
 #include "fx/effects_woodcock.def"
 #include "fx/effects_wander.def"
+#include "fx/effects_nightroad.def"

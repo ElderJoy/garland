@@ -1,0 +1,5 @@
+// Night Road (src/fx/effects/nightroad.cpp): cars with white headlights and red tail lights on a dim
+// road that slowly changes colour. Test build: three variants to choose from.
+EFFECT(nightroad,      fxNightRoad,        "Night Road@Traffic;;3mv d fn",             party, 128)
+EFFECT(nightroadjam,   fxNightRoadTraffic, "Night Road Traffic@Traffic;;3mv d fn",     party, 128)
+EFFECT(nightroadbeams, fxNightRoadBeams,   "Night Road Headlights@Traffic;;3mv d fn",  party, 128)
