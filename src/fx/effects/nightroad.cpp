@@ -6,7 +6,10 @@
 //   Night Road             cars pass through each other
 //   Night Road Traffic     a car that catches up with a slower one brakes and follows it, and its tail
 //                          light flares while it brakes; oncoming cars still pass through. Now and then a
-//                          fast car with a white-blue-red flashing light (its front 3 LEDs) comes and overtakes everyone
+//                          fast car with a white-blue-red flashing light (its front 3 LEDs) comes and overtakes everyone;
+//                          cars in front of it slow down to let it pass. Now and then a long slow truck with amber
+//                          marker lights holds up a queue. In the middle a traffic light turns green, yellow, red:
+//                          on red both directions stop before it (the flashing car ignores it)
 //   Night Road Headlights  headlights light up the road ahead of each car, tail lights glow faintly behind
 #include "fx/fx.h"
 
@@ -25,6 +28,7 @@ struct Car {
     uint8_t rank;     // body colour: 0 = the palette colour farthest from the road, 1 = second farthest
     bool braking, on;
     bool chaser;      // Traffic: never brakes for others, overtakes; flashing headlight
+    bool truck;       // Traffic: long and slow, amber marker lights
 };
 
 void spawn(Fx& fx, Car& c, bool anywhere) {
@@ -35,6 +39,7 @@ void spawn(Fx& fx, Car& c, bool anywhere) {
     c.rank = uint8_t(fx.rng->u8() & 1);
     c.braking = false;
     c.chaser = false;
+    c.truck = false;
     const int32_t back = fx.rng->range(0, 8);           // enters almost at once
     if (anywhere) c.pos = fx.rng->range(0, fx.n) * 256;
     else c.pos = right ? -(c.len + back) * 256 : (int32_t(fx.n) + back) * 256;
@@ -62,16 +67,40 @@ Rgb segment(const Car& c, int32_t k, const Rgb& body, const Rgb& under, bool fla
     const int32_t head = right ? c.len - 1 : 0, tail = right ? 0 : c.len - 1;
     if (k == head || (c.chaser && (right ? k >= head - 2 : k <= head + 2))) return light;   // chaser: 3 flashing LEDs
     if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(170, 0, 0);
+    if (c.truck) return k % 3 == 1 ? Rgb(255, 110, 0) : body.scaled(120);   // amber marker every 3rd LED
     return body.scaled(210);
 }
 
+// fastest speed (1/256 LED/s) that can still stop within d (1/256 LED), braking at 16 LEDs/s per second
+int32_t stopSpeed(int32_t d) {
+    if (d <= 0) return 0;
+    uint32_t x = uint32_t(2 * 16 * 256) * uint32_t(d), r = 0, bit = 1u << 30;
+    while (bit > x) bit >>= 2;
+    while (bit) { if (x >= r + bit) { x -= r + bit; r = (r >> 1) + bit; } else r >>= 1; bit >>= 2; }
+    return int32_t(r);
+}
+
+struct Light {
+    uint32_t until;   // fx.now when the current colour ends
+    uint8_t phase;    // 0 green, 1 yellow, 2 red
+};
+
 void nightRoad(Fx& fx, uint8_t mode) {
     Car* cars = fx.alloc<Car>(kMaxCars);
+    Light* light = mode == kTraffic ? fx.alloc<Light>() : nullptr;
     const Rgb road = fx.color(uint8_t(fx.now >> 9)).scaled(kRoadLevel);   // through the palette in ~2 min
     for (uint16_t i = 0; i < fx.n; ++i) fx.px[i] = road;
-    if (!cars) return;
+    if (!cars || (mode == kTraffic && !light)) return;
     const uint8_t count = uint8_t(4 + fx.intensity * 4u / 255u);
     if (fx.call == 0) for (uint8_t k = 0; k < count; ++k) spawn(fx, cars[k], true);
+    const int32_t lightAt = fx.n / 2;
+    if (light) {
+        if (fx.call == 0) { light->phase = 0; light->until = fx.now + 8000; }
+        if (int32_t(fx.now - light->until) >= 0) {
+            light->phase = uint8_t((light->phase + 1) % 3);
+            light->until = fx.now + (light->phase == 0 ? fx.rng->range(10000, 15000) : light->phase == 1 ? 2000 : fx.rng->range(6000, 9000));
+        }
+    }
     Rgb body[2];
     bodies(fx, fx.color(uint8_t(fx.now >> 9)), body);
 
@@ -82,34 +111,69 @@ void nightRoad(Fx& fx, uint8_t mode) {
             spawn(fx, c, false);
             uint8_t chasers = 0;
             for (uint8_t j = 0; j < count; ++j) chasers += cars[j].on && cars[j].chaser;
-            if (mode == kTraffic && chasers == 0 && fx.rng->u8() < 50) {    // about one new car in five
+            uint8_t trucks = 0;
+            for (uint8_t j = 0; j < count; ++j) trucks += cars[j].on && cars[j].truck;
+            const uint8_t roll = fx.rng->u8();
+            if (mode == kTraffic && chasers == 0 && roll < 50) {           // about one new car in five
                 const int32_t v = fx.rng->range(16 * 256, 24 * 256);
                 c.cruise = c.vel = int16_t(c.cruise > 0 ? v : -v);
                 c.chaser = true;
                 if (c.len < 6) c.len = 6;                               // room for 3 lights, body and tail
+            } else if (mode == kTraffic && trucks == 0 && roll >= 50 && roll < 95) {   // about one in six
+                const int32_t v = fx.rng->range(3 * 256, 6 * 256);
+                c.cruise = c.vel = int16_t(c.cruise > 0 ? v : -v);
+                c.truck = true;
+                c.len = uint8_t(fx.rng->range(12, 17));
+                c.pos = c.cruise > 0 ? -(c.len + 1) * 256 : (int32_t(fx.n) + 1) * 256;
+            }
+            if (mode == kTraffic && !c.chaser) {      // entrance blocked by a queue: try again next frame
+                const bool right = c.cruise > 0;
+                for (uint8_t j = 0; j < count && c.on; ++j) {
+                    const Car& o = cars[j];
+                    if (j == k || !o.on || (o.cruise > 0) != right) continue;
+                    const int32_t gap = right ? o.pos - (c.pos + c.len * 256) : c.pos - (o.pos + o.len * 256);
+                    if (gap > -int32_t(o.len + c.len) * 256 && gap < 2 * 256 + c.vel * c.vel / (2 * 16 * 256)) c.on = false;
+                }
+                if (!c.on) continue;
             }
         }
-        int32_t want = c.cruise;
-        if (mode == kTraffic && !c.chaser) {   // follow the nearest car ahead going the same way
+        if (mode == kTraffic && !c.chaser) {
             const bool right = c.cruise > 0;
-            int32_t gapBest = 0x7FFFFFFF;
+            const int32_t front = right ? c.pos + c.len * 256 : c.pos, rear = right ? c.pos : c.pos + c.len * 256;
+            int32_t want = right ? c.cruise : -c.cruise;                // speeds as magnitudes from here
             for (uint8_t j = 0; j < count; ++j) {
                 const Car& o = cars[j];
                 if (j == k || !o.on || (o.cruise > 0) != right) continue;
-                const int32_t gap = right ? o.pos - (c.pos + c.len * 256) : c.pos - (o.pos + o.len * 256);
-                if (gap >= 0 && gap < gapBest) {
-                    gapBest = gap;
-                    if (gap < 4 * 256) want = right ? (o.vel < want ? o.vel : want) : (o.vel > want ? o.vel : want);
-                    if (gap < 2 * 256) want = right ? (o.vel - 256 < 0 ? 0 : o.vel - 256) : (o.vel + 256 > 0 ? 0 : o.vel + 256);
+                const int32_t ov = o.vel < 0 ? -o.vel : o.vel;
+                if (o.chaser) {                 // make way: a flashing car close behind or alongside
+                    const int32_t oFront = right ? o.pos + o.len * 256 : o.pos;
+                    const int32_t behind = right ? rear - oFront : oFront - rear;
+                    const int32_t ahead = right ? front - oFront : oFront - front;
+                    if (behind < 8 * 256 && ahead > 0 && want > 2 * 256) want = 2 * 256;
+                    continue;
+                }
+                const int32_t gap = right ? o.pos - front : front - (o.pos + o.len * 256);
+                if (gap >= 0) {                 // follow: never closer than 1.5 LEDs
+                    const int32_t cap = ov + stopSpeed(gap - 384);
+                    if (cap < want) want = cap;
                 }
             }
-            const int32_t acc = 12 * 256 * int32_t(fx.dt) / 1000;          // 12 LEDs/s per second
-            int32_t v = c.vel;
-            const int32_t before = v < 0 ? -v : v;
-            v = v < want ? (v + acc > want ? want : v + acc) : (v - acc < want ? want : v - acc);
-            const int32_t after = v < 0 ? -v : v;
-            c.braking = after < before;
-            c.vel = int16_t(v);
+            if (light && light->phase != 0) {   // stop before the light (one LED gap)
+                const int32_t line = right ? (lightAt - 1) * 256 : (lightAt + 2) * 256;
+                const int32_t dist = right ? line - front : front - line;
+                const int32_t speed = c.vel < 0 ? -c.vel : c.vel;
+                const bool canStop = speed * speed / (2 * 16 * 256) <= dist + 256;
+                if (dist >= -128 && (light->phase == 2 || canStop)) {
+                    const int32_t cap = stopSpeed(dist);
+                    if (cap < want) want = cap;
+                }
+            }
+            const int32_t up = 12 * 256 * int32_t(fx.dt) / 1000, down = 24 * 256 * int32_t(fx.dt) / 1000;
+            int32_t v = c.vel < 0 ? -c.vel : c.vel;
+            const int32_t before = v;
+            v = v < want ? (v + up > want ? want : v + up) : (v - down < want ? want : v - down);
+            c.braking = v < before;
+            c.vel = int16_t(right ? v : -v);
         }
         c.pos += int32_t(c.vel) * fx.dt / 1000;
         if ((c.vel > 0 && c.pos > int32_t(fx.n) * 256 + 256) || (c.vel < 0 && c.pos < -(int32_t(c.len) + 1) * 256)) c.on = false;   // gone: next one comes
@@ -152,6 +216,10 @@ void nightRoad(Fx& fx, uint8_t mode) {
             const Rgb a = segment(c, s, body[c.rank], under, c.braking, light), b = segment(c, s + 1, body[c.rank], under, c.braking, light);
             fx.px[i] = a.lerp(b, w);
         }
+    }
+    if (light) {
+        static const Rgb kLight[3] = {Rgb(0, 255, 40), Rgb(255, 150, 0), Rgb(255, 0, 0)};
+        fx.px[lightAt] = kLight[light->phase];
     }
 }
 
