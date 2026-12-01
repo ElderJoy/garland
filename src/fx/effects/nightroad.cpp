@@ -10,8 +10,10 @@
 //                          cars in front of it slow down to let it pass. Now and then a long slow truck with amber
 //                          marker lights holds up a queue. In the middle a traffic light turns green, yellow, red:
 //                          on red both directions stop before it (the flashing car ignores it). Real night: the
-//                          road is black, each car has its own palette colour and two white headlight LEDs; queued
-//                          cars keep at least one dark LED between them
+//                          road is black. A car, front to back: 2 soft white LEDs (its lights on the road ahead),
+//                          1 bright white headlight, 5-7 body LEDs in its own palette colour (a bit darker than the
+//                          headlight, never a pale colour), 1 bright red tail light. A truck is the same, with a
+//                          12-16 LED body where every 3rd LED is tinted orange
 //   Night Road Headlights  headlights light up the road ahead of each car, tail lights glow faintly behind
 #include "fx/fx.h"
 
@@ -69,12 +71,14 @@ Rgb segment(const Car& c, int32_t k, const Rgb& body, const Rgb& under, bool fla
     if (k < 0 || k >= c.len) return under;
     const bool right = c.vel > 0 || (c.vel == 0 && c.cruise > 0);
     const int32_t head = right ? c.len - 1 : 0, tail = right ? 0 : c.len - 1;
-    if (night) {   // lights (2, flashing car 3), body, red tail
-        const int32_t fromHead = right ? head - k : k - head, lights = c.chaser ? 3 : 2;
-        if (fromHead < lights) return light;
-        if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(170, 0, 0);
-        if (c.truck) return k % 3 == 1 ? Rgb(255, 110, 0) : body.scaled(150);
-        return body.scaled(220);
+    if (night) {   // 2 soft lights on the road, headlight, body, red tail
+        const int32_t fromHead = right ? head - k : k - head;
+        if (fromHead < 2) return light.scaled(c.chaser ? 140 : 70);
+        if (fromHead == 2) return light;
+        if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(200, 0, 0);
+        const Rgb b = body.scaled(190);
+        if (c.truck && fromHead % 3 == 0) return b.lerp(Rgb(255, 100, 0), 150);   // every 3rd LED orange-tinted
+        return b;
     }
     if (k == head || (c.chaser && (right ? k >= head - 2 : k <= head + 2))) return light;   // chaser: 3 flashing LEDs
     if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(170, 0, 0);
@@ -103,7 +107,10 @@ void nightRoad(Fx& fx, uint8_t mode) {
     for (uint16_t i = 0; i < fx.n; ++i) fx.px[i] = road;
     if (!cars || (mode == kTraffic && !light)) return;
     const uint8_t count = uint8_t(4 + fx.intensity * 4u / 255u);
-    if (fx.call == 0) for (uint8_t k = 0; k < count; ++k) { spawn(fx, cars[k], true); if (mode == kTraffic && cars[k].len < 4) cars[k].len = 4; }
+    if (fx.call == 0) for (uint8_t k = 0; k < count; ++k) {
+        spawn(fx, cars[k], true);
+        if (mode == kTraffic) cars[k].len = uint8_t(4 + fx.rng->range(5, 8));
+    }
     const int32_t lightAt = fx.n / 2;
     if (light) {
         if (fx.call == 0) { light->phase = 0; light->until = fx.now + 8000; }
@@ -120,7 +127,15 @@ void nightRoad(Fx& fx, uint8_t mode) {
         if (k >= count) { c.on = false; continue; }
         if (!c.on) {
             spawn(fx, c, false);
-            if (mode == kTraffic && c.len < 4) c.len = 4;                    // 2 lights, body, tail
+            if (mode == kTraffic) {
+                c.len = uint8_t(4 + fx.rng->range(5, 8));                       // 2 soft lights, headlight, body 5-7, tail
+                for (uint8_t t = 0; t < 8; ++t) {                               // skip pale palette colours
+                    const Rgb pc = fx.color(c.hue).maxBright();
+                    if (pc.r < 120 || pc.g < 120 || pc.b < 120) break;
+                    c.hue = fx.rng->u8();
+                }
+                c.pos = c.cruise > 0 ? -(c.len + 1) * 256 : (int32_t(fx.n) + 1) * 256;
+            }
             uint8_t chasers = 0;
             for (uint8_t j = 0; j < count; ++j) chasers += cars[j].on && cars[j].chaser;
             uint8_t trucks = 0;
@@ -130,12 +145,11 @@ void nightRoad(Fx& fx, uint8_t mode) {
                 const int32_t v = fx.rng->range(16 * 256, 24 * 256);
                 c.cruise = c.vel = int16_t(c.cruise > 0 ? v : -v);
                 c.chaser = true;
-                if (c.len < 6) c.len = 6;                               // room for 3 lights, body and tail
             } else if (mode == kTraffic && trucks == 0 && roll >= 50 && roll < 95) {   // about one in six
-                const int32_t v = fx.rng->range(3 * 256, 6 * 256);
+                const int32_t v = fx.rng->range(6 * 256, 10 * 256);         // slower than most cars
                 c.cruise = c.vel = int16_t(c.cruise > 0 ? v : -v);
                 c.truck = true;
-                c.len = uint8_t(fx.rng->range(12, 17));
+                c.len = uint8_t(4 + fx.rng->range(12, 17));
                 c.pos = c.cruise > 0 ? -(c.len + 1) * 256 : (int32_t(fx.n) + 1) * 256;
             }
             if (mode == kTraffic && !c.chaser) {      // entrance blocked by a queue: try again next frame
@@ -219,7 +233,7 @@ void nightRoad(Fx& fx, uint8_t mode) {
         const Car& c = cars[k];
         if (!c.on || c.chaser != (pass == 1)) continue;
         const Rgb light = c.chaser ? flash : Rgb(255, 255, 255);
-        const Rgb paint = mode == kTraffic ? fx.color(c.hue).maxBright() : body[c.rank];
+        const Rgb paint = mode == kTraffic ? fx.color(c.hue).maxBright() : body[c.rank];   // body colour, dimmed in segment()
         const int32_t first = (c.pos >> 8) - 1, last = ((c.pos + c.len * 256) >> 8) + 1;
         for (int32_t i = first < 0 ? 0 : first; i <= last && i < fx.n; ++i) {
             const int32_t u = i * 256 - c.pos;              // LED i in car coordinates, 1/256
