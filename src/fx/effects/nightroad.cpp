@@ -6,7 +6,7 @@
 //   Night Road             cars pass through each other
 //   Night Road Traffic     a car that catches up with a slower one brakes and follows it, and its tail
 //                          light flares while it brakes; oncoming cars still pass through. Now and then a
-//                          fast car with a white-blue-red flashing headlight comes and overtakes everyone
+//                          fast car with a white-blue-red flashing light (its front 3 LEDs) comes and overtakes everyone
 //   Night Road Headlights  headlights light up the road ahead of each car, tail lights glow faintly behind
 #include "fx/fx.h"
 
@@ -60,7 +60,7 @@ Rgb segment(const Car& c, int32_t k, const Rgb& body, const Rgb& under, bool fla
     if (k < 0 || k >= c.len) return under;
     const bool right = c.vel > 0 || (c.vel == 0 && c.cruise > 0);
     const int32_t head = right ? c.len - 1 : 0, tail = right ? 0 : c.len - 1;
-    if (k == head) return light;
+    if (k == head || (c.chaser && (right ? k >= head - 2 : k <= head + 2))) return light;   // chaser: 3 flashing LEDs
     if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(170, 0, 0);
     return body.scaled(210);
 }
@@ -86,6 +86,7 @@ void nightRoad(Fx& fx, uint8_t mode) {
                 const int32_t v = fx.rng->range(16 * 256, 24 * 256);
                 c.cruise = c.vel = int16_t(c.cruise > 0 ? v : -v);
                 c.chaser = true;
+                if (c.len < 6) c.len = 6;                               // room for 3 lights, body and tail
             }
         }
         int32_t want = c.cruise;
@@ -135,7 +136,7 @@ void nightRoad(Fx& fx, uint8_t mode) {
         }
     }
 
-    static const Rgb kFlash[3] = {Rgb(255, 255, 255), Rgb(0, 40, 255), Rgb(255, 0, 0)};
+    static const Rgb kFlash[3] = {Rgb(255, 255, 255), Rgb(0, 0, 255), Rgb(255, 0, 0)};
     const Rgb flash = kFlash[(fx.now / 160u) % 3];
     for (uint8_t pass = 0; pass < 2; ++pass)          // chasers last, so they drive over the others
     for (uint8_t k = 0; k < count; ++k) {   // cars, anti-aliased between LEDs
