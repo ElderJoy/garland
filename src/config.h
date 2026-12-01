@@ -1,7 +1,7 @@
 // Garland firmware — every build constant in one place.
 #pragma once
 
-#define FW_VERSION          "0.3.0-road.1"
+#define FW_VERSION          "0.3.0-wander.1"
 
 #ifndef LED_PIN
 #define LED_PIN             2       // ESP-01S RGB board SIG pin = GPIO2 = UART1 TX (fixed for the UART method)

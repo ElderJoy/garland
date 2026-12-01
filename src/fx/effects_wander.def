@@ -1,0 +1,5 @@
+// Wanderers (src/fx/effects/wander.cpp): 2-3 big waves of palette colours walk over a one-colour
+// background, stop, walk again and mix where they meet. Test build: three variants to choose from.
+EFFECT(wanderers,     fxWanderers,        "Wanderers@Wave size;;2mv cz",          party, 128)
+EFFECT(wanderglow,    fxWanderersGlow,    "Wanderers Glow@Wave size;;2mv cz",     party, 128)
+EFFECT(wanderseasons, fxWanderersSeasons, "Wanderers Seasons@Wave size;;2mv cz",  party, 128)
