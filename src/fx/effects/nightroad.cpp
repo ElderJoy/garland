@@ -73,7 +73,7 @@ Rgb segment(const Car& c, int32_t k, const Rgb& body, const Rgb& under, bool fla
     const int32_t head = right ? c.len - 1 : 0, tail = right ? 0 : c.len - 1;
     if (night) {   // 2 soft lights on the road, headlight, body, red tail
         const int32_t fromHead = right ? head - k : k - head;
-        if (fromHead < 2) return light.scaled(c.chaser ? 140 : 70);
+        if (fromHead < 2) return light.scaled(c.chaser ? 80 : 30);
         if (fromHead == 2) return light;
         if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(200, 0, 0);
         const Rgb b = body.scaled(190);
