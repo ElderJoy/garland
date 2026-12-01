@@ -5,7 +5,8 @@
 // Speed = how fast everything moves. Effect = traffic (4..8 cars).
 //   Night Road             cars pass through each other
 //   Night Road Traffic     a car that catches up with a slower one brakes and follows it, and its tail
-//                          light flares while it brakes; oncoming cars still pass through
+//                          light flares while it brakes; oncoming cars still pass through. Now and then a
+//                          fast car with a white-blue-red flashing headlight comes and overtakes everyone
 //   Night Road Headlights  headlights light up the road ahead of each car, tail lights glow faintly behind
 #include "fx/fx.h"
 
@@ -23,6 +24,7 @@ struct Car {
     uint8_t len;      // LEDs, head and tail included
     uint8_t rank;     // body colour: 0 = the palette colour farthest from the road, 1 = second farthest
     bool braking, on;
+    bool chaser;      // Traffic: never brakes for others, overtakes; flashing headlight
 };
 
 void spawn(Fx& fx, Car& c, bool anywhere) {
@@ -32,6 +34,7 @@ void spawn(Fx& fx, Car& c, bool anywhere) {
     c.len = uint8_t(fx.rng->range(4, 11));
     c.rank = uint8_t(fx.rng->u8() & 1);
     c.braking = false;
+    c.chaser = false;
     const int32_t back = fx.rng->range(0, 8);           // enters almost at once
     if (anywhere) c.pos = fx.rng->range(0, fx.n) * 256;
     else c.pos = right ? -(c.len + back) * 256 : (int32_t(fx.n) + back) * 256;
@@ -53,11 +56,11 @@ void bodies(const Fx& fx, const Rgb& road, Rgb out[2]) {
 }
 
 // colour of car segment k (0 = left end), or under when k is outside the car
-Rgb segment(const Car& c, int32_t k, const Rgb& body, const Rgb& under, bool flare) {
+Rgb segment(const Car& c, int32_t k, const Rgb& body, const Rgb& under, bool flare, const Rgb& light) {
     if (k < 0 || k >= c.len) return under;
     const bool right = c.vel > 0 || (c.vel == 0 && c.cruise > 0);
     const int32_t head = right ? c.len - 1 : 0, tail = right ? 0 : c.len - 1;
-    if (k == head) return Rgb(255, 255, 255);
+    if (k == head) return light;
     if (k == tail) return flare ? Rgb(255, 0, 0) : Rgb(170, 0, 0);
     return body.scaled(210);
 }
@@ -75,9 +78,18 @@ void nightRoad(Fx& fx, uint8_t mode) {
     for (uint8_t k = 0; k < kMaxCars; ++k) {
         Car& c = cars[k];
         if (k >= count) { c.on = false; continue; }
-        if (!c.on) spawn(fx, c, false);
+        if (!c.on) {
+            spawn(fx, c, false);
+            uint8_t chasers = 0;
+            for (uint8_t j = 0; j < count; ++j) chasers += cars[j].on && cars[j].chaser;
+            if (mode == kTraffic && chasers == 0 && fx.rng->u8() < 50) {    // about one new car in five
+                const int32_t v = fx.rng->range(16 * 256, 24 * 256);
+                c.cruise = c.vel = int16_t(c.cruise > 0 ? v : -v);
+                c.chaser = true;
+            }
+        }
         int32_t want = c.cruise;
-        if (mode == kTraffic) {          // follow the nearest car ahead going the same way
+        if (mode == kTraffic && !c.chaser) {   // follow the nearest car ahead going the same way
             const bool right = c.cruise > 0;
             int32_t gapBest = 0x7FFFFFFF;
             for (uint8_t j = 0; j < count; ++j) {
@@ -123,16 +135,20 @@ void nightRoad(Fx& fx, uint8_t mode) {
         }
     }
 
+    static const Rgb kFlash[3] = {Rgb(255, 255, 255), Rgb(0, 40, 255), Rgb(255, 0, 0)};
+    const Rgb flash = kFlash[(fx.now / 160u) % 3];
+    for (uint8_t pass = 0; pass < 2; ++pass)          // chasers last, so they drive over the others
     for (uint8_t k = 0; k < count; ++k) {   // cars, anti-aliased between LEDs
         const Car& c = cars[k];
-        if (!c.on) continue;
+        if (!c.on || c.chaser != (pass == 1)) continue;
+        const Rgb light = c.chaser ? flash : Rgb(255, 255, 255);
         const int32_t first = (c.pos >> 8) - 1, last = ((c.pos + c.len * 256) >> 8) + 1;
         for (int32_t i = first < 0 ? 0 : first; i <= last && i < fx.n; ++i) {
             const int32_t u = i * 256 - c.pos;              // LED i in car coordinates, 1/256
             const int32_t s = u >> 8;                        // floor
             const uint8_t w = uint8_t(u & 255);
             const Rgb under = fx.px[i];
-            const Rgb a = segment(c, s, body[c.rank], under, c.braking), b = segment(c, s + 1, body[c.rank], under, c.braking);
+            const Rgb a = segment(c, s, body[c.rank], under, c.braking, light), b = segment(c, s + 1, body[c.rank], under, c.braking, light);
             fx.px[i] = a.lerp(b, w);
         }
     }
