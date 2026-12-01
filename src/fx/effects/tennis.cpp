@@ -6,7 +6,7 @@
 // their end. Every 5-10 hits a racket misses and the ball flies out at its end; then the player who scored
 // serves: the ball bounces twice in place in front of the racket, and the racket hits it. A dim net sits in
 // the middle. Each racket has its own palette colour. Now and then a racket smashes: a very fast flat shot
-// with no bounces and a longer trail. Every shot leaves a short dim trail behind the ball. Some missed points
+// with no bounces. A really fast ball leaves a short faint trail (up to 6 LEDs); a slow one none. Some missed points
 // end in the net instead: the ball stops at the net, drops with two small bounces, the net flashes, and the
 // other player serves.
 // Speed = how fast everything moves. Effect = power (how fast the shots are).
@@ -90,7 +90,7 @@ void launch(Fx& fx, State& st, uint8_t side, int32_t x0, uint32_t now, bool serv
         st.T = uint32_t(int64_t(st.Ta) * (a < 0 ? -a : a) / (b < 0 ? -b : b));
     }
     st.arcs = uint8_t(fx.rng->range(3, 5));
-    st.amp = uint8_t(fx.rng->range(200, 256));
+    st.amp = uint8_t(fx.rng->range(230, 256));
     st.slow = uint8_t(fx.rng->range(77, 128));                    // ends at 50-70 % of its start speed
     st.lunged = false;
     st.t0 = now;
@@ -106,7 +106,7 @@ void launch(Fx& fx, State& st, uint8_t side, int32_t x0, uint32_t now, bool serv
 uint8_t flightHeight(const State& st, uint8_t u) {
     if (st.smash) return 140;
     static const uint16_t kLen[4] = {256, 205, 164, 131};
-    static const uint16_t kAmp[4] = {256, 210, 172, 141};
+    static const uint16_t kAmp[4] = {256, 236, 216, 196};
     uint32_t total = 0;
     for (uint8_t k = 0; k < st.arcs; ++k) total += kLen[k];
     uint32_t at = uint32_t(u) * total / 256;
@@ -116,11 +116,11 @@ uint8_t flightHeight(const State& st, uint8_t u) {
     return uint8_t(4 * p * (255 - p) / 255 * st.amp / 255 * kAmp[k] / 256);
 }
 
-// yellow, much darker high up, flashing almost white at the ground
+// yellow, very dark high up, flashing almost white at the ground
 Rgb ballColor(uint8_t h) {
-    Rgb c = Rgb(255, 200, 0).scaled(uint8_t(255 - h * 200 / 255));
+    Rgb c = Rgb(255, 200, 0).scaled(uint8_t(255 - h * 228 / 255));
     const uint32_t g = (255u - h) * (255u - h) / 255u;
-    return c.lerp(Rgb(255, 255, 210), uint8_t(g * g / 255u * 240u / 255u));
+    return c.lerp(Rgb(255, 255, 210), uint8_t(g * g / 255u * 250u / 255u));
 }
 
 // ball position over a flight, e ms after the hit
@@ -260,17 +260,18 @@ void fxTennis(Fx& fx) {
         const int32_t f = place(fx, s, padAt(st->pad[s], now));
         box(fx, s == 0 ? f - 256 : f, 2, player[s].scaled(220));
     }
-    if (showBall && st->phase == kFlight) {                         // trail: a fading line back to where the ball was
+    if (showBall && st->phase == kFlight) {                         // trail: only when fast, short and faint
         const uint32_t e = now - st->t0;                           // the flight may have just restarted
-        const uint32_t back = st->smash ? 200 : 100;
-        const int32_t head = ballAt(*st, e), tail = ballAt(*st, e > back ? e - back : 0);
-        const int32_t len = head > tail ? head - tail : tail - head;
-        const uint8_t peak = st->smash ? 120 : 70;
-        if (len > 128) for (int32_t i = ((head < tail ? head : tail) >> 8); i <= ((head > tail ? head : tail) >> 8) + 1; ++i) {
+        const int32_t head = ballAt(*st, e), prev = ballAt(*st, e > 20 ? e - 20 : 0);
+        const int32_t v = (head > prev ? head - prev : prev - head) * 50 / 256;                    // LEDs per second
+        const int32_t len = v > 50 ? (v - 50) * 256 / 20 : 0;      // 1/256 LED: 95 LED/s -> 2 LEDs, 170 -> 6
+        const int32_t L = len > 6 * 256 ? 6 * 256 : len;
+        const int32_t dir = head >= prev ? 1 : -1;
+        for (int32_t d = 256; d <= L; d += 256) {                  // LEDs behind the ball, fading fast
+            const int32_t i = (head - dir * d + 128) >> 8;
             if (i < 0 || i >= fx.n) continue;
-            const int32_t d = head - i * 256, ad = d < 0 ? -d : d;
-            if (ad > len) continue;
-            const Rgb c = Rgb(255, 170, 0).scaled(uint8_t(peak * (len - ad) / len));
+            const int32_t f = 256 - d * 256 / (L + 256);           // 1 near the ball .. 0 at the end
+            const Rgb c = Rgb(255, 170, 0).scaled(uint8_t(45 * f * f / 65536));
             Rgb& px = fx.px[i];                                    // only on the dark court, never over a racket or the net
             if (px.r + px.g + px.b < 30 || (px.b == 0 && px.g <= px.r && px.r < c.r)) px = c;
         }
