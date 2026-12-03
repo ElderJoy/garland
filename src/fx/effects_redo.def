@@ -1,0 +1,11 @@
+// Redesigns from the 0.4.0 effect review (docs: the review page, 2026-12-03). In a review build they sit next to
+// the effect they replace ("Redo new - X" / "Redo old - X"); once approved the old one is removed.
+EFFECT(froghop,    fxFrogHop,   REVIEW("Frog Hop", "Redo new - Frog Hop") "@Frogs;;3mv d fn sy",   greens, 128)
+EFFECT(eyesdark,   fxEyesDark,  REVIEW("Eyes in the Dark", "Redo new - Eyes in the Dark") "@Pairs;p;1tw d sp sy", halloween, 128)
+EFFECT(sleepyface2, fxSleepyFace2, REVIEW("Sleepy Face", "Redo new - Sleepy Face") "@Wake-ups;r;1st d fn cz sy", ice, 128)
+EFFECT(inchworm2,   fxInchworm2,   REVIEW("Inchworm", "Redo new - Inchworm") "@Worms & leaves;;3mv d fn sy",                      greens,  128)
+EFFECT(shyeyes2,    fxShyEyes2,    REVIEW("Shy Eyes & Firefly", "Redo new - Shy Eyes & Firefly") "@Fireflies;;3mv d fn sp sy", lime,     64)
+EFFECT(crosswaves2, fxCrossWaves2, REVIEW("Cross Waves", "Redo new - Cross Waves") "@Wave length;p;3wv pt",                     rainbow,  74)
+EFFECT(drip2,       fxDrip2,       REVIEW("Drip", "Redo new - Drip") "@Drops;;2fi d sp",                                       blue,    200)
+EFFECT(popcorn2,    fxPopcorn2,    REVIEW("Popcorn", "Redo new - Popcorn") "@Kernels;;4bu d pt fn",                            rainbow,  74)
+EFFECT(catmouse2,   fxCatMouse2,   REVIEW("Cat & Mouse", "Redo new - Cat & Mouse") "@Tension;r;3mv d fn sy",                        sunset,   96)

@@ -61,7 +61,11 @@ struct TuneRow { uint8_t fx; EffectTune t; };
 #define P8(pct) uint8_t(((pct) * 255 + 50) / 100)
 #define TUNE(id, sLo, sHi, iLo, iHi) {FXI_##id, {P8(sLo), P8(sHi), P8(iLo), P8(iHi)}},
 static const TuneRow kTune[] PROGMEM = {
+#if FX_MINI
+    TUNE(solid, 0, 100, 0, 100)
+#else
 #include "fx/effects_tune.def"
+#endif
 };
 #undef TUNE
 #undef P8

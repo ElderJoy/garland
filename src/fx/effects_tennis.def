@@ -1,2 +1,2 @@
 // Tennis (src/fx/effects/tennis.cpp): two rackets and a bouncing ball.
-EFFECT(tennis,     fxTennis,    "Tennis@Power;;3mv fn",                          rainbow, 128)
+EFFECT(tennis,     fxTennis,    "Tennis@Power;;3mv fn sy",                          rainbow, 128)

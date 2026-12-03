@@ -1,3 +1,3 @@
 // Night Road Traffic (src/fx/effects/nightroad.cpp): cars with soft lights, headlights, palette-coloured
 // bodies and red tail lights on a black road, with a traffic light, trucks and a flashing fast car.
-EFFECT(nightroadjam,   fxNightRoadTraffic, "Night Road Traffic@Traffic;;3mv d fn",     party, 128)
+EFFECT(nightroadjam,   fxNightRoadTraffic, "Night Road Traffic@Traffic;;3mv d fn sy",     party, 128)

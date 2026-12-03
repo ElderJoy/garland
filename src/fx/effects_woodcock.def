@@ -1,3 +1,3 @@
 // Woodcock dance effects (src/fx/effects/woodcock.cpp).
-EFFECT(woodcock,   fxWoodcock,  "Woodcock@Step size;;3mv fn",                       rainbow, 128)
-EFFECT(roding,     fxRoding,    "Roding@Step size;;3mv fn sp",                    rainbow, 128)
+EFFECT(woodcock,   fxWoodcock,  REVIEW("Woodcock", "Sim 11 keep - Woodcock") "@Step size;;3mv fn",                       rainbow, 128)
+EFFECT(roding,     fxRoding,    REVIEW("Roding", "Sim 11 keep - Roding") "@Step size;;3mv fn sp",                    rainbow, 128)

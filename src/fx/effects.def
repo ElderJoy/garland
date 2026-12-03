@@ -9,9 +9,20 @@
 //   <level><look>  level 1 calm … 5 chaotic; look st still, wv waves, tw twinkle, mv moving, fi fire & water, bu bursts,
 //                  so sound (needs a sender, see docs/07_ideas_sound.md; shows a calm idle look without one)
 //   d              sparse: mostly dark with a few lit dots
-//   cz xm pt sp fn moods: cozy, Christmas, party, spooky, funny
+//   cz xm pt sp fn sy moods: cozy, Christmas, party, spooky, funny, story (characters and events; Stories set)
 // Level comes from measurement: pio test -e native -f test_metrics -v (activity per lit LED). Each group lives in its own file so they can grow independently.
+// Review builds name effects for side-by-side checking (similar groups "Sim NN keep/drop - X", redesigns
+// "Redo old/new - X"); FX_REVIEW_NAMES 0 (config.h) restores the normal names. Ids never change.
+#ifndef REVIEW
+#if FX_REVIEW_NAMES
+#define REVIEW(name, review) review
+#else
+#define REVIEW(name, review) name
+#endif
+#endif
 #include "fx/effects_basic.def"
+// FX_MINI: a small stepping-stone image for a Wi-Fi update that would not fit beside a big running one
+#if !FX_MINI
 #include "fx/effects_legacy.def"
 #include "fx/effects_batch1.def"
 #include "fx/effects_batch2.def"
@@ -21,3 +32,5 @@
 #include "fx/effects_wander.def"
 #include "fx/effects_nightroad.def"
 #include "fx/effects_tennis.def"
+#include "fx/effects_redo.def"
+#endif

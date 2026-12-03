@@ -1,8 +1,8 @@
 // Funny character effects (src/fx/effects/fun_eyes.cpp, fun_critters.cpp; designs in
 // docs/06_ideas_funny_effects.md §2). Eyes have warm-white whites; the palette colours the irises.
-EFFECT(curiouseyes, fxCuriousEyes, "Curious Eyes@Eyes & moods;;3mv d fn sp",  rainbow,  128)
-EFFECT(catmouse,    fxCatMouse,    "Cat & Mouse@Chases & mice;r;4mv d fn",     sunset,   128)
-EFFECT(inchworm,    fxInchworm,    "Inchworm@Worms & leaves;;3mv d fn",        greens,   128)
-EFFECT(squishyball, fxSquishyBall, "Squishy Ball@Balls;;4mv d fn",             rainbow,  128)
-EFFECT(sleepyface,  fxSleepyFace,  "Sleepy Face@Peeks;;1st fn cz",             ice,           128)
-EFFECT(shyeyes,     fxShyEyes,     "Shy Eyes & Firefly@Fireflies;;3mv d fn sp", lime,    64)
+EFFECT(curiouseyes, fxCuriousEyes, REVIEW("Curious Eyes", "Redo old - Curious Eyes") "@Eyes & moods;;3mv d fn sp",  rainbow,  128)
+EFFECT(catmouse,    fxCatMouse,    REVIEW("Cat & Mouse", "Redo old - Cat & Mouse") "@Chases & mice;r;4mv d fn",     sunset,   128)
+EFFECT(inchworm,    fxInchworm,    REVIEW("Inchworm", "Redo old - Inchworm") "@Worms & leaves;;3mv d fn",        greens,   128)
+EFFECT(squishyball, fxSquishyBall, REVIEW("Squishy Ball", "Redo old - Squishy Ball") "@Balls;;4mv d fn",             rainbow,  128)
+EFFECT(sleepyface,  fxSleepyFace,  REVIEW("Sleepy Face", "Redo old - Sleepy Face") "@Peeks;;1st fn cz",             ice,           128)
+EFFECT(shyeyes,     fxShyEyes,     REVIEW("Shy Eyes & Firefly", "Redo old - Shy Eyes & Firefly") "@Fireflies;;3mv d fn sp", lime,    64)

@@ -1,7 +1,9 @@
 // Garland firmware — every build constant in one place.
 #pragma once
 
-#define FW_VERSION          "0.4.0"
+#define FW_VERSION          "0.5.0-review.1"
+// 1 = review build: effects named by similar group / redesign pair (see fx/effects.def)
+#define FX_REVIEW_NAMES     1
 
 #ifndef LED_PIN
 #define LED_PIN             2       // ESP-01S RGB board SIG pin = GPIO2 = UART1 TX (fixed for the UART method)
