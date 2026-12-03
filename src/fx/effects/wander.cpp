@@ -1,25 +1,21 @@
-// Wanderers — one palette colour fills the garland; 2-3 big soft waves of other palette colours
+// Wanderers Seasons — one palette colour fills the garland; 2-3 big soft waves of other palette colours
 // (each 1/8 .. 1/4 of the garland) walk around on it. Each walk: pick a direction, a distance and
 // a pace, speed up gently, slow down, stop for a moment, then walk again. Where waves meet, their
-// colours mix (idea: chat 2026-12-01). Speed = pace. Effect = wave size.
-//   Wanderers         paint mixing: overlapping waves blend into an in-between colour
-//   Wanderers Glow    light mixing: overlapping waves add up (red + green = yellow), brighter where they cross
-//   Wanderers Seasons paint mixing; at every stop a wave may take a new colour, and now and then the
-//                     background slowly turns into another palette colour
+// colours blend into an in-between colour (idea: chat 2026-12-01). At every stop a wave may take a new
+// colour, and every 25-45 s the background turns into another palette colour; each change fades over 3 s.
+// Speed = pace. Effect = wave size.
 #include "fx/fx.h"
 
 using namespace m8;
 
 namespace {
 
-enum : uint8_t { kPaint, kGlow, kSeasons };
-
 struct Walker {
     int32_t from, to;     // centre at walk start / end, 1/256 LED
     uint32_t start;       // walk start (fx.now)
     uint16_t dur;         // walk length, ms (0 = standing)
     uint16_t rest;        // pause after the walk, ms
-    uint8_t col, prevCol; // clean colour index; Seasons fades from prevCol
+    uint8_t col, prevCol; // clean colour index; fades from prevCol
     uint32_t colAt;       // when col was taken
 };
 
@@ -67,7 +63,9 @@ Rgb fade(const Fx& fx, uint8_t a, uint8_t b, uint32_t since) {   // 3 s colour c
     return fx.pal->clean(a).lerp(fx.pal->clean(b), uint8_t(since * 255u / 3000u));
 }
 
-void wander(Fx& fx, uint8_t mode) {
+}  // namespace
+
+void fxWanderersSeasons(Fx& fx) {
     State* s = fx.alloc<State>();
     if (!s) { for (uint16_t i = 0; i < fx.n; ++i) fx.px[i] = fx.pal->clean(0); return; }
     const uint8_t count = fx.n < 60 ? 2 : 3;
@@ -85,7 +83,7 @@ void wander(Fx& fx, uint8_t mode) {
         }
     }
 
-    if (mode == kSeasons && int32_t(now - s->nextBg) >= 0) {
+    if (int32_t(now - s->nextBg) >= 0) {
         s->prevBg = s->bg; s->bg = pickOther(fx, s->bg, 0xFF); s->bgAt = now;
         s->nextBg = now + fx.rng->range(25000, 45000);
     }
@@ -93,16 +91,16 @@ void wander(Fx& fx, uint8_t mode) {
         Walker& k = s->w[j];
         if (int32_t(now - k.start) >= 0 && now - k.start >= uint32_t(k.dur) + k.rest) {
             newWalk(fx, k, now);
-            if (mode == kSeasons && fx.rng->u8() < 90) { k.prevCol = k.col; k.col = pickOther(fx, s->bg, k.col); k.colAt = now; }
+            if (fx.rng->u8() < 90) { k.prevCol = k.col; k.col = pickOther(fx, s->bg, k.col); k.colAt = now; }
         }
     }
 
-    const Rgb bg = mode == kSeasons ? fade(fx, s->prevBg, s->bg, now - s->bgAt) : fx.pal->clean(s->bg);
+    const Rgb bg = fade(fx, s->prevBg, s->bg, now - s->bgAt);
     int32_t c[3];
     Rgb col[3];
     for (uint8_t j = 0; j < count; ++j) {
         c[j] = centre(s->w[j], now);
-        col[j] = mode == kSeasons ? fade(fx, s->w[j].prevCol, s->w[j].col, now - s->w[j].colAt) : fx.pal->clean(s->w[j].col);
+        col[j] = fade(fx, s->w[j].prevCol, s->w[j].col, now - s->w[j].colAt);
     }
     const int32_t hq = int32_t(half) * 256;
     for (uint16_t i = 0; i < fx.n; ++i) {
@@ -115,21 +113,10 @@ void wander(Fx& fx, uint8_t mode) {
             if (wt[j] > top) top = wt[j];
         }
         if (!total) { fx.px[i] = bg; continue; }
-        if (mode == kGlow) {          // light: background dims under the waves, the waves add up
-            Rgb p = bg.scaled(uint8_t(255 - (total > 255 ? 255 : total)));
-            for (uint8_t j = 0; j < count; ++j) if (wt[j]) p.add(col[j].scaled(uint8_t(wt[j])));
-            fx.px[i] = p;
-        } else {                      // paint: weighted average of the wave colours over the background
-            uint32_t r = 0, g = 0, b = 0;
-            for (uint8_t j = 0; j < count; ++j) { r += col[j].r * wt[j]; g += col[j].g * wt[j]; b += col[j].b * wt[j]; }
-            const Rgb mix(uint8_t(r / total), uint8_t(g / total), uint8_t(b / total));
-            fx.px[i] = bg.lerp(mix, uint8_t(total > 255 ? 255 : total));
-        }
+        uint32_t r = 0, g = 0, b = 0;   // paint: weighted average of the wave colours over the background
+        for (uint8_t j = 0; j < count; ++j) { r += col[j].r * wt[j]; g += col[j].g * wt[j]; b += col[j].b * wt[j]; }
+        const Rgb mix(uint8_t(r / total), uint8_t(g / total), uint8_t(b / total));
+        fx.px[i] = bg.lerp(mix, uint8_t(total > 255 ? 255 : total));
     }
 }
 
-}  // namespace
-
-void fxWanderers(Fx& fx) { wander(fx, kPaint); }
-void fxWanderersGlow(Fx& fx) { wander(fx, kGlow); }
-void fxWanderersSeasons(Fx& fx) { wander(fx, kSeasons); }
