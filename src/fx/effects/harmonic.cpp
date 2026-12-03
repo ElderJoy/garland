@@ -122,7 +122,8 @@ Rgb colourAt(const Fx& fx, const Layer& L, const Res& r, uint16_t out, uint8_t& 
             const uint8_t f = uint8_t(x >> 8);
             const Rgb a = fx.pal->clean(k);
             if (!r.edge || f >= r.edge) return a;
-            return a.lerp(fx.pal->clean(uint16_t(k + 1 == r.cnt ? 0 : k + 1)), uint8_t((f * r.edgeInv) >> 8));
+            // soft edge: the band's start fades in from the previous colour, so the boundary has no step
+            return fx.pal->clean(uint16_t(k ? k - 1 : r.cnt - 1)).lerp(a, uint8_t((f * r.edgeInv) >> 8));
         }
         default: return fx.color(idx);
     }
@@ -217,7 +218,7 @@ void layerChunk(const Fx& fx, const Layer& L, Res& r, const Rgb* tab, Rgb* col, 
                 const uint32_t x = byB ? (bph0 + uint32_t(r.bstep) * i) % (uint32_t(r.cnt) << 16) : uint32_t(o[i]) * r.cnt;
                 const uint8_t b = uint8_t(x >> 16), f = uint8_t(x >> 8);
                 Rgb c = tab[b];
-                if (r.edge && f < r.edge) c = c.lerp(tab[b + 1 == r.cnt ? 0 : b + 1], uint8_t((f * r.edgeInv) >> 8));
+                if (r.edge && f < r.edge) c = tab[b ? b - 1 : r.cnt - 1].lerp(c, uint8_t((f * r.edgeInv) >> 8));
                 col[i] = c;
             }
             break;
