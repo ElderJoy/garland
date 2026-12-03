@@ -667,7 +667,7 @@ const LOOK=['st','wv','tw','mv','fi','bu'],MOOD=['cz','xm','pt','sp','fn','sy'],
 const mapOf=(ks,p)=>{const o={};ks.forEach(k=>o[k]=t(p+k));return o};
 function tagsOf(f){if(f._t)return f._t;const w=String(f.tags||'').split(' ').filter(Boolean),h=w[0]||'3mv';
   return f._t={lvl:+h[0]||3,look:h.slice(1),d:w.indexOf('d')>=0,moods:w.slice(1).filter(x=>has(MOOD,x))}}
-const match=(f,r)=>{const t=tagsOf(f);return(!r.look||t.look===r.look)&&(!r.mood||has(t.moods,r.mood))&&(!r.lit||(r.lit==='d')===t.d)&&(!r.min||t.lvl>=r.min)&&(!r.max||t.lvl<=r.max)};
+const match=(f,r)=>{const t=tagsOf(f);return(!r.ids||has(r.ids,f.id))&&(!r.look||t.look===r.look)&&(!r.mood||has(t.moods,r.mood))&&(!r.lit||(r.lit==='d')===t.d)&&(!r.min||t.lvl>=r.min)&&(!r.max||t.lvl<=r.max)};
 /* one-tap sets: a rule over the tags picks the effects, palette groups or palette ids pick the palettes */
 const SETS=[
   {id:'evening',rule:{mood:'cz',max:2},pal:['warm']},
@@ -683,13 +683,22 @@ const SETS=[
   {id:'stories',rule:{mood:'sy'},pal:['rainbow','party','rgb','carousel','c9_new','summer','candy','red_reaf','toxy_reaf','sunset','halloween']},
   {id:'all',rule:{},pal:null}];
 const isSnd=f=>tagsOf(f).look==='so';
+/* review build only (effect names start "Sim NN" / "Redo"): one set per comparison group, so a tap plays just that group */
+const CMP=[['S01 Colour waves','gradient colorwaves longwaves pride'],['S02 Plasma','plasma lake'],['S03 Twinkling stars','stars twinklefox twinkleup twinklecat'],
+  ['S04 Fairy lights','fairytwinkle fairy'],['S05 Sweeping dot','larson sinelon'],['S06 Gathering','assemble sparkr'],['S07 Random runs','randrun randcyc'],
+  ['S08 Comets','comets meteor fly wavecomets'],['S09 Fireworks','starburst fireworks salut fountain'],['S10 Rings','ripple spread'],['S11 Woodcock','woodcock roding'],
+  ['R1 Eyes','eyesdark halloweeneyes curiouseyes'],['R2 Cat & Mouse','catmouse2 catmouse'],['R3 Frog / Squishy','froghop squishyball'],['R4 Sleepy Face','sleepyface2 sleepyface'],
+  ['R5 Inchworm','inchworm2 inchworm'],['R6 Shy Eyes','shyeyes2 shyeyes'],['R7 Cross Waves','crosswaves2 crosswaves'],['R8 Drip','drip2 drip'],['R9 Popcorn','popcorn2 popcorn']]
+  .map(([name,ids])=>({id:'cmp_'+name.split(' ')[0],name,rule:{ids:ids.split(' ')},pal:null}));
+const allSets=()=>M.fx.some(f=>/^(Sim \d|Redo )/.test(f.name))?CMP.concat(SETS):SETS;
+const setName=st=>st.name||t('set_'+st.id);
 const setLists=st=>({fx:M.fx.filter(f=>!isSnd(f)&&match(f,st.rule)).map(f=>f.id),pal:M.pal.filter(p=>!st.pal||has(st.pal,p.group)||has(st.pal,p.id)).map(p=>p.id)});
 const sameSet=(a,b)=>a.length===(b||[]).length&&a.every(x=>has(b,x));
 function renderSets(){if(!M.fx.length)return;
-  $('#sets').innerHTML=SETS.map(st=>{const l=setLists(st);return `<button class="set" data-s="${st.id}" aria-pressed="${sameSet(l.fx,S.fxOn)&&sameSet(l.pal,S.palOn)}"><b>${esc(t('set_'+st.id))}</b><small>${pl('nFx',l.fx.length)}</small><small>${pl('nPal',l.pal.length)}</small></button>`}).join('')}
-$('#sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;const st=SETS.find(x=>x.id===b.dataset.s),l=setLists(st);
+  $('#sets').innerHTML=allSets().map(st=>{const l=setLists(st);return `<button class="set" data-s="${st.id}" aria-pressed="${sameSet(l.fx,S.fxOn)&&sameSet(l.pal,S.palOn)}"><b>${esc(setName(st))}</b><small>${pl('nFx',l.fx.length)}</small><small>${pl('nPal',l.pal.length)}</small></button>`}).join('')}
+$('#sets').onclick=e=>{const b=e.target.closest('.set');if(!b)return;const st=allSets().find(x=>x.id===b.dataset.s),l=setLists(st);
   if(!l.fx.length||!l.pal.length)return toast(t('setEmpty'));
-  if(send({t:'set',fxOn:l.fx,palOn:l.pal})){S.fxOn=l.fx;S.palOn=l.pal;send({t:'next'});renderFx();renderSets();toast(t('set_'+st.id)+': '+pl('nFx',l.fx.length)+', '+pl('nPal',l.pal.length))}};
+  if(send({t:'set',fxOn:l.fx,palOn:l.pal})){S.fxOn=l.fx;S.palOn=l.pal;send({t:'next'});renderFx();renderSets();toast(setName(st)+': '+pl('nFx',l.fx.length)+', '+pl('nPal',l.pal.length))}};
 function chipRow(sel,key,map,anyLabel){
   $(sel).innerHTML=$(sel).firstElementChild.outerHTML+(anyLabel?`<button data-v="" aria-pressed="${!UI[key]}">${anyLabel}</button>`:'')+Object.keys(map).map(k=>`<button data-v="${k}" aria-pressed="${UI[key]===k}">${esc(map[k])}</button>`).join('');
   $(sel).onclick=e=>{const b=e.target.closest('button');if(!b)return;UI[key]=b.dataset.v;chipRow(sel,key,map,anyLabel);renderFx()}}
