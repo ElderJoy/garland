@@ -38,6 +38,7 @@ enum : uint8_t {
     kLock = 4,       // brightness rides the colour flow: its speed follows colour wave 0's LED speed
     kRandSign = 8,   // the speed's sign is random per start
     kLen = 16,       // step is a cycle length instead: LEDs, or with kStrip strips x 256 (random lengths stay uniform)
+    kWhole = 32,     // bands: round the cycle down to whole LEDs per band (blocks of equal width that step together)
 };
 
 struct Wave {
@@ -56,6 +57,11 @@ enum : uint8_t {
     lBrightOnly = 8,   // brightness wave only on bright palettes (else full brightness)
     lBandsB = 16,      // bands: one clean colour per brightness-wave cycle (each comet or wave its own colour)
 };
+// Limits (no preset hits them; check before writing one that would):
+//  * lRandDir reverses the colour and brightness waves but not a colour wave's warp, so a reversed warped layer is
+//    not the mirror image of the forward one;
+//  * dots use only hi: lo, thr and lRandDir do nothing on a spot layer;
+//  * arg is shared: the kSquare duty, the kHeart decay and the dot width are one number per layer.
 
 struct Layer {
     uint8_t flags = 0, mode = kPal;

@@ -26,7 +26,7 @@ Engine: `src/fx/effects/harmonic.cpp`, `src/fx/harmonic.h`. Presets: `src/fx/eff
 
 **Your guess holds.** Where an effect is periodic motion, a clean harmonic description is more correct than the originals' hand-written stepping. Eight originals carry stepping, rounding or frame-rate artefacts that the copies do not have. Where the copy is worse, the cause is a preset number or one of the four engine bugs above, not the harmonic idea.
 
-**Recommended fixes:** 2 preset numbers and 5 small engine changes, listed in section 4. All are about 0.5 day of work.
+**Fixes applied in 0.5.0-review.6** (section 6): all 10 items of the fix plan, plus exact Juggle dot speeds. Re-measured against the originals, Tri-colour Chase is now equal to its original, and the four engine bugs are gone. The copies are now equal or better on every measured point. papa runs this build.
 
 ---
 
@@ -145,7 +145,39 @@ Left out on purpose:
 - Long Waves' band width on non-Rainbow palettes (needs a new band mode; Rainbow is the default palette).
 - Pacifica's breathing warp depth (barely visible).
 
-After the fixes, the 112-recording identity check will no longer apply, because items 3, 6 and 7 change output on purpose. The check becomes: the per-effect metrics (motion, still frames, max step, trail length at 10/20/40 ms frames) against the originals.
+Items 3, 6 and 7 change the output on purpose, so the copies are no longer checked for identical frames against the previous build. They are checked against the originals with the metrics in section 6.
+
+## 6. After the fixes (0.5.0-review.6, 2026-12-04)
+
+All 10 fix-plan items are in, plus E4 (each dot keeps the remainder of its speed ratio, so Juggle's dot speeds are exact). The same recordings and metrics as before were re-run on the fixed copies; the originals did not change.
+
+| Check | Original | Copy before | Copy now |
+|---|---|---|---|
+| Tri-colour direction (shift over 0.8 s) | +2/+3 LEDs | −2/−3 | **+2/+3** |
+| Tri-colour block width at Effect 16 / 64 / 128 / 255 | 2 / 5 / 9 / 16 | fractional | **2 / 5 / 9 / 16** |
+| Railway on a one-colour palette | moves, swaps with black | stands still | **moves, 72 black LEDs, like the original** |
+| Tri-colour on a one-colour palette | moves, 2 of 3 blocks black | stands still | **moves, 2 of 3 blocks black** |
+| Larson first frames, brightest LED | 143 → 116 | 1 → 30 | **142 → 114** |
+| Short Waves speed (LEDs/s, 30 seeds) | 19.9 | 21.8 | **20.1** |
+| Wave Comets speed (LEDs/s) | 20.9 | 22.0 | **20.7** |
+| Sinelon faint tail (LEDs lit) at 10 / 20 / 40 ms frames | 40.7 / 40.8 / 41.1 | 32.9 / 38.4 / 43.5 | **40.6 / 40.7 / 40.3** |
+| Larson faint tail at 10 / 20 / 40 ms frames | 110 / 111 / 110 | 96 / 96 / 109 | **107 / 107 / 107** |
+| Larson bright part (LEDs above 40) | 79 | 75 | **80** |
+| Juggle light energy at top speed, 10 / 20 / 40 ms frames | 44 / 36 / 26, with holes | 50 / 56 / 67 | **51 / 51 / 44**, no holes |
+| Band colours after 130 min of play (worst LEDs jumping per frame) | n/a | 23–54 at the wrap | **0–6, the normal level, for all 130 min** |
+
+- **Tests:** native tests pass (test_effects and test_metrics). The two sanitizer sweeps ran 1.14 million frames clean.
+- **Smoothness unchanged:** the largest per-LED change between frames was measured over 60 s × 3 seeds for all 16 pairs. No copy got worse, and every copy is at or below its original.
+- **Chip** (papa, 144 LEDs, 200 frames): the 16 copies take 2.87 ms per frame together. That was 2.90 ms before the fixes; the originals take 2.63 ms.
+  - Juggle went from 64 to 78 µs, for its brightness grading along the span and its exact speeds.
+  - Everything else stayed within ±3 µs.
+- **Flash:** the image grew by 1.5 KB (61.3 % of the update slot).
+- **Still open, on purpose:**
+  - Plasma's random swing speed;
+  - Long Waves' band width on palettes other than Rainbow;
+  - Pacifica's breathing warp depth.
+
+  See the list at the end of section 5.
 
 ## Method
 

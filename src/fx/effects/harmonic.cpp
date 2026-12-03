@@ -18,6 +18,7 @@ struct LState {
     uint32_t seed;
     uint32_t accC[2], accW[2], accB;
     uint32_t accS[kMaxSpots];
+    int32_t remS[kMaxSpots];   // what the dot's speed ratio left over, so the ratios stay exact
     uint16_t prevS[kMaxSpots];
     uint8_t bands, rev;
 };
@@ -39,6 +40,7 @@ struct Res {
     int16_t lo, hi;
     uint8_t thr, edge, sat, mode, cnt;
     uint16_t edgeInv;   // 65280 / edge: the band cross-fade without a divide per LED
+    uint32_t bd;        // lBandsB: bstep modulo the band cycle (cnt << 16), so the per-LED band walk is an add and a compare
     bool two, bOff;
     int32_t bspeed;   // spots: phase per ms x 16
 };
@@ -57,8 +59,9 @@ uint32_t mix(uint32_t h) {
 
 int32_t ixScale(const Ctx& c, int32_t v) {
     int32_t f = int32_t(c.p->ixFlags & ixRev ? 256 - c.ix : c.ix) + c.p->ixA;
-    const int32_t ref = 128 + c.p->ixA;
+    int32_t ref = 128 + c.p->ixA;
     if (f < 1) f = 1;
+    if (ref < 1) ref = 1;
     return c.p->ixFlags & ixInv ? int32_t(int64_t(v) * ref / f) : int32_t(int64_t(v) * f / ref);
 }
 
@@ -111,6 +114,9 @@ Rgb pal16(const uint32_t* p, uint8_t index) {
     return c;
 }
 
+// band colour k: the palette's clean colours, padded with black when the layer asks for more (as the originals do)
+inline Rgb band(const Fx& fx, uint16_t k) { return k < fx.pal->cleanCount() ? fx.pal->clean(k) : Rgb(); }
+
 Rgb colourAt(const Fx& fx, const Layer& L, const Res& r, uint16_t out, uint8_t& idx) {
     idx = uint8_t((uint32_t(out) * L.imax) >> 16);
     switch (r.mode) {
@@ -120,10 +126,10 @@ Rgb colourAt(const Fx& fx, const Layer& L, const Res& r, uint16_t out, uint8_t& 
             const uint32_t x = (L.flags & lBandsB) ? r.bph % (uint32_t(r.cnt) << 16) : uint32_t(out) * r.cnt;
             const uint16_t k = uint16_t(x >> 16);
             const uint8_t f = uint8_t(x >> 8);
-            const Rgb a = fx.pal->clean(k);
+            const Rgb a = band(fx, k);
             if (!r.edge || f >= r.edge) return a;
             // soft edge: the band's start fades in from the previous colour, so the boundary has no step
-            return fx.pal->clean(uint16_t(k ? k - 1 : r.cnt - 1)).lerp(a, uint8_t((f * r.edgeInv) >> 8));
+            return band(fx, uint16_t(k ? k - 1 : r.cnt - 1)).lerp(a, uint8_t((f * r.edgeInv) >> 8));
         }
         default: return fx.color(idx);
     }
@@ -187,6 +193,7 @@ void layerChunk(const Fx& fx, const Layer& L, Res& r, const Rgb* tab, Rgb* col, 
     }
     // brightness: the colour index (coupled), full, or the brightness wave
     const uint32_t bph0 = r.bph;
+    const bool byB = r.mode == kBands && (L.flags & lBandsB);   // bph is then kept below cnt << 16
     if (L.flags & lCoupled) {
         for (uint8_t i = 0; i < k; ++i) v[i] = uint8_t((uint32_t(o[i]) * L.imax) >> 16);
     } else if (r.bOff) {
@@ -196,7 +203,7 @@ void layerChunk(const Fx& fx, const Layer& L, Res& r, const Rgb* tab, Rgb* col, 
         wavePass(o2, k, L.b.shape, bph, uint16_t(r.bstep), r.arg);
         for (uint8_t i = 0; i < k; ++i) v[i] = uint8_t(o2[i] >> 8);
     }
-    r.bph += uint32_t(r.bstep) * k;
+    if (!byB) r.bph += uint32_t(r.bstep) * k;
     const bool mapV = r.thr || r.lo || r.hi != 255;
     const bool full = r.bOff && !(L.flags & lCoupled) && !mapV;
     if (mapV)
@@ -213,14 +220,17 @@ void layerChunk(const Fx& fx, const Layer& L, Res& r, const Rgb* tab, Rgb* col, 
             }
             break;
         case kBands: {
-            const bool byB = L.flags & lBandsB;
+            const uint32_t M = uint32_t(r.cnt) << 16;
+            uint32_t xb = bph0;
             for (uint8_t i = 0; i < k; ++i) {
-                const uint32_t x = byB ? (bph0 + uint32_t(r.bstep) * i) % (uint32_t(r.cnt) << 16) : uint32_t(o[i]) * r.cnt;
+                const uint32_t x = byB ? xb : uint32_t(o[i]) * r.cnt;
+                if (byB && (xb += r.bd) >= M) xb -= M;
                 const uint8_t b = uint8_t(x >> 16), f = uint8_t(x >> 8);
                 Rgb c = tab[b];
                 if (r.edge && f < r.edge) c = tab[b ? b - 1 : r.cnt - 1].lerp(c, uint8_t((f * r.edgeInv) >> 8));
                 col[i] = c;
             }
+            if (byB) r.bph = xb;
             break;
         }
         default:
@@ -249,15 +259,15 @@ void buildUngamma(uint8_t* lut) {   // inverse of the output curve: FastLED orig
     }
 }
 
-// phase per ms x 16 from a speed param; led (LEDs per 100 s) is returned for kLock
-int32_t speedQ4(const Ctx& c, const Wave& w, uint8_t id, uint16_t step, int32_t lockLed, int32_t& led) {
+// phase per ms x 16 from a speed param; led (LEDs per 100 s) is returned for kLock when wantLed
+int32_t speedQ4(const Ctx& c, const Wave& w, uint8_t id, uint16_t step, int32_t lockLed, int32_t& led, bool wantLed) {
     int32_t v = (w.flags & kLock) ? lockLed : val(c, w.speed, id);
     if (!(w.flags & kLock) && (w.flags & kRandSign) && (mix(c.seed ^ (0xA5A5u + id)) & 1)) v = -v;
     if ((w.flags & (kLedSpeed | kLock))) {
         led = v;
-        return int32_t(int64_t(v) * step * 16 / 100000);
+        return int32_t((int64_t(v) * step * 10737) >> 26);   // x 16 / 100000 (10737 / 2^26, 0.004 % low) without a soft divide
     }
-    led = step ? int32_t(int64_t(v) * 100000 / (16 * int32_t(step))) : 0;
+    led = wantLed && step ? int32_t(int64_t(v) * 100000 / (16 * int32_t(step))) : 0;
     return v;
 }
 
@@ -304,12 +314,21 @@ void run(Fx& fx, const Preset* pp) {
         Res& r = R[l];
         c.seed = s.seed;
         int32_t led0 = 0, led = 0;
+        r.mode = s.bands ? uint8_t(kBands) : L.mode;
+        const uint8_t all = fx.pal->cleanCount() ? fx.pal->cleanCount() : 1;
+        r.cnt = L.cap ? L.cap : all;   // a cap above the palette's colours pads with black
+        if (r.cnt > 16) r.cnt = 16;
         r.two = L.c[1].shape != kNone;
         for (uint8_t w = 0; w < (r.two ? 2 : 1); ++w) {
             const Wave& W = L.c[w];
             const uint8_t base = uint8_t(w * 3);
             r.step[w] = stepOf(c, W, uint8_t(pC0Step + base), n);
-            const int32_t sp = speedQ4(c, W, uint8_t(pC0Speed + base), r.step[w], 0, led);
+            if ((W.flags & kWhole) && r.step[w]) {   // whole bands: the cycle is a whole number of LEDs per colour
+                uint32_t wid = (65536u / r.step[w]) / r.cnt;
+                if (!wid) wid = 1;
+                r.step[w] = uint16_t(65536u / (wid * r.cnt));
+            }
+            const int32_t sp = speedQ4(c, W, uint8_t(pC0Speed + base), r.step[w], 0, led, !w && (L.b.flags & kLock));
             if (!w) led0 = led;
             s.accC[w] += uint32_t(dt * sp);
             r.ph[w] = uint16_t((s.accC[w] >> 4) + uint32_t(val(c, W.offset, uint8_t(pC0Off + base))));
@@ -321,33 +340,47 @@ void run(Fx& fx, const Preset* pp) {
             r.wph[w] = uint16_t(s.accW[w] >> 4);
         }
         r.bstep = stepOf(c, L.b, pBStep, n);
-        r.bspeed = speedQ4(c, L.b, pBSpeed, uint16_t(r.bstep), led0, led);
-        s.accB += uint32_t(dt * r.bspeed);
-        r.bph = (s.accB >> 4) + uint32_t(val(c, L.b.offset, pBOff));
+        r.bspeed = speedQ4(c, L.b, pBSpeed, uint16_t(r.bstep), led0, led, false);
+        // one colour per brightness cycle: the counter lives modulo whole band cycles, so its wrap never changes the colours
+        const bool byB = r.mode == kBands && (L.flags & lBandsB) && !(L.flags & lSpot);
+        if (byB) {
+            const int64_t M = int64_t(r.cnt) << 20;
+            int64_t a = (int64_t(s.accB) + int64_t(dt) * r.bspeed) % M;
+            s.accB = uint32_t(a < 0 ? a + M : a);
+        } else {
+            s.accB += uint32_t(dt * r.bspeed);
+        }
+        const int32_t boff = val(c, L.b.offset, pBOff);
+        r.bph = (s.accB >> 4) + uint32_t(boff);
         r.arg = u16c(val(c, L.arg, pArg));
         r.lo = int16_t(u8c(val(c, L.lo, pLo)));
         r.hi = int16_t(u8c(val(c, L.hi, pHi)));
         r.thr = u8c(val(c, L.thr, pThr));
         r.edge = u8c(val(c, L.edge, pEdge));
-        r.edgeInv = r.edge ? uint16_t(65280u / r.edge) : 0;
+        r.edgeInv = r.edge && r.mode == kBands ? uint16_t(65280u / r.edge) : 0;
         r.sat = u8c(val(c, L.sat, pSat));
-        r.mode = s.bands ? uint8_t(kBands) : L.mode;
-        const uint8_t all = fx.pal->cleanCount() ? fx.pal->cleanCount() : 1;
-        r.cnt = L.cap && L.cap < all ? L.cap : all;
         r.bOff = L.b.shape == kNone || ((L.flags & lBrightOnly) && !fx.pal->bright());
         if (!(L.flags & lSpot)) {
             anyWave = true;
+            const int64_t brev = s.rev ? int64_t(n - 1) * r.bstep : 0;
             if (s.rev) {   // walk the strip from the far end
                 for (uint8_t w = 0; w < 2; ++w) {
                     r.ph[w] = uint16_t(r.ph[w] + uint32_t(n - 1) * r.step[w]);
                     r.step[w] = uint16_t(0u - r.step[w]);
                 }
-                r.bph += uint32_t(n - 1) * uint32_t(r.bstep);
+                r.bph += uint32_t(brev);
                 r.bstep = -r.bstep;
+            }
+            if (byB) {   // the same walk, kept inside one band cycle
+                const int64_t M = int64_t(r.cnt) << 16;
+                const int64_t b = (int64_t(s.accB >> 4) + boff + brev) % M;
+                r.bph = uint32_t(b < 0 ? b + M : b);
+                const int32_t d = int32_t(r.bstep % int32_t(M));
+                r.bd = uint32_t(d < 0 ? d + int32_t(M) : d);
             }
         }
     }
-    c.seed = 0;
+    c.seed = mix(st->L[0].seed ^ 0x51u);   // the preset's own numbers draw from their own seed
 
     // the picture repeats every P LEDs (Solid: 1, Railway: 2): draw P, copy the rest
     uint8_t period = 0;
@@ -368,16 +401,24 @@ void run(Fx& fx, const Preset* pp) {
     // ---- trail: fade what is there by the half-life
     const uint8_t tmode = p.temporal;
     uint8_t smoothW = 255;
+    int32_t hl = 1;
     if (tmode == kTrail) {
-        int32_t hl = val(c, p.tval, pTVal);
+        // fade in fixed 20 ms steps, as the originals do: each step rounds down, so a fixed step count per second
+        // keeps the faint end of the trail the same at any frame rate
+        constexpr uint32_t kTrailMs = 20;
+        hl = val(c, p.tval, pTVal);
         if (hl < 1) hl = 1;
         st->trailAcc += uint32_t(dt);
-        const uint32_t e = (st->trailAcc << 8) / uint32_t(hl);
-        if (e >= 4) {
+        if (st->trailAcc >= kTrailMs) {
+            uint32_t steps = st->trailAcc / kTrailMs;
+            st->trailAcc -= steps * kTrailMs;
+            if (steps > 8) steps = 8;   // a stall: under-fade rather than spend the frame fading
+            const uint32_t e = (kTrailMs << 8) / uint32_t(hl);
             const uint32_t k = (e >> 8) >= 9 ? 0 : ((256u >> (e >> 8)) * exp2frac(e & 255u)) >> 8;
-            if (k) for (uint16_t i = 0; i < n; ++i) fx.px[i] = fx.px[i].scaled(uint8_t(k - 1));
-            else fill(fx.px, n, Rgb());
-            st->trailAcc = 0;
+            if (!k) fill(fx.px, n, Rgb());
+            else
+                for (; steps; --steps)
+                    for (uint16_t i = 0; i < n; ++i) fx.px[i] = fx.px[i].scaled(uint8_t(k - 1));
         }
     } else if (tmode == kSmooth) {
         smoothW = u8c(val(c, p.tval, pTVal));
@@ -398,7 +439,7 @@ void run(Fx& fx, const Preset* pp) {
         for (uint8_t l = 0; l < p.count; ++l) {
             if (Ls[l].flags & lSpot) continue;
             if (R[l].mode == kBands)
-                for (uint8_t q = 0; q < R[l].cnt && q < 16; ++q) tab[l][q] = fx.pal->clean(q);
+                for (uint8_t q = 0; q < R[l].cnt; ++q) tab[l][q] = band(fx, q);
             else if (R[l].mode == kP16)
                 for (uint8_t q = 0; q < 16; ++q) tab[l][q] = Rgb(uint32_t(pgm_read_dword(Ls[l].p16 + q)));
         }
@@ -460,11 +501,17 @@ void run(Fx& fx, const Preset* pp) {
         const uint8_t div = L.spotDiv ? L.spotDiv : 1;
         const uint16_t wid = uint16_t(r.arg >> 8 ? r.arg >> 8 : 1);
         for (uint8_t k = 0; k < cnt; ++k) {
-            s.accS[k] += uint32_t(dt * (r.bspeed * (div + k) / div));
+            const int32_t num = dt * r.bspeed * int32_t(div + k) + s.remS[k];
+            s.accS[k] += uint32_t(num / div);
+            s.remS[k] = num % div;
             const uint16_t ph = uint16_t((s.accS[k] >> 4) + (r.bph - (s.accB >> 4)));   // + the offset only
             const uint16_t pos = uint16_t((uint32_t(shape(L.b.shape, ph, 0)) * (n - 1) + 32768u) >> 16);
             if (fx.call == 0) s.prevS[k] = pos;
             int32_t a = s.prevS[k] < pos ? s.prevS[k] : pos, b = s.prevS[k] < pos ? pos : s.prevS[k];
+            // a jump over several LEDs: the LED the dot left dt ago would already have faded, so brightness falls
+            // along the span by the trail's half-life (eq: half-lives per LED from the head, Q16)
+            const uint32_t span = uint32_t(b - a);
+            const uint32_t eq = tmode == kTrail && span > 1 ? (uint32_t(dt) << 16) / (span * uint32_t(hl)) : 0;
             a -= (wid - 1) / 2;
             b += wid / 2;
             if (a < 0) a = 0;
@@ -472,7 +519,14 @@ void run(Fx& fx, const Preset* pp) {
             for (int32_t j = a; j <= b; ++j) {
                 const uint16_t cph = uint16_t(r.ph[0] + uint32_t(j) * r.step[0] + uint32_t(k) * uint16_t(L.spotHue));
                 uint8_t idx;
-                const Rgb col = colourAt(fx, L, r, shape(L.c[0].shape, cph, 0), idx).scaled(uint8_t(r.hi));
+                uint32_t bri = uint32_t(r.hi);
+                if (eq) {
+                    const int32_t d0 = pos >= s.prevS[k] ? int32_t(pos) - j : j - int32_t(pos);   // LEDs behind the head
+                    const uint32_t d = uint32_t(d0 < 0 ? 0 : d0 > int32_t(span) ? int32_t(span) : d0);
+                    const uint32_t e = (d * eq) >> 8;   // Q8 half-lives
+                    bri = (e >> 8) >= 9 ? 0 : (bri * (((256u >> (e >> 8)) * exp2frac(e & 255u)) >> 8)) >> 8;
+                }
+                const Rgb col = colourAt(fx, L, r, shape(L.c[0].shape, cph, 0), idx).scaled(uint8_t(bri));
                 fx.px[j] = maxOf(fx.px[j], col);
             }
             s.prevS[k] = pos;

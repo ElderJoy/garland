@@ -28,21 +28,21 @@ const Preset kGradient PROGMEM = {.layers = kGradientL, .ixMask = M(pC0Step), .i
 // Long Waves (legacy_waves.cpp): palette spread 360..720 LEDs, 1 start in 5 as solid bands, random direction
 // and speed, a glow ripple 50..75 % brightness, 4..13 LEDs long, drifting either way. Effect: wave length.
 const Layer kLongL[] PROGMEM = {{.flags = lRandDir, .bandsChance = 51,
-    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(640, 1280, 1), .speed = R(2174, 6522, 2)}},
+    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(640, 1280, 1), .speed = R(2174, 6087, 2)}},
     .b = {.shape = kTri, .flags = kRandSign, .step = R(5120, 15360, 3), .speed = R(712, 1425, 4)},
     .lo = K(127), .hi = K(191)}};
 const Preset kLong PROGMEM = {.layers = kLongL, .ixMask = M(pC0Step)};
 
 // Short Waves (legacy_waves.cpp): waves 10..30 LEDs, each fading toward its edges on bright palettes.
 const Layer kShortL[] PROGMEM = {{.flags = lRandDir | lBandsB | lBrightOnly, .bandsChance = 51,
-    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(128, 384, 1), .speed = R(2174, 6522, 2)}},
+    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(128, 384, 1), .speed = R(2174, 6087, 2)}},
     .b = {.shape = kTri, .flags = kLock | kLen, .step = R(10, 30, 1)},
     .lo = R(35, 75, 3)}};
 const Preset kShort PROGMEM = {.layers = kShortL, .ixMask = M(pC0Step) | M(pBStep)};
 
 // Wave Comets (legacy_waves.cpp): comet trains 10..40 LEDs, tail fading to black behind each head.
 const Layer kCometsL[] PROGMEM = {{.flags = lRandDir | lBandsB, .bandsChance = 102,
-    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(128, 512, 1), .speed = R(2174, 6522, 2)}},
+    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(128, 512, 1), .speed = R(2174, 6087, 2)}},
     .b = {.shape = kSawDn, .flags = kLock | kLen, .step = R(10, 40, 1)},
     .lo = K(20)}};   // the original's integer fade step never quite reaches black
 const Preset kComets PROGMEM = {.layers = kCometsL, .ixMask = M(pC0Step) | M(pBStep)};
@@ -104,7 +104,7 @@ const Preset kHeartbeat PROGMEM = {.layers = kHeartbeatL, .ixMask = M(pArg), .ix
 
 // Tri-colour Chase (b1_chase.cpp): blocks of the first three clean colours, one LED step per 304 ms.
 const Layer kTriColorL[] PROGMEM = {{.mode = kBands, .cap = 3,
-    .c = {Wave{.shape = kSaw, .flags = kLedSpeed, .step = K(2427), .speed = K(329)}}}};
+    .c = {Wave{.shape = kSaw, .flags = kLedSpeed | kWhole, .step = K(2427), .speed = K(-329)}}}};
 const Preset kTriColor PROGMEM = {.layers = kTriColorL, .ixMask = M(pC0Step), .ixA = 16, .ixFlags = ixInv};
 
 // Railway (b1_railway.cpp): neighbours swap two colours every 5.1 s; Effect = how long the cross-fade takes.
@@ -124,7 +124,7 @@ const Preset kSinelon PROGMEM = {.layers = kSinelonL, .temporal = kTrail, .tval 
 // Larson Scanner (b2_misc.cpp): one dot sweeping at constant speed, a long trail.
 const Layer kLarsonL[] PROGMEM = {{.flags = lSpot,
     .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256)}},
-    .b = {.shape = kTri, .speed = K(320)},
+    .b = {.shape = kTri, .speed = K(320), .offset = K(-32768)},   // starts at the far end, moving down
     .arg = K(256)}};
 const Preset kLarson PROGMEM = {.layers = kLarsonL, .temporal = kTrail, .tval = K(880),   // the original's truncating fade clears the faint tail sooner
     .ixMask = M(pTVal), .ixA = 1, .ixFlags = ixRev};
