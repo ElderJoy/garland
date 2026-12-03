@@ -67,7 +67,7 @@ Preset (PROGMEM, ~60–100 bytes)
 Per LED and frame: for each layer, compute the colour index, look up the palette, compute brightness, then blend the layers. After that, apply threshold, smoothing and persistence. All of it uses the 8-bit sine tables that exist now (`m8::sin8`, `beatsin88`). Pacifica already does four layers per LED per frame on this chip, so the cost fits (medium certainty — not yet measured for the engine).
 
 Gains:
-- One piece of code in place of about 15 effect bodies. This saves flash, which matters because the image no longer fits a one-step Wi-Fi update. How much it saves is not measured yet.
+- One piece of code in place of about 15 effect bodies. Correction (2026-12-04, measured): while the originals stay in the build it does not save flash; engine plus 16 presets cost about 9.4 KB. A saving appears only once the original effect code is deleted.
 - A new effect is a new preset.
 - "Harmonic random" draws a fresh preset on each start, an endless supply of calm variations.
 - The same Speed and Effect slider meanings across all wave effects.
