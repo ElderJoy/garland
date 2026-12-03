@@ -1,5 +1,8 @@
 // Harmonic engine renderer (fx/harmonic.h). Per frame: resolve every number, advance the motion
 // accumulators, then one pass over the LEDs with all wave layers, then the dots.
+// speed over size for this one file (and the inline helpers it includes): it runs per LED and frame
+#pragma GCC optimize("O2")
+
 #include "fx/harmonic.h"
 
 #include <string.h>
@@ -127,6 +130,113 @@ Rgb colourAt(const Fx& fx, const Layer& L, const Res& r, uint16_t out, uint8_t& 
 
 Rgb maxOf(Rgb a, Rgb b) { return Rgb(a.r > b.r ? a.r : b.r, a.g > b.g ? a.g : b.g, a.b > b.b ? a.b : b.b); }
 
+// x / 255 without a divide, exact for 0..255 * 255 (the ESP8266 has no hardware divider)
+inline uint8_t div255(uint32_t x) { return uint8_t((x + 1 + (x >> 8)) >> 8); }
+inline uint8_t mapBri(uint8_t v, int16_t lo, int16_t hi) {
+    return hi >= lo ? uint8_t(lo + div255(uint32_t(v) * uint32_t(hi - lo))) : uint8_t(lo - div255(uint32_t(v) * uint32_t(lo - hi)));
+}
+
+constexpr uint8_t kChunk = 32;
+
+// one wave's shape along k LEDs, the shape chosen once per chunk instead of per LED
+void wavePass(uint16_t* o, uint8_t k, uint8_t shp, uint16_t& ph, uint16_t step, uint16_t arg) {
+    if (!step) {   // the same value on every LED (Heartbeat's beat)
+        const uint16_t v = shape(shp, ph, arg);
+        for (uint8_t i = 0; i < k; ++i) o[i] = v;
+        return;
+    }
+    switch (shp) {
+        case kSaw: for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step)) o[i] = ph; break;
+        case kSawDn: for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step)) o[i] = uint16_t(65535u - ph); break;
+        case kSine: for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step)) o[i] = uint16_t(sin16(ph) + 32768); break;
+        case kSin2:
+            for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step)) {
+                const uint32_t x = uint16_t(sin16(ph) + 32768);
+                o[i] = uint16_t((x * x) >> 16);
+            }
+            break;
+        case kCubic: for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step)) o[i] = uint16_t(cubicwave8(uint8_t(ph >> 8)) * 257u); break;
+        case kTri:
+            for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step))
+                o[i] = ph < 32768 ? uint16_t(ph << 1) : uint16_t((65535u - ph) << 1);
+            break;
+        default: for (uint8_t i = 0; i < k; ++i, ph = uint16_t(ph + step)) o[i] = shape(shp, ph, arg); break;
+    }
+}
+
+// one colour wave along k LEDs, with the spatial warp when it has one (the step then varies per LED)
+void colourPass(uint16_t* o, uint8_t k, uint8_t shp, Res& r, uint8_t w) {
+    if (!r.wamp[w]) { wavePass(o, k, shp, r.ph[w], r.step[w], r.arg); return; }
+    for (uint8_t i = 0; i < k; ++i) {
+        r.wph[w] = uint16_t(r.wph[w] + r.wstep[w]);
+        const uint16_t stp = uint16_t(r.step[w] + ((int32_t(sin16(r.wph[w])) * r.wamp[w]) >> 15));
+        o[i] = shp == kSine ? uint16_t(sin16(r.ph[w]) + 32768) : shape(shp, r.ph[w], r.arg);
+        r.ph[w] = uint16_t(r.ph[w] + stp);
+    }
+}
+
+// one wave layer's colours for the next k LEDs; tab holds its clean colours (bands) or its 16 colours (kP16)
+void layerChunk(const Fx& fx, const Layer& L, Res& r, const Rgb* tab, Rgb* col, uint8_t k) {
+    uint16_t o[kChunk], o2[kChunk];
+    uint8_t v[kChunk];
+    colourPass(o, k, L.c[0].shape, r, 0);
+    if (r.two) {
+        colourPass(o2, k, L.c[1].shape, r, 1);
+        for (uint8_t i = 0; i < k; ++i) o[i] = uint16_t((uint32_t(o[i]) + o2[i]) >> 1);
+    }
+    // brightness: the colour index (coupled), full, or the brightness wave
+    const uint32_t bph0 = r.bph;
+    if (L.flags & lCoupled) {
+        for (uint8_t i = 0; i < k; ++i) v[i] = uint8_t((uint32_t(o[i]) * L.imax) >> 16);
+    } else if (r.bOff) {
+        memset(v, 255, k);
+    } else {
+        uint16_t bph = uint16_t(r.bph);
+        wavePass(o2, k, L.b.shape, bph, uint16_t(r.bstep), r.arg);
+        for (uint8_t i = 0; i < k; ++i) v[i] = uint8_t(o2[i] >> 8);
+    }
+    r.bph += uint32_t(r.bstep) * k;
+    const bool mapV = r.thr || r.lo || r.hi != 255;
+    const bool full = r.bOff && !(L.flags & lCoupled) && !mapV;
+    if (mapV)
+        for (uint8_t i = 0; i < k; ++i) v[i] = mapBri(qsub8(v[i], r.thr), r.lo, r.hi);
+    switch (r.mode) {
+        case kHue:   // the hue wheel takes brightness as its value (squared, as FastLED does)
+            for (uint8_t i = 0; i < k; ++i) col[i] = hsv(uint8_t((uint32_t(o[i]) * L.imax) >> 16), r.sat, v[i]);
+            return;
+        case kP16:
+            for (uint8_t i = 0; i < k; ++i) {
+                const uint8_t idx = uint8_t((uint32_t(o[i]) * L.imax) >> 16), hi4 = idx >> 4, lo4 = idx & 0x0F;
+                const Rgb c = lo4 ? tab[hi4].lerp(tab[(hi4 + 1) & 0x0F], uint8_t(lo4 << 4)) : tab[hi4];
+                col[i] = c;
+            }
+            break;
+        case kBands: {
+            const bool byB = L.flags & lBandsB;
+            for (uint8_t i = 0; i < k; ++i) {
+                const uint32_t x = byB ? (bph0 + uint32_t(r.bstep) * i) % (uint32_t(r.cnt) << 16) : uint32_t(o[i]) * r.cnt;
+                const uint8_t b = uint8_t(x >> 16), f = uint8_t(x >> 8);
+                Rgb c = tab[b];
+                if (r.edge && f < r.edge) c = c.lerp(tab[b + 1 == r.cnt ? 0 : b + 1], uint8_t((f * r.edgeInv) >> 8));
+                col[i] = c;
+            }
+            break;
+        }
+        default:
+            for (uint8_t i = 0; i < k; ++i) col[i] = fx.pal->at(uint8_t((uint32_t(o[i]) * L.imax) >> 16));
+            break;
+    }
+    if (!full)   // brightness 255 everywhere leaves the colours as they are
+        for (uint8_t i = 0; i < k; ++i) col[i] = col[i].scaled(v[i]);
+}
+
+// px[P..n) = px[0..P), in doubling block copies
+void repeat(Rgb* px, uint16_t P, uint16_t n) {
+    if (P == 1) { fill(px + 1, uint16_t(n - 1), px[0]); return; }
+    for (uint16_t have = P; have < n; have = uint16_t(have * 2))
+        memcpy(px + have, px, sizeof(Rgb) * (n - have < have ? n - have : have));
+}
+
 void buildUngamma(uint8_t* lut) {   // inverse of the output curve: FastLED originals are authored for raw output
     for (uint16_t v = 0; v < 256; ++v) {
         uint8_t lo = 0, hi = 255;
@@ -168,7 +278,8 @@ void run(Fx& fx, const Preset* pp) {
     State* st = fx.alloc<State>();
     const uint16_t n = fx.n;
     if (!st || !p.count || p.count > kMaxLayers || !n) { fill(fx.px, n, fx.color(0)); return; }
-    Layer Ls[kMaxLayers];
+    alignas(Layer) uint8_t lraw[sizeof(Layer) * kMaxLayers];   // filled from PROGMEM, no default construction
+    Layer* const Ls = reinterpret_cast<Layer*>(lraw);
     memcpy_P(Ls, p.layers, sizeof(Layer) * p.count);
 
     if (fx.call == 0)
@@ -237,13 +348,20 @@ void run(Fx& fx, const Preset* pp) {
     }
     c.seed = 0;
 
-    // nothing varies along the strip (Solid): draw one LED, copy it
-    bool uniform = p.temporal == kPlain && !(p.flags & fMirror) && (p.hiTint.isBlack() || !p.hiStep);
-    for (uint8_t l = 0; l < p.count && uniform; ++l) {
-        const Res& r = R[l];
-        if (Ls[l].flags & lSpot) continue;
-        uniform = !r.step[0] && !r.wamp[0] && (!r.two || (!r.step[1] && !r.wamp[1])) &&
-                  (r.bOff || !r.bstep || (Ls[l].flags & lCoupled));
+    // the picture repeats every P LEDs (Solid: 1, Railway: 2): draw P, copy the rest
+    uint8_t period = 0;
+    if (p.temporal == kPlain && !(p.flags & fMirror) && p.hiTint.isBlack()) {
+        for (uint8_t P = 1; P <= 16 && !period; ++P) {
+            bool ok = true;
+            for (uint8_t l = 0; l < p.count && ok; ++l) {
+                const Res& r = R[l];
+                if (Ls[l].flags & lSpot) continue;
+                const bool bOn = !r.bOff && !(Ls[l].flags & lCoupled);
+                ok = !r.wamp[0] && !uint16_t(r.step[0] * P) && (!r.two || (!r.wamp[1] && !uint16_t(r.step[1] * P))) &&
+                     (!bOn || !uint16_t(r.bstep * P)) && !(r.mode == kBands && (Ls[l].flags & lBandsB));
+            }
+            if (ok) period = P;
+        }
     }
 
     // ---- trail: fade what is there by the half-life
@@ -256,69 +374,77 @@ void run(Fx& fx, const Preset* pp) {
         const uint32_t e = (st->trailAcc << 8) / uint32_t(hl);
         if (e >= 4) {
             const uint32_t k = (e >> 8) >= 9 ? 0 : ((256u >> (e >> 8)) * exp2frac(e & 255u)) >> 8;
-            for (uint16_t i = 0; i < n; ++i) fx.px[i] = k ? fx.px[i].scaled(uint8_t(k - 1)) : Rgb();
+            if (k) for (uint16_t i = 0; i < n; ++i) fx.px[i] = fx.px[i].scaled(uint8_t(k - 1));
+            else fill(fx.px, n, Rgb());
             st->trailAcc = 0;
         }
     } else if (tmode == kSmooth) {
         smoothW = u8c(val(c, p.tval, pTVal));
     }
 
-    // ---- wave layers, one pass over the LEDs
+    // ---- wave layers, in chunks of LEDs: each layer's colours, the blend, then the finish per LED
     if (anyWave) {
         const bool hiOn = !p.hiTint.isBlack(), tintOn = !p.tint.isBlack(), ug = p.flags & fUngamma;
+        const bool floorOn = !p.floor.isBlack();
+        const bool plain = !hiOn && !tintOn && !floorOn && !ug && tmode == kPlain;
         st->accHi += uint32_t(dt * p.hiSpeed);
         uint16_t hiPh = uint16_t(st->accHi >> 4);
         const uint8_t hiThr = hiOn ? u8c(val(c, p.hiThr, pHiThr)) : 0;
-        const uint16_t m = uniform ? 1 : (p.flags & fMirror) ? uint16_t((n + 1) / 2) : n;
-        const bool floorOn = !p.floor.isBlack();
-        for (uint16_t i = 0; i < m; ++i) {
-            Rgb acc = p.back;
+        const uint16_t m = period && period < n ? period : (p.flags & fMirror) ? uint16_t((n + 1) / 2) : n;
+        // per layer: its clean colours (bands) or 16 colours (kP16), read once per frame
+        alignas(Rgb) uint8_t traw[kMaxLayers * 16 * sizeof(Rgb)];
+        Rgb (*const tab)[16] = reinterpret_cast<Rgb (*)[16]>(traw);
+        for (uint8_t l = 0; l < p.count; ++l) {
+            if (Ls[l].flags & lSpot) continue;
+            if (R[l].mode == kBands)
+                for (uint8_t q = 0; q < R[l].cnt && q < 16; ++q) tab[l][q] = fx.pal->clean(q);
+            else if (R[l].mode == kP16)
+                for (uint8_t q = 0; q < 16; ++q) tab[l][q] = Rgb(uint32_t(pgm_read_dword(Ls[l].p16 + q)));
+        }
+        alignas(Rgb) uint8_t craw[2 * kChunk * sizeof(Rgb)];   // scratch, never read before written
+        Rgb* const acc = reinterpret_cast<Rgb*>(craw);
+        Rgb* const col = acc + kChunk;
+        for (uint16_t i0 = 0; i0 < m; i0 = uint16_t(i0 + kChunk)) {
+            const uint8_t k = uint8_t(m - i0 < kChunk ? m - i0 : kChunk);
+            Rgb* const out = plain ? fx.px + i0 : acc;
             bool first = true;
             for (uint8_t l = 0; l < p.count; ++l) {
-                const Layer& L = Ls[l];
-                if (L.flags & lSpot) continue;
-                Res& r = R[l];
-                uint16_t out = 0;
-                for (uint8_t w = 0; w < (r.two ? 2 : 1); ++w) {
-                    uint16_t stp = r.step[w];
-                    if (r.wamp[w]) {
-                        r.wph[w] = uint16_t(r.wph[w] + r.wstep[w]);
-                        stp = uint16_t(stp + ((int32_t(sin16(r.wph[w])) * r.wamp[w]) >> 15));
-                    }
-                    const uint16_t o = shape(L.c[w].shape, r.ph[w], r.arg);
-                    out = w ? uint16_t((uint32_t(out) + o) >> 1) : o;
-                    r.ph[w] = uint16_t(r.ph[w] + stp);
+                if (Ls[l].flags & lSpot) continue;
+                if (first && p.blend != kAdd) {
+                    layerChunk(fx, Ls[l], R[l], tab[l], out, k);
+                    first = false;
+                    continue;
                 }
-                uint8_t idx = uint8_t((uint32_t(out) * L.imax) >> 16);
-                uint8_t v = (L.flags & lCoupled) ? idx : r.bOff ? 255 : uint8_t(shape(L.b.shape, uint16_t(r.bph), r.arg) >> 8);
-                v = qsub8(v, r.thr);
-                const uint8_t bri = uint8_t(r.lo + (int32_t(v) * (r.hi - r.lo)) / 255);
-                // the hue wheel takes brightness as HSV value (squared, as FastLED does)
-                Rgb col = r.mode == kHue ? hsv(idx, r.sat, bri) : colourAt(fx, L, r, out, idx).scaled(bri);
-                r.bph += uint32_t(r.bstep);
-                if (first && p.blend != kAdd) acc = col;
-                else if (p.blend == kAvg) acc = Rgb(avg8(acc.r, col.r), avg8(acc.g, col.g), avg8(acc.b, col.b));
-                else if (p.blend == kAdd) acc.add(col);
-                else if (p.blend == kMax) acc = maxOf(acc, col);
-                else acc = col;
+                if (first) for (uint8_t i = 0; i < k; ++i) out[i] = p.back;
                 first = false;
-            }
-            if (hiOn) {
-                const uint8_t thr = qadd8(hiThr, scale8(sin8(uint8_t(hiPh >> 8)), p.hiAmp));
-                hiPh = uint16_t(hiPh + p.hiStep);
-                const uint8_t light = uint8_t(scale8(acc.r, 85) + scale8(acc.g, 85) + scale8(acc.b, 85));
-                if (light > thr) {
-                    const uint32_t o = light - thr;
-                    acc.add(Rgb(u8c(int32_t(o * p.hiTint.r)), u8c(int32_t(o * p.hiTint.g)), u8c(int32_t(o * p.hiTint.b))));
+                layerChunk(fx, Ls[l], R[l], tab[l], col, k);
+                switch (p.blend) {
+                    case kAvg: for (uint8_t i = 0; i < k; ++i) out[i] = Rgb(avg8(out[i].r, col[i].r), avg8(out[i].g, col[i].g), avg8(out[i].b, col[i].b)); break;
+                    case kAdd: for (uint8_t i = 0; i < k; ++i) out[i].add(col[i]); break;
+                    case kMax: for (uint8_t i = 0; i < k; ++i) out[i] = maxOf(out[i], col[i]); break;
+                    default: memcpy(out, col, sizeof(Rgb) * k); break;
                 }
             }
-            if (tintOn) acc = Rgb(scale8(acc.r, p.tint.r), scale8(acc.g, p.tint.g), scale8(acc.b, p.tint.b));
-            if (floorOn) acc = maxOf(acc, p.floor);
-            if (ug) acc = Rgb(st->ug[acc.r], st->ug[acc.g], st->ug[acc.b]);
-            Rgb& px = fx.px[i];
-            px = tmode == kSmooth ? px.lerp(acc, smoothW) : tmode == kTrail ? maxOf(px, acc) : acc;
+            if (plain) continue;
+            for (uint8_t i = 0; i < k; ++i) {
+                Rgb a = acc[i];
+                if (hiOn) {
+                    const uint8_t thr = qadd8(hiThr, scale8(sin8(uint8_t(hiPh >> 8)), p.hiAmp));
+                    hiPh = uint16_t(hiPh + p.hiStep);
+                    const uint8_t light = uint8_t(scale8(a.r, 85) + scale8(a.g, 85) + scale8(a.b, 85));
+                    if (light > thr) {
+                        const uint32_t o = light - thr;
+                        a.add(Rgb(u8c(int32_t(o * p.hiTint.r)), u8c(int32_t(o * p.hiTint.g)), u8c(int32_t(o * p.hiTint.b))));
+                    }
+                }
+                if (tintOn) a = Rgb(scale8(a.r, p.tint.r), scale8(a.g, p.tint.g), scale8(a.b, p.tint.b));
+                if (floorOn) a = maxOf(a, p.floor);
+                if (ug) a = Rgb(st->ug[a.r], st->ug[a.g], st->ug[a.b]);
+                Rgb& px = fx.px[i0 + i];
+                px = tmode == kSmooth ? px.lerp(a, smoothW) : tmode == kTrail ? maxOf(px, a) : a;
+            }
         }
-        if (uniform) fill(fx.px + 1, uint16_t(n - 1), fx.px[0]);
+        if (period && period < n) repeat(fx.px, period, n);
         else if (p.flags & fMirror)
             for (uint16_t i = m; i < n; ++i) fx.px[i] = fx.px[n - 1 - i];
     }

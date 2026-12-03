@@ -10,6 +10,11 @@
 #include "net/peers.h"
 #include "sys/app.h"
 #include "sys/elog.h"
+#if FX_REVIEW_NAMES
+#include <new>
+#include "fx/fx.h"
+#include "pal/palette.h"
+#endif
 
 namespace web {
 namespace {
@@ -142,6 +147,58 @@ void handleRoot() {
     server.send_P(200, PSTR("text/html"), reinterpret_cast<PGM_P>(kUiGz), kUiGzLen);
 }
 
+#if FX_REVIEW_NAMES
+// Review build only: GET /api/bench?fx=solid,hsolid&frames=200 draws each effect off-screen on 144 LEDs with its
+// default palette and Effect value, 20 ms per frame, and returns microseconds per frame x 100. The LEDs pause meanwhile.
+void handleBench() {
+    const uint16_t n = 144;
+    const uint16_t frames = server.hasArg(F("frames")) ? uint16_t(constrain(server.arg(F("frames")).toInt(), 1, 2000)) : 200;
+    if (ESP.getFreeHeap() < 16000) { server.send(503, F("text/plain"), F("low memory")); return; }
+    Rgb* px = new (std::nothrow) Rgb[n];
+    uint8_t* arena = new (std::nothrow) uint8_t[FX_ARENA_BYTES];
+    Palette* pal = new (std::nothrow) Palette();
+    JsonDocument d;
+    if (px && arena && pal) {
+        String list = server.arg(F("fx"));
+        char* save = nullptr;
+        for (char* id = strtok_r(list.begin(), ",", &save); id; id = strtok_r(nullptr, ",", &save)) {
+            const int fi = fx::find(id);
+            if (fi < 0) continue;
+            const EffectDef e = fx::def(uint8_t(fi));
+            char pid[32];
+            strncpy_P(pid, e.defPal, sizeof pid);
+            pid[sizeof pid - 1] = 0;
+            const int pi = pal::find(pid);
+            pal->load(uint8_t(pi < 0 ? 0 : pi));
+            Rng rng(99);
+            Fx f;
+            f.arena = arena;
+            f.arenaSize = FX_ARENA_BYTES;
+            f.rng = &rng;
+            f.pal = pal;
+            f.start(px, n);
+            f.intensity = fx::mapIntensity(uint8_t(fi), e.defIntensity);
+            uint32_t us = 0;
+            for (uint16_t k = 0; k < frames; ++k) {
+                f.dt = 20;
+                f.now += 20;
+                const uint32_t t0 = micros();
+                f.beginFrame();
+                e.fn(f);
+                us += micros() - t0;
+                ++f.call;
+                if ((k & 15) == 15) yield();
+            }
+            d[id] = uint32_t((uint64_t(us) * 100) / frames);
+        }
+    }
+    delete pal;
+    delete[] arena;
+    delete[] px;
+    sendJson(d);
+}
+#endif
+
 void handleMeta() {
     server.sendHeader(F("Access-Control-Allow-Origin"), F("*"));
     server.sendHeader(F("Cache-Control"), F("max-age=60"));
@@ -161,6 +218,9 @@ void begin() {
     server.collectHeaders(F("If-None-Match"));
     server.on(F("/"), HTTP_GET, handleRoot);
     server.on(F("/api/meta"), HTTP_GET, handleMeta);
+#if FX_REVIEW_NAMES
+    server.on(F("/api/bench"), HTTP_GET, handleBench);
+#endif
     server.on(F("/api/wifi"), HTTP_GET, [] {
         noteSetup();
         JsonDocument d;
