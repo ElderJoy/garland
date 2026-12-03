@@ -33,4 +33,5 @@
 #include "fx/effects_nightroad.def"
 #include "fx/effects_tennis.def"
 #include "fx/effects_redo.def"
+#include "fx/effects_harm.def"
 #endif

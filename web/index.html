@@ -688,7 +688,11 @@ const CMP=[['S01 Colour waves','gradient colorwaves longwaves pride'],['S02 Plas
   ['S04 Fairy lights','fairytwinkle fairy'],['S05 Sweeping dot','larson sinelon'],['S06 Gathering','assemble sparkr'],['S07 Random runs','randrun randcyc'],
   ['S08 Comets','comets meteor fly wavecomets'],['S09 Fireworks','starburst fireworks salut fountain'],['S10 Rings','ripple spread'],['S11 Woodcock','woodcock roding'],
   ['R1 Eyes','eyesdark halloweeneyes curiouseyes'],['R2 Cat & Mouse','catmouse2 catmouse'],['R3 Frog / Squishy','froghop squishyball'],['R4 Sleepy Face','sleepyface2 sleepyface'],
-  ['R5 Inchworm','inchworm2 inchworm'],['R6 Shy Eyes','shyeyes2 shyeyes'],['R7 Cross Waves','crosswaves2 crosswaves'],['R8 Drip','drip2 drip'],['R9 Popcorn','popcorn2 popcorn']]
+  ['R5 Inchworm','inchworm2 inchworm'],['R6 Shy Eyes','shyeyes2 shyeyes'],['R7 Cross Waves','crosswaves2 crosswaves'],['R8 Drip','drip2 drip'],['R9 Popcorn','popcorn2 popcorn'],
+  ['H01 Solid','solid hsolid'],['H02 Gradient','gradient hgradient'],['H03 Long Waves','longwaves hlongwaves'],['H04 Short Waves','shortwaves hshortwaves'],
+  ['H05 Wave Comets','wavecomets hwavecomets'],['H06 Colorwaves','colorwaves hcolorwaves'],['H07 Pride','pride hpride'],['H08 Plasma','plasma hplasma'],
+  ['H09 Lake','lake hlake'],['H10 Pacifica','pacifica hpacifica'],['H11 Heartbeat','heartbeat hheartbeat'],['H12 Tri-colour','tricolor htricolor'],
+  ['H13 Railway','railway hrailway'],['H14 Sinelon','sinelon hsinelon'],['H15 Larson','larson hlarson'],['H16 Juggle','juggle hjuggle']]
   .map(([name,ids])=>({id:'cmp_'+name.split(' ')[0],name,rule:{ids:ids.split(' ')},pal:null}));
 const allSets=()=>M.fx.some(f=>/^(Sim \d|Redo )/.test(f.name))?CMP.concat(SETS):SETS;
 const setName=st=>st.name||t('set_'+st.id);
