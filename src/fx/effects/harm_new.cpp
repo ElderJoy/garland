@@ -252,6 +252,166 @@ const Layer kSurpriseL[] PROGMEM = {{.flags = lRandDir | lBandsB, .bandsChance =
     .lo = R(0, 180, 5)}};
 const Preset kSurprise PROGMEM = {.layers = kSurpriseL, .temporal = kSmooth, .tval = K(160)};
 
+// ---- events: the layer shows only now and then, each time somewhere new
+
+// lightning: a bright, slightly blue-white part of the sky that flashes and falls off at once
+constexpr Layer kBolt1 = {.flags = lFlash | lStretch, .mode = kHue, .imax = 170,
+    .b = {.shape = kSin2, .flags = kStrip, .step = R(100, 300, 1), .offset = R(-32768, 32767, 2)},
+    .thr = R(60, 160, 3), .sat = K(30), .evGapMin = 3, .evGapMax = 11, .evLen = 450};
+constexpr Layer kBolt2 = {.flags = lFlash | lStretch, .mode = kHue, .imax = 170,
+    .b = {.shape = kSin2, .flags = kStrip, .step = R(150, 400, 1), .offset = R(-32768, 32767, 2)},
+    .thr = R(40, 140, 3), .sat = K(60), .evGapMin = 5, .evGapMax = 17, .evLen = 800};
+// a shooting star: one dot crossing the whole strip in under 2 s, either way, with a fading tail (kTrail)
+constexpr Layer kMeteor1 = {.flags = lSpot, .mode = kHue, .imax = 160,
+    .b = {.shape = kSaw, .flags = kRandSign, .speed = K(580)}, .arg = K(512), .sat = K(70),
+    .evGapMin = 3, .evGapMax = 12, .evLen = 1500};
+constexpr Layer kMeteor2 = {.flags = lSpot, .mode = kHue, .imax = 40,
+    .b = {.shape = kSaw, .flags = kRandSign, .speed = K(700)}, .arg = K(384), .sat = K(110),
+    .evGapMin = 6, .evGapMax = 20, .evLen = 1200};
+
+// Thunderstorm: dark clouds drift; now and then lightning lights part of the sky for a moment, sometimes a
+// second flash elsewhere. Effect: cloud size.
+const Layer kStormL[] PROGMEM = {
+    {.c = {Wave{.shape = kSine, .flags = kStrip, .step = K(320), .speed = K(60)}},
+     .b = {.shape = kSine, .flags = kStrip, .step = K(700), .speed = K(-90)}, .hi = K(55)},
+    kBolt1, kBolt2};
+const Preset kStorm PROGMEM = {.layers = kStormL, .count = 3, .blend = kAdd, .ixMask = M(pC0Step), .ixA = 64, .ixFlags = ixInv};
+
+// Shooting Stars: a faint, slowly shifting star field; every few seconds a star shoots across the whole
+// strip, either way, and its tail fades. Effect: how many faint stars.
+const Layer kMeteorsL[] PROGMEM = {
+    {.flags = lStretch, .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(12)}},
+     .b = {.shape = kSin2, .step = K(9000), .speed = K(25)}, .hi = K(70), .thr = K(150)},
+    kMeteor1, kMeteor2};
+const Preset kMeteors PROGMEM = {.layers = kMeteorsL, .count = 3, .blend = kAdd, .temporal = kTrail, .tval = K(220),
+    .ixMask = M(pThr), .ixFlags = ixRev};
+
+// a firefly: a small yellow-green light that glows up somewhere and fades, drifting a little
+constexpr Layer fly(uint8_t gapMin, uint8_t gapMax, uint16_t len) {
+    return Layer{.flags = lSpot, .mode = kHue, .c = {Wave{.shape = kSaw, .offset = R(11000, 17000, 1)}},
+        .b = {.shape = kSaw, .flags = kRandSign, .speed = R(2, 8, 2), .offset = R(-32768, 32767, 3)}, .arg = K(768),
+        .evGapMin = gapMin, .evGapMax = gapMax, .evLen = len};
+}
+
+// Fireflies: a dark meadow, barely lit; small lights glow up here and there and fade. Effect: meadow light.
+const Layer kFirefliesL[] PROGMEM = {
+    {.c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(200), .speed = K(20)}},
+     .b = {.shape = kSine, .flags = kStrip, .step = K(300), .speed = K(40)}, .hi = K(45)},
+    fly(1, 5, 1800), fly(2, 7, 2400), fly(1, 6, 3000)};
+const Preset kFireflies PROGMEM = {.layers = kFirefliesL, .count = 4, .blend = kAdd, .ixMask = M(pHi)};
+
+// a gust: a bright swell that rolls across the strip in about 1.5 s, either way, twice
+constexpr Layer kGust = {.flags = lStretch, .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(60)}},
+    .b = {.shape = kSin2, .flags = kStrip | kRandSign, .step = K(256), .speed = K(600), .offset = R(-32768, 32767, 1)},
+    .thr = K(170), .evGapMin = 4, .evGapMax = 12, .evLen = 3000};
+
+// Gusts: a calm palette drifting; every few seconds a gust of light rolls across it. Effect: gust length.
+const Layer kGustsL[] PROGMEM = {
+    {.c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(40)}}, .hi = K(110)}, kGust};
+const Preset kGusts PROGMEM = {.layers = kGustsL, .count = 2, .blend = kAdd, .ixMask = M(pBStep), .ixA = 64, .ixFlags = ixInv};
+
+// Sunbreak: a grey-blue overcast sky; now and then a warm beam of sun breaks through somewhere, slowly widens
+// and fades (about 9 s). Effect: beam width.
+const Layer kSunbreakL[] PROGMEM = {
+    {.c = {Wave{.shape = kSine, .flags = kStrip, .step = K(200), .speed = K(30)}},
+     .b = {.shape = kSine, .flags = kStrip, .step = K(500), .speed = K(-50)}, .lo = K(40), .hi = K(120)},
+    {.flags = lStretch, .mode = kHue, .c = {Wave{.shape = kSaw, .offset = K(7000)}},
+     .b = {.shape = kSin2, .flags = kStrip, .step = R(180, 320, 1), .speed = K(8), .offset = R(-32768, 32767, 2)},
+     .thr = K(120), .sat = K(180), .evGapMin = 6, .evGapMax = 20, .evLen = 9000}};
+const Preset kSunbreak PROGMEM = {.layers = kSunbreakL, .count = 2, .blend = kAdd, .ixMask = M(pThr), .ixFlags = ixRev};
+
+// a drop: a palette colour that splashes at a random place and spreads out as it fades
+constexpr Layer drop(uint8_t gapMax, uint16_t len, const uint32_t* p16 = nullptr) {
+    return Layer{.flags = lGrow | lFlash | lStretch, .mode = uint8_t(p16 ? kP16 : kPal), .p16 = p16,
+        .c = {Wave{.shape = kSaw, .offset = R(-32768, 32767, 1)}},
+        .b = {.shape = kSin2, .flags = kStrip, .step = R(256, 900, 2), .offset = R(-32768, 32767, 3)},
+        .thr = K(150), .evGapMin = 0, .evGapMax = gapMax, .evLen = len};
+}
+
+// Raindrops: a dim wet glow; drops splash here and there, each a ring of colour that spreads and fades.
+// Effect: splash size.
+const Layer kRaindropsL[] PROGMEM = {
+    {.c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(25)}}, .hi = K(60)},
+    drop(3, 1400), drop(2, 1100), drop(4, 1700)};
+const Preset kRaindrops PROGMEM = {.layers = kRaindropsL, .count = 4, .blend = kAdd, .ixMask = M(pThr), .ixFlags = ixRev};
+
+// a blossom: a palette colour that opens slowly from a point, glows and closes again (5..7 s)
+constexpr Layer bloom(uint8_t gapMax, uint16_t len) {
+    return Layer{.flags = lGrow | lStretch, .c = {Wave{.shape = kSaw, .offset = R(-32768, 32767, 1)}},
+        .b = {.shape = kSin2, .flags = kStrip, .step = R(200, 600, 2), .offset = R(-32768, 32767, 3)},
+        .thr = K(110), .evGapMin = 0, .evGapMax = gapMax, .evLen = len};
+}
+
+// Blossom: on a dark strip, flowers of palette colours open one after another, each in its own place, glow
+// and close. Effect: flower size.
+const Layer kBlossomL[] PROGMEM = {bloom(3, 5000), bloom(4, 6000), bloom(5, 7000), bloom(6, 5500)};
+const Preset kBlossom PROGMEM = {.layers = kBlossomL, .count = 4, .blend = kMax, .ixMask = M(pThr), .ixFlags = ixRev};
+
+// ---- suites: several looks in turn, cross-fading (harm::suite)
+
+const uint32_t kSunsetP[16] PROGMEM = {0x5a0010, 0x8a0a08, 0xb01a00, 0xd03800, 0xe85a00, 0xf07a08, 0xf89a20, 0xffb840,
+    0xffc860, 0xf0a050, 0xd87060, 0xb04870, 0x802860, 0x581848, 0x401040, 0x4a0820};
+const uint32_t kDuskP[16] PROGMEM = {0x100830, 0x180c48, 0x201060, 0x301478, 0x40188a, 0x502090, 0x602890, 0x4a2a8a,
+    0x30287a, 0x20206a, 0x18205a, 0x10184a, 0x0c1440, 0x081038, 0x0a0c34, 0x0c0a30};
+const uint32_t kNightP[16] PROGMEM = {0x000418, 0x00061e, 0x020826, 0x040a2e, 0x060c36, 0x080e3c, 0x0a1044, 0x0c124a,
+    0x0a1044, 0x080e3c, 0x060c36, 0x040a2e, 0x020826, 0x00061e, 0x000418, 0x000214};
+const uint32_t kDawnP[16] PROGMEM = {0x301040, 0x582050, 0x903060, 0xc04868, 0xe06870, 0xf08870, 0xf8a070, 0xffb878,
+    0xffcc88, 0xffdca0, 0xffc890, 0xf8a880, 0xe88070, 0xc05868, 0x803858, 0x501848};
+const uint32_t kSkyP[16] PROGMEM = {0x1040a0, 0x1850b8, 0x2060c8, 0x3070d8, 0x4888e0, 0x60a0e8, 0x80b8f0, 0xa0d0f8,
+    0xc0e0ff, 0xa0d0f8, 0x80b8f0, 0x60a0e8, 0x4888e0, 0x3070d8, 0x2060c8, 0x1850b8};
+const uint32_t kCloudP[16] PROGMEM = {0x101820, 0x182430, 0x203040, 0x283848, 0x304050, 0x384858, 0x303c50, 0x283448,
+    0x202c40, 0x182438, 0x101c30, 0x0c1428, 0x101828, 0x182030, 0x202838, 0x182030};
+const uint32_t kRainP[16] PROGMEM = {0x081830, 0x0c2040, 0x102850, 0x183060, 0x203870, 0x284080, 0x305090, 0x3860a0,
+    0x3060a0, 0x285090, 0x204080, 0x183070, 0x102860, 0x0c2050, 0x081840, 0x061430};
+
+// Evening Story: sunset glow (70 s) → violet dusk with first glints (60 s) → deep night with shooting stars
+// (90 s) → pink-gold dawn (60 s), 10 s cross-fades, then again. Own colours. Effect: size of the waves.
+const Layer kEvSunL[] PROGMEM = {{.mode = kP16, .p16 = kSunsetP,
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(30)}},
+    .b = {.shape = kSine, .flags = kStrip, .step = K(300), .speed = K(70)}, .lo = K(110)}};
+const Preset kEvSun PROGMEM = {.layers = kEvSunL, .ixMask = M(pC0Step), .ixA = 64};
+const Layer kEvDuskL[] PROGMEM = {{.mode = kP16, .p16 = kDuskP,
+    .c = {Wave{.shape = kSine, .flags = kStrip, .step = K(200), .speed = K(40)}}}};
+const Preset kEvDusk PROGMEM = {.layers = kEvDuskL, .ixMask = M(pC0Step), .ixA = 64,
+    .hiTint = Rgb(2, 2, 3), .hiThr = K(40), .hiAmp = 80, .hiStep = 5000, .hiSpeed = 200};
+const Layer kEvNightL[] PROGMEM = {{.mode = kP16, .p16 = kNightP,
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(15)}}}, kMeteor1, kMeteor2};
+const Preset kEvNight PROGMEM = {.layers = kEvNightL, .count = 3, .blend = kAdd, .temporal = kTrail, .tval = K(200),
+    .ixMask = M(pC0Step), .ixA = 64};
+const Layer kEvDawnL[] PROGMEM = {{.mode = kP16, .p16 = kDawnP,
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(128), .speed = K(50)}},
+    .b = {.shape = kSin2, .flags = kStrip, .step = K(256), .speed = K(100)}, .lo = K(70)}};
+const Preset kEvDawn PROGMEM = {.layers = kEvDawnL, .ixMask = M(pC0Step), .ixA = 64};
+const Act kEvening[] PROGMEM = {{&kEvSun, 70}, {&kEvDusk, 60}, {&kEvNight, 90}, {&kEvDawn, 60}};
+
+// Weather: clear sky (60 s) → wind with gusts (45 s) → thunderstorm (60 s) → rain (45 s) → a rainbow (40 s),
+// 8 s cross-fades, then again. Own colours. Effect: size of the clouds and waves.
+const Layer kWxClearL[] PROGMEM = {{.mode = kP16, .p16 = kSkyP,
+    .c = {Wave{.shape = kSine, .flags = kStrip, .step = K(200), .speed = K(35)}},
+    .b = {.shape = kSine, .flags = kStrip, .step = K(400), .speed = K(-60)}, .lo = K(140)}};
+const Preset kWxClear PROGMEM = {.layers = kWxClearL, .ixMask = M(pC0Step), .ixA = 64, .ixFlags = ixInv};
+constexpr Layer skyGust() { Layer g = kGust; g.mode = kP16; g.p16 = kSkyP; return g; }
+const Layer kWxWindL[] PROGMEM = {{.mode = kP16, .p16 = kSkyP,
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(60)}}, .hi = K(110)}, skyGust()};
+const Preset kWxWind PROGMEM = {.layers = kWxWindL, .count = 2, .blend = kAdd};
+const Layer kWxStormL[] PROGMEM = {{.mode = kP16, .p16 = kCloudP,
+    .c = {Wave{.shape = kSine, .flags = kStrip, .step = K(320), .speed = K(70)}},
+    .b = {.shape = kSine, .flags = kStrip, .step = K(700), .speed = K(-90)}, .hi = K(90)}, kBolt1, kBolt2};
+const Preset kWxStorm PROGMEM = {.layers = kWxStormL, .count = 3, .blend = kAdd, .ixMask = M(pC0Step), .ixA = 64, .ixFlags = ixInv};
+const Layer kWxRainL[] PROGMEM = {{.mode = kP16, .p16 = kRainP,
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(40)}}, .hi = K(90)},
+    drop(2, 1200, kRainP), drop(2, 1000, kRainP), drop(3, 1500, kRainP)};
+const Preset kWxRain PROGMEM = {.layers = kWxRainL, .count = 4, .blend = kAdd};
+const Layer kWxBowL[] PROGMEM = {{.mode = kHue,
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(60)}},
+    .b = {.shape = kSin2, .flags = kStrip, .step = K(128), .speed = K(40)}, .lo = K(40)}};
+const Preset kWxBow PROGMEM = {.layers = kWxBowL, .ixMask = M(pC0Step), .ixA = 64, .ixFlags = ixInv};
+const Act kWeather[] PROGMEM = {{&kWxClear, 60}, {&kWxWind, 45}, {&kWxStorm, 60}, {&kWxRain, 45}, {&kWxBow, 40}};
+
+// Slow Medley: Slow Tide → Silk → Melt → Daydream, 2.5 min each, melting into each other over 15 s.
+// Palette colours. Effect: what each part's own slider does (length, size).
+const Act kMedley[] PROGMEM = {{&kTide, 150}, {&kSilk, 150}, {&kMelt, 150}, {&kDaydream, 150}};
+
 }  // namespace
 
 void fxNStillGrad(Fx& fx) { run(fx, &kStillGrad); }
@@ -282,3 +442,13 @@ void fxNCurtain(Fx& fx) { run(fx, &kCurtain); }
 void fxNGlimmer(Fx& fx) { run(fx, &kGlimmer); }
 void fxNDaydream(Fx& fx) { run(fx, &kDaydream); }
 void fxNSurprise(Fx& fx) { run(fx, &kSurprise); }
+void fxNStorm(Fx& fx) { run(fx, &kStorm); }
+void fxNMeteors(Fx& fx) { run(fx, &kMeteors); }
+void fxNFireflies(Fx& fx) { run(fx, &kFireflies); }
+void fxNGusts(Fx& fx) { run(fx, &kGusts); }
+void fxNSunbreak(Fx& fx) { run(fx, &kSunbreak); }
+void fxNRaindrops(Fx& fx) { run(fx, &kRaindrops); }
+void fxNBlossom(Fx& fx) { run(fx, &kBlossom); }
+void fxNEvening(Fx& fx) { suite(fx, kEvening, 4, 10000); }
+void fxNWeather(Fx& fx) { suite(fx, kWeather, 5, 8000); }
+void fxNMedley(Fx& fx) { suite(fx, kMedley, 4, 15000); }

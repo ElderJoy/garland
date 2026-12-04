@@ -13,7 +13,7 @@ void Scene::begin(Rgb* bufA, Rgb* bufB, uint8_t* arena, size_t arenaSize, uint16
     _fx_.rng = &_rng;
     _fx_.pal = &_pal;
     _rng.seed_(seed);
-    for (uint8_t i = 0; i < 128; ++i) _ix[i] = i < fx::count() ? fx::def(i).defIntensity : 128;
+    for (uint8_t i = 0; i < kMaxEffects; ++i) _ix[i] = i < fx::count() ? fx::def(i).defIntensity : 128;
     memset(static_cast<void*>(bufA), 0, sizeof(Rgb) * maxLeds);
     memset(static_cast<void*>(bufB), 0, sizeof(Rgb) * maxLeds);
     loadPalette(_palIdx);
@@ -133,7 +133,7 @@ void Scene::restart(bool crossfade) {
 
 uint8_t Scene::pickFx() {
     const uint8_t cnt = fx::count();
-    uint8_t cand[128], k = 0;
+    uint8_t cand[kMaxEffects], k = 0;
     for (uint8_t i = 0; i < cnt; ++i)
         if (_fxMask.has(i) && i != _fx) cand[k++] = i;
     return k ? cand[_rng.below(k)] : _fx;
@@ -170,13 +170,15 @@ uint32_t Scene::msToNext(uint32_t nowMs) const {
     return left > 0 ? uint32_t(left) : 0;
 }
 
-void Scene::render(uint32_t nowMs) {
-    if (!_started) return;
+bool Scene::render(uint32_t nowMs) {
+    if (!_started) return false;
     const uint32_t realDt = _lastMs ? nowMs - _lastMs : 0;
     _lastMs = nowMs;
     if (!_nextDue && _rotateMs != kRotateNever) scheduleNext();
 
     // power fade: 0.5 s
+    const uint8_t level0 = _level;
+    const bool fading0 = _fading;
     const uint16_t lstep = uint16_t(realDt * 255u / 500u + 1);
     if (_on) _level = _level + lstep > 255 ? 255 : uint8_t(_level + lstep);
     else _level = _level > lstep ? uint8_t(_level - lstep) : 0;
@@ -184,7 +186,7 @@ void Scene::render(uint32_t nowMs) {
     // off and faded out: the effect and its clock stand still, scene change waits
     if (!_on && _level == 0 && !_calib && !_test) {
         _paused = true;
-        return;
+        return _level != level0;
     }
     if (_paused) {   // switched on again: a full scene period from now
         _paused = false;
@@ -213,25 +215,32 @@ void Scene::render(uint32_t nowMs) {
     if (_calib) {
         for (uint16_t i = 0; i < _calib; ++i) _cur[i] = Rgb(40, 40, 40);
         _cur[_calib - 1] = Rgb(255, 0, 0);
+        _fx_.still = false;   // the pattern overwrote the effect's frame: it draws again afterwards
         _fading = false;
         _glitterN = 0;
-        return;
+        return true;
     }
 
     if (_test) {
         for (uint16_t i = 0; i < _n; ++i) _cur[i] = _testColor;
+        _fx_.still = false;
         _fading = false;
         _glitterN = 0;
-        return;
+        return true;
     }
 
-    if (_level == 0) return;   // off: skip the effect, output sends black
+    if (_level == 0) return _level != level0;   // off: skip the effect, output sends black
 
-    _fx_.audio = _audio;
-    _fx_.beginFrame();
-    const EffectDef d = fx::def(_fx);
-    d.fn(_fx_);
-    ++_fx_.call;
+    // a still effect (fx.still) drew a frame that only a new palette, LED count (both restart it) or intensity changes
+    const bool draw = !_fx_.still || !_fx_.call || _fx_.intensity != _stillIx;
+    if (draw) {
+        _fx_.audio = _audio;
+        _fx_.beginFrame();
+        const EffectDef d = fx::def(_fx);
+        d.fn(_fx_);
+        ++_fx_.call;
+        _stillIx = _fx_.intensity;
+    }
 
     // glitter overlay (FastLED DemoReel100 addGlitter): sparks decided per frame
     _glitterN = 0;
@@ -240,6 +249,7 @@ void Scene::render(uint32_t nowMs) {
         for (uint8_t t = 0; t < tries && _glitterN < 8; ++t)
             if (_rng.chance(_glitterDensity / 2)) _glitter[_glitterN++] = uint16_t(_rng.below(_n));
     }
+    return draw || _glitterOn || _fading || fading0 || _level != level0;
 }
 
 Rgb Scene::pixel(uint16_t i) const {

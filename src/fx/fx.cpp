@@ -8,6 +8,7 @@ void Fx::start(Rgb* buf, uint16_t count) {
     step = 0;
     aux0 = aux1 = 0;
     busy = false;
+    still = false;
     stepAcc = 0;
     arenaPeak = 0;
     memset(static_cast<void*>(buf), 0, sizeof(Rgb) * count);
@@ -48,7 +49,7 @@ static const EffectDef kEffects[] PROGMEM = {
 };
 #undef EFFECT
 
-static_assert(sizeof(kEffects) / sizeof(kEffects[0]) <= 128, "effect rotation mask (FxMask) is 128 bits");
+static_assert(sizeof(kEffects) / sizeof(kEffects[0]) <= 192, "effect rotation mask (FxMask, scene.h kMaxEffects) is 192 bits");
 
 // effect index by id, so a TUNE line naming an unknown effect fails to compile
 #define EFFECT(id, fn, meta, pal, ix) FXI_##id,

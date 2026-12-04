@@ -239,8 +239,11 @@ void loop() {
     if (audio::active() != hearing) { hearing = audio::active(); touch(false); }
     if (now - lastFrame < 1000 / FPS_MAX) return;
     lastFrame = now;
-    sc.render(now);
-    output::show(sc, cfg.bri);
+    static uint8_t shownBri = 0;   // an unchanged picture at the same brightness is not converted or sent again
+    if (sc.render(now) || cfg.bri != shownBri || output::stale()) {
+        output::show(sc, cfg.bri);
+        shownBri = cfg.bri;
+    }
     if (sc.changes() != seenChanges) {   // a new scene (rotation or command)
         seenChanges = sc.changes();
         if (sc.fxIndex() != histFx[0] || sc.palIndex() != histPal[0]) {

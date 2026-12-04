@@ -79,6 +79,7 @@ void setLeds(uint16_t leds) {
 void setOrder(ColorOrder o) { order = o; lastHash = 0; }
 void setPowerLimit(uint16_t ma) { limitMa = ma; lastHash = 0; }
 const OutputStats& stats() { return st; }
+bool stale() { return lastHash == 0; }
 
 bool show(const Scene& scene, uint8_t brightness) {
     if (!bus) return false;

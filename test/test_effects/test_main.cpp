@@ -274,6 +274,100 @@ void test_scene_off_pauses() {
     TEST_ASSERT_TRUE(s.fxIndex() != fx0);
 }
 
+// An effect whose frame cannot change says so (fx.still), and only then.
+static bool stillAfter(const char* id, uint32_t frames) {
+    std::vector<Rgb> px(300);
+    Palette pal;
+    pal.load(0);
+    Rng rng(5);
+    Fx fx;
+    fx.arena = arena.data();
+    fx.arenaSize = arena.size();
+    fx.rng = &rng;
+    fx.pal = &pal;
+    fx.start(px.data(), 300);
+    const int e = fx::find(id);
+    TEST_ASSERT_TRUE_MESSAGE(e >= 0, id);
+    fx.intensity = fx::def(uint8_t(e)).defIntensity;
+    for (uint32_t f = 0; f < frames; ++f) { fx.dt = 20; fx.now += 20; fx.beginFrame(); fx::def(uint8_t(e)).fn(fx); ++fx.call; }
+    return fx.still;
+}
+
+void test_still_flag() {
+    TEST_ASSERT_TRUE(stillAfter("stillgrad", 1));
+    TEST_ASSERT_TRUE(stillAfter("bulbs", 1));
+    const char* moving[] = {"ember", "tide", "storm", "meteors", "blossom", "evening", "weather", "gradient", "hsolid"};
+    for (const char* id : moving) TEST_ASSERT_FALSE_MESSAGE(stillAfter(id, 50), id);
+}
+
+// A still effect is drawn once: the scene then reports an unchanged picture until intensity, glitter or palette change it.
+void test_scene_still_skips() {
+    Scene s;
+    s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
+    s.setLeds(100);
+    s.setRotation(3600000);
+    s.play(uint8_t(fx::find("stillgrad")));
+    uint32_t t = 1;
+    for (int f = 0; f < 50 * 5; ++f, t += 20) s.render(t);   // past the cross-fade
+    TEST_ASSERT_FALSE(s.render(t += 20));
+    TEST_ASSERT_FALSE(s.render(t += 20));
+    s.setIntensity(30);
+    TEST_ASSERT_TRUE(s.render(t += 20));
+    TEST_ASSERT_FALSE(s.render(t += 20));
+    s.setGlitter(true, 80);
+    TEST_ASSERT_TRUE(s.render(t += 20));
+    s.setGlitter(false);
+    s.play(uint8_t(fx::find("storm")));
+    for (int f = 0; f < 50 * 5; ++f, t += 20) s.render(t);
+    TEST_ASSERT_TRUE(s.render(t += 20));
+}
+
+// Events: a layer that shows only now and then draws new random numbers per event, so two seeds differ.
+// Suites: the picture after the first act (sum of all channels) differs from the first act's.
+static uint32_t sumAt(const char* id, uint32_t sec0, uint32_t sec1, uint32_t* first) {
+    std::vector<Rgb> px(144);
+    Palette pal;
+    pal.load(0);
+    Rng rng(9);
+    Fx fx;
+    fx.arena = arena.data();
+    fx.arenaSize = arena.size();
+    fx.rng = &rng;
+    fx.pal = &pal;
+    fx.start(px.data(), 144);
+    const EffectDef d = fx::def(uint8_t(fx::find(id)));
+    fx.intensity = d.defIntensity;
+    uint32_t sum = 0;
+    for (uint32_t f = 0; f < sec1 * 50; ++f) {
+        fx.dt = 20; fx.now += 20; fx.beginFrame(); d.fn(fx); ++fx.call;
+        if (f + 1 == sec0 * 50 || f + 1 == sec1 * 50) {
+            sum = 0;
+            for (const Rgb& c : px) sum += c.r + c.g * 3u + c.b * 7u;
+            if (f + 1 == sec0 * 50) *first = sum;
+        }
+    }
+    return sum;
+}
+
+void test_events_and_suites_change() {
+    const char* events[] = {"storm", "meteors", "fireflies", "gusts", "sunbreak", "raindrops", "blossom"};
+    for (const char* id : events) {
+        const int e = fx::find(id);
+        TEST_ASSERT_TRUE_MESSAGE(e >= 0, id);
+        const RunResult a = runEffect(uint8_t(e), 0, 144, 3, 128);
+        const RunResult b = runEffect(uint8_t(e), 0, 144, 4, 128);
+        TEST_ASSERT_TRUE_MESSAGE(a.lit, id);
+        TEST_ASSERT_TRUE_MESSAGE(a.hash != b.hash, id);
+    }
+    struct { const char* id; uint32_t sec0, sec1; } suites[] = {{"evening", 30, 110}, {"weather", 30, 95}, {"medley", 60, 220}};
+    for (const auto& su : suites) {
+        TEST_ASSERT_TRUE_MESSAGE(fx::find(su.id) >= 0, su.id);
+        uint32_t a = 0;
+        const uint32_t b = sumAt(su.id, su.sec0, su.sec1, &a);
+        TEST_ASSERT_TRUE_MESSAGE(a != b && a && b, su.id);
+    }
+}
+
 void test_scene_calibration_pattern() {
     Scene s;
     s.begin(A.data(), B.data(), arena.data(), arena.size(), MAX_LEDS, 7);
@@ -375,5 +469,8 @@ int main(int, char**) {
     RUN_TEST(test_scene_shuffle_keeps_saved_values);
     RUN_TEST(test_tune_every_effect);
     RUN_TEST(test_scene_maps_sliders);
+    RUN_TEST(test_still_flag);
+    RUN_TEST(test_scene_still_skips);
+    RUN_TEST(test_events_and_suites_change);
     return UNITY_END();
 }

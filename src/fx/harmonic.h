@@ -9,6 +9,10 @@
 // raw-colour correction, mirror and a temporal mode: plain, smoothing toward the new frame, or a trail.
 //
 // Every number is a Prm: fixed, random once per start, or a sine between lo and hi.
+//
+// Time beyond the sines: a layer can show only in random events (lightning, a shooting star, a gust), each
+// event drawing its random numbers anew; and suite() plays several presets in turn with cross-fades.
+// A preset with no motion at all (every speed 0, no sine, no event) tells the scene it is still: drawn once.
 #pragma once
 
 #include "fx/fx.h"
@@ -57,6 +61,8 @@ enum : uint8_t {
     lBrightOnly = 8,   // brightness wave only on bright palettes (else full brightness)
     lBandsB = 16,      // bands: one clean colour per brightness-wave cycle (each comet or wave its own colour)
     lStretch = 32,     // the threshold keeps full brightness: what is left above thr is stretched back to 0..255
+    lFlash = 64,       // events: full brightness at once, then a quadratic fall (else a smooth swell in and out)
+    lGrow = 128,       // events: the threshold opens from 255 down to thr, so the lit part grows from its peak (a drop, a bloom)
 };
 // Limits (no preset hits them; check before writing one that would):
 //  * lRandDir reverses the colour and brightness waves but not a colour wave's warp, so a reversed warped layer is
@@ -74,6 +80,10 @@ struct Layer {
     const uint32_t* p16 = nullptr;   // kP16: 16 colours 0xRRGGBB in PROGMEM
     Wave c[2], b;
     Prm arg, lo, hi = K(255), thr, edge, sat = K(255);
+    // random events: the layer shows only now and then, evLen ms each, evGapMin..evGapMax s apart (0 = always).
+    // Each event draws the layer's R() numbers anew (a new place, colour or size) and restarts its dots.
+    uint8_t evGapMin = 0, evGapMax = 0;
+    uint16_t evLen = 0;
 };
 
 // Param ids, for the effect slider's mask
@@ -103,5 +113,13 @@ constexpr uint8_t kMaxLayers = 4, kMaxSpots = 8;
 
 // p (and its layers) live in PROGMEM
 void run(Fx& fx, const Preset* p);
+
+// One act of a suite: a preset shown for sec seconds of effect time.
+struct Act {
+    const Preset* p;
+    uint16_t sec;
+};
+// Plays the acts in order (PROGMEM), cross-fading fadeMs into the next; the last returns to the first.
+void suite(Fx& fx, const Act* acts, uint8_t count, uint16_t fadeMs);
 
 }  // namespace harm

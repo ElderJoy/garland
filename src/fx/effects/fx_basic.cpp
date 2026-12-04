@@ -3,6 +3,9 @@
 // The whole strip in the first palette colour; slowly walks the palette.
 void fxSolid(Fx& fx) {
     m8::fill(fx.px, fx.n, fx.color(uint8_t(fx.now >> 8)));
+    // one colour (Steady light): the drift through the palette changes nothing, so the frame is drawn once
+    const Rgb a = fx.color(0);
+    fx.still = fx.pal->cleanCount() == 1 && a == fx.color(85) && a == fx.color(170) && a == fx.color(255);
 }
 
 // The palette stretched along the strip, scrolling; intensity = how many repeats (1..8).

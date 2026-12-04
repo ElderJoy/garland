@@ -7,13 +7,15 @@
 #include "config.h"
 #include "fx/fx.h"
 
+constexpr uint8_t kMaxEffects = 192;
+
 // Which effects are ticked for rotation: one bit per effect, up to kMaxEffects.
 struct FxMask {
-    uint64_t w[2] = {~0ull, ~0ull};
-    static FxMask none() { FxMask m; m.w[0] = m.w[1] = 0; return m; }
-    bool has(uint8_t i) const { return i < 128 && ((w[i >> 6] >> (i & 63)) & 1); }
-    void set(uint8_t i) { if (i < 128) w[i >> 6] |= 1ull << (i & 63); }
-    void clear(uint8_t i) { if (i < 128) w[i >> 6] &= ~(1ull << (i & 63)); }
+    uint64_t w[kMaxEffects / 64] = {~0ull, ~0ull, ~0ull};
+    static FxMask none() { FxMask m; for (uint64_t& x : m.w) x = 0; return m; }
+    bool has(uint8_t i) const { return i < kMaxEffects && ((w[i >> 6] >> (i & 63)) & 1); }
+    void set(uint8_t i) { if (i < kMaxEffects) w[i >> 6] |= 1ull << (i & 63); }
+    void clear(uint8_t i) { if (i < kMaxEffects) w[i >> 6] &= ~(1ull << (i & 63)); }
 };
 
 class Scene {
@@ -52,7 +54,7 @@ public:
     void setSingleColor(Rgb c);                    // palette = one colour (custom slot 3 is not used)
 
     // ---- frame ----
-    void render(uint32_t nowMs);                   // advances clocks, rotation, runs the effect
+    bool render(uint32_t nowMs);                   // advances clocks, rotation, runs the effect; false = picture unchanged
     Rgb pixel(uint16_t i) const;                   // composed colour (crossfade applied), before brightness
     uint16_t leds() const { return _calib ? _calib : _n; }
     uint8_t level() const { return _level; }       // power fade 0..255
@@ -70,7 +72,7 @@ public:
     uint8_t effectIntensity() const { return _fx_.intensity; }
     bool shuffle() const { return _shuffle; }
     uint8_t intensityOf(uint8_t fx) const { return _ix[fx]; }
-    void setIntensityOf(uint8_t fx, uint8_t v) { if (fx < 128) _ix[fx] = v; }
+    void setIntensityOf(uint8_t fx, uint8_t v) { if (fx < kMaxEffects) _ix[fx] = v; }
     bool power() const { return _on; }
     bool hold() const { return _hold; }
     bool glitter() const { return _glitterOn; }
@@ -100,7 +102,7 @@ private:
     Rng _rng;
     Palette _pal;
     Custom _custom[kMaxCustom];
-    uint8_t _ix[128];
+    uint8_t _ix[kMaxEffects];
 
     uint8_t _fx = 0, _palIdx = 0;
     uint8_t _speed = DEFAULT_SPEED, _speedLive = DEFAULT_SPEED, _ixLive = 128;
@@ -121,6 +123,7 @@ private:
 
     uint32_t _lastMs = 0, _fadeStart = 0, _now = 0;
     bool _fading = false, _started = false, _test = false, _paused = false;
+    uint8_t _stillIx = 0;   // the intensity a still effect last drew with
     Rgb _testColor;
     const AudioFrame* _audio = nullptr;
     uint32_t _changes = 0;

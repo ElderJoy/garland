@@ -7,6 +7,7 @@
 //   * no floats per LED; integer / fixed-point math (fx/math8.h)
 //   * time: either compute from fx.now (new effects), or run fixed steps with fx.steps(periodMs)
 //     (ported per-step algorithms); both follow the speed slider automatically
+//   * a frame that cannot change over time: set fx.still (the scene then skips the calls and the LED sends)
 //   * px holds the previous frame on entry (cleared to black on the first frame), so fading
 //     effects may read it
 #pragma once
@@ -34,6 +35,8 @@ struct Fx {
     uint32_t step = 0;          // free scratch, zeroed at start
     uint16_t aux0 = 0, aux1 = 0;
     bool busy = false;          // set true while mid-cycle: rotation waits (bounded) for false
+    bool still = false;         // set by the effect: its frame depends only on palette, intensity and LED count,
+                                // so the scene stops calling it until one of those changes
 
     // bump allocator over the shared arena: call in the same order every frame
     template <class T> T* alloc(size_t count = 1) { return static_cast<T*>(allocBytes(sizeof(T) * count, alignof(T))); }

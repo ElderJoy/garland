@@ -19,5 +19,6 @@ void setOrder(ColorOrder o);
 void setPowerLimit(uint16_t ma);    // 0 = no limit
 // compose and send one frame; returns false when the frame was identical and not sent
 bool show(const Scene& scene, uint8_t brightness);
+bool stale();   // a setting changed since the last frame went out (order, power limit, LED count): send again
 const OutputStats& stats();
 }  // namespace output
