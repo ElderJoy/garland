@@ -24,8 +24,8 @@ const Preset kBulbs PROGMEM = {.layers = kBulbsL, .ixMask = M(pC0Step), .ixA = 1
 // Ember Glow: the whole strip one colour, breathing slowly (6..9 s, the breath itself drifts over 7 min)
 // while the colour walks the palette in about 4 minutes. Effect: breath depth.
 const Layer kEmberL[] PROGMEM = {{
-    .c = {Wave{.shape = kSaw, .speed = K(4)}},
-    .b = {.shape = kSine, .speed = S(110, 170, 37)},
+    .c = {Wave{.shape = kSaw, .speed = K(16)}},
+    .b = {.shape = kSine, .speed = S(200, 320, 37)},
     .lo = K(110)}};
 const Preset kEmber PROGMEM = {.layers = kEmberL, .ixMask = M(pLo), .ixFlags = ixRev};
 
@@ -34,14 +34,14 @@ const Preset kEmber PROGMEM = {.layers = kEmberL, .ixMask = M(pLo), .ixFlags = i
 // Slow Tide: one palette spread over 2..5 strip lengths, drifting 3..7 LEDs/s, random direction.
 // Effect: length.
 const Layer kTideL[] PROGMEM = {{.flags = lRandDir,
-    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(512, 1280, 1), .speed = R(300, 700, 2)}}}};
+    .c = {Wave{.shape = kSaw, .flags = kStrip | kLedSpeed | kLen, .step = R(512, 1280, 1), .speed = R(1200, 2400, 2)}}}};
 const Preset kTide PROGMEM = {.layers = kTideL, .ixMask = M(pC0Step), .ixA = 64};
 
 // Deep Swell: the palette there and back over 3 strips drifts one way; a light swell 1.5 strips long rolls
 // the other way through it. Effect: length of both.
 const Layer kSwellL[] PROGMEM = {{
-    .c = {Wave{.shape = kTri, .flags = kStrip | kLedSpeed | kLen, .step = K(768), .speed = K(450)}},
-    .b = {.shape = kSine, .flags = kStrip | kLedSpeed | kLen, .step = K(384), .speed = K(-800)},
+    .c = {Wave{.shape = kTri, .flags = kStrip | kLedSpeed | kLen, .step = K(768), .speed = K(1300)}},
+    .b = {.shape = kSine, .flags = kStrip | kLedSpeed | kLen, .step = K(384), .speed = K(-2200)},
     .lo = K(70)}};
 const Preset kSwell PROGMEM = {.layers = kSwellL, .ixMask = M(pC0Step) | M(pBStep), .ixA = 64};
 
@@ -54,8 +54,8 @@ const Preset kSway PROGMEM = {.layers = kSwayL, .ixMask = M(pC0Step), .ixA = 32}
 // Day and Night: a 4-strip palette there and back, crossing in ~2 min, under a "sun" 2 strips long that
 // rises and sets along the strip over ~70 s. Made to run for hours.
 const Layer kDayNightL[] PROGMEM = {{
-    .c = {Wave{.shape = kTri, .flags = kStrip | kLen, .step = K(1024), .speed = K(8)}},
-    .b = {.shape = kSine, .flags = kStrip | kLen, .step = K(512), .speed = K(-15)},
+    .c = {Wave{.shape = kTri, .flags = kStrip | kLen, .step = K(1024), .speed = K(40)}},
+    .b = {.shape = kSine, .flags = kStrip | kLen, .step = K(512), .speed = K(-70)},
     .lo = K(12)}};
 const Preset kDayNight PROGMEM = {.layers = kDayNightL, .ixMask = M(pLo), .ixFlags = ixRev};
 
@@ -64,29 +64,29 @@ const Preset kDayNight PROGMEM = {.layers = kDayNightL, .ixMask = M(pLo), .ixFla
 // Tartan: blocks of the palette's clean colours (8 LEDs) crossed by darker stripes every 7 LEDs; both
 // creep in opposite directions, so the check slowly shifts. Effect: stripe darkness.
 const Layer kTartanL[] PROGMEM = {{.mode = kBands,
-    .c = {Wave{.shape = kSaw, .flags = kWhole, .step = K(2730), .speed = K(6)}},
-    .b = {.shape = kSquare, .step = K(9362), .speed = K(-10)},
+    .c = {Wave{.shape = kSaw, .flags = kWhole, .step = K(2730), .speed = K(150)}},
+    .b = {.shape = kSquare, .step = K(9362), .speed = K(-250)},
     .arg = K(26214), .lo = K(255), .hi = K(80), .edge = K(40)}};   // the square's lit 40 % is the dark stripe
 const Preset kTartan PROGMEM = {.layers = kTartanL, .ixMask = M(pHi), .ixFlags = ixRev};
 
 // Melt: clean colour blocks drifting slowly; their edges soften until the blocks melt into a smooth
 // gradient, then sharpen again (81 s). Effect: blocks per strip.
 const Layer kMeltL[] PROGMEM = {{.mode = kBands,
-    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(512), .speed = K(40)}},
-    .edge = S(0, 255, 190)}};
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(512), .speed = K(150)}},
+    .edge = S(0, 255, 380)}};
 const Preset kMelt PROGMEM = {.layers = kMeltL, .ixMask = M(pC0Step), .ixA = 32};
 
 // Stained Glass: hard-edged colour panes of uneven width (two slow waves summed) that drift, split and merge.
 // Effect: pane size.
 const Layer kStainedL[] PROGMEM = {{.mode = kBands,
-    .c = {Wave{.shape = kSine, .step = K(1092), .speed = K(40)}, Wave{.shape = kTri, .step = K(1771), .speed = K(-55)}},
+    .c = {Wave{.shape = kSine, .step = K(1092), .speed = K(130)}, Wave{.shape = kTri, .step = K(1771), .speed = K(-180)}},
     .edge = K(24)}};
 const Preset kStained PROGMEM = {.layers = kStainedL, .ixMask = M(pC0Step) | M(pC1Step), .ixA = 32, .ixFlags = ixInv};
 
 // Kaleidoscope: two waves through the palette, brightness following the colour, mirrored around the centre:
 // symmetric blobs open and close. Effect: blob size.
 const Layer kKaleidoL[] PROGMEM = {{.flags = lCoupled | lStretch,
-    .c = {Wave{.shape = kSine, .step = K(1638), .speed = K(70)}, Wave{.shape = kTri, .step = K(2427), .speed = K(-110)}},
+    .c = {Wave{.shape = kSine, .step = K(1638), .speed = K(160)}, Wave{.shape = kTri, .step = K(2427), .speed = K(-250)}},
     .thr = K(40)}};
 const Preset kKaleido PROGMEM = {.layers = kKaleidoL, .flags = fMirror,
     .ixMask = M(pC0Step) | M(pC1Step), .ixA = 32, .ixFlags = ixInv};
@@ -94,15 +94,15 @@ const Preset kKaleido PROGMEM = {.layers = kKaleidoL, .flags = fMirror,
 // Silk: alternate LEDs glow out of step by just over half a cycle, so a slow sheen travels along the strip
 // as odd and even LEDs trade places. Effect: sheen depth.
 const Layer kSilkL[] PROGMEM = {{
-    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(10)}},
-    .b = {.shape = kSine, .step = K(-32168), .speed = K(30)},
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(100)}},
+    .b = {.shape = kSine, .step = K(-32168), .speed = K(250)},
     .lo = K(60)}};
 const Preset kSilk PROGMEM = {.layers = kSilkL, .ixMask = M(pLo), .ixFlags = ixRev};
 
 // Spectrum Zoom: the hue wheel, mirrored; the number of rainbows breathes from one colour to many and on
 // through a reversed twist (60 s). Effect: how far it zooms.
 const Layer kZoomL[] PROGMEM = {{.mode = kHue,
-    .c = {Wave{.shape = kSaw, .step = S(-2400, 2400, 256), .speed = K(60)}},
+    .c = {Wave{.shape = kSaw, .step = S(-2400, 2400, 512), .speed = K(60)}},
     .sat = K(240)}};
 const Preset kZoom PROGMEM = {.layers = kZoomL, .flags = fMirror, .ixMask = M(pC0Step), .ixA = 32};
 
@@ -134,7 +134,7 @@ const Preset kMoire PROGMEM = {.layers = kMoireL, .ixMask = M(pC0Step) | M(pC1St
 // Heartline: double heartbeats travelling along the strip like a cardiogram, each with a fading tail.
 // Effect: tail length.
 const Layer kHeartlineL[] PROGMEM = {{
-    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(8)}},
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(256), .speed = K(30)}},
     .b = {.shape = kHeart, .step = K(-683), .speed = K(700)},
     .arg = K(4000)}};
 const Preset kHeartline PROGMEM = {.layers = kHeartlineL, .ixMask = M(pArg), .ixA = 16};
@@ -143,12 +143,12 @@ const Preset kHeartline PROGMEM = {.layers = kHeartlineL, .ixMask = M(pArg), .ix
 // parting. Effect: beam width.
 const Layer kSearchL[] PROGMEM = {
     {.flags = lStretch,
-     .c = {Wave{.shape = kSaw, .speed = K(3)}},
-     .b = {.shape = kCubic, .flags = kStrip, .step = K(256), .offset = S(-24000, 24000, 700)},
+     .c = {Wave{.shape = kSaw, .speed = K(12)}},
+     .b = {.shape = kCubic, .flags = kStrip, .step = K(256), .offset = S(-24000, 24000, 1100)},
      .thr = K(150)},
     {.flags = lStretch,
-     .c = {Wave{.shape = kSaw, .speed = K(3), .offset = K(-32768)}},
-     .b = {.shape = kCubic, .flags = kStrip, .step = K(256), .offset = S(-24000, 24000, 530)},
+     .c = {Wave{.shape = kSaw, .speed = K(12), .offset = K(-32768)}},
+     .b = {.shape = kCubic, .flags = kStrip, .step = K(256), .offset = S(-24000, 24000, 830)},
      .thr = K(150)},
 };
 const Preset kSearch PROGMEM = {.layers = kSearchL, .count = 2, .blend = kMax, .ixMask = M(pThr), .ixFlags = ixRev};
@@ -156,7 +156,7 @@ const Preset kSearch PROGMEM = {.layers = kSearchL, .count = 2, .blend = kMax, .
 // Lighthouse: a dim glow with one bright beam sweeping round and round, a white core at its crest.
 // Effect: beam width.
 const Layer kLighthouseL[] PROGMEM = {{.flags = lStretch,
-    .c = {Wave{.shape = kSaw, .speed = K(2)}},
+    .c = {Wave{.shape = kSaw, .speed = K(10)}},
     .b = {.shape = kSin2, .flags = kStrip, .step = K(256), .speed = K(250)},
     .lo = K(18), .thr = K(150)}};
 const Preset kLighthouse PROGMEM = {.layers = kLighthouseL, .ixMask = M(pThr), .ixFlags = ixRev,
@@ -213,34 +213,34 @@ const Preset kPrism PROGMEM = {.layers = kPrismL, .count = 3, .blend = kAdd, .ix
 // Lava Lamp: heat-coloured blobs rising and sinking; the shapes bulge and pinch as a slow warp drifts
 // through them, and only the hot cores glow. Effect: how much glows.
 const Layer kLavaL[] PROGMEM = {{.flags = lCoupled | lStretch,
-    .c = {Wave{.shape = kCubic, .step = K(1100), .offset = S(-16384, 16384, 400), .warpAmp = 500, .warpStep = 300, .warpSpeed = 5},
-          Wave{.shape = kSine, .step = K(1700), .offset = S(0, 32767, 330)}},
-    .thr = S(70, 120, 210)}};
+    .c = {Wave{.shape = kCubic, .step = K(1100), .offset = S(-16384, 16384, 1500), .warpAmp = 500, .warpStep = 300, .warpSpeed = 25},
+          Wave{.shape = kSine, .step = K(1700), .offset = S(0, 32767, 1200)}},
+    .thr = S(70, 120, 500)}};
 const Preset kLava PROGMEM = {.layers = kLavaL, .temporal = kSmooth, .tval = K(64), .ixMask = M(pThr), .ixFlags = ixRev};
 
 // Aurora Curtain: green-violet folds that ripple sideways (a drifting warp) under two slow light swells.
 // Effect: fold size.
 const Layer kCurtainL[] PROGMEM = {{
-    .c = {Wave{.shape = kSine, .step = K(1400), .speed = K(25), .warpAmp = 900, .warpStep = 180, .warpSpeed = 9}},
-    .b = {.shape = kSin2, .flags = kStrip, .step = K(512), .speed = K(-60)},
+    .c = {Wave{.shape = kSine, .step = K(1400), .speed = K(90), .warpAmp = 900, .warpStep = 180, .warpSpeed = 25}},
+    .b = {.shape = kSin2, .flags = kStrip, .step = K(512), .speed = K(-200)},
     .lo = K(30)}};
 const Preset kCurtain PROGMEM = {.layers = kCurtainL, .temporal = kSmooth, .tval = K(96), .ixMask = M(pC0Step), .ixA = 32, .ixFlags = ixInv};
 
 // Glimmer: a calm drifting palette with white glints running over its brighter parts.
 // Effect: how many glints.
 const Layer kGlimmerL[] PROGMEM = {{
-    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(384), .speed = K(60)}}}};
+    .c = {Wave{.shape = kSaw, .flags = kStrip, .step = K(384), .speed = K(200)}}}};
 const Preset kGlimmer PROGMEM = {.layers = kGlimmerL, .ixMask = M(pHiThr), .ixFlags = ixRev,
-    .hiTint = Rgb(1, 1, 1), .hiThr = K(100), .hiAmp = 60, .hiStep = 2600, .hiSpeed = 180};
+    .hiTint = Rgb(1, 1, 1), .hiThr = K(100), .hiAmp = 60, .hiStep = 2600, .hiSpeed = 450};
 
 // ---- long stories
 
 // Daydream: every number drifts on its own slow sine (6..11 min periods): wave sizes, light depth, even
 // the direction. The combined picture practically never repeats.
 const Layer kDaydreamL[] PROGMEM = {{
-    .c = {Wave{.shape = kTri, .step = S(600, 2600, 37), .speed = S(-200, 200, 23)},
-          Wave{.shape = kSine, .step = S(900, 1900, 53), .speed = K(55)}},
-    .b = {.shape = kSin2, .step = S(1500, 6000, 47), .speed = S(-400, 400, 29)},
+    .c = {Wave{.shape = kTri, .step = S(600, 2600, 74), .speed = S(-600, 600, 46)},
+          Wave{.shape = kSine, .step = S(900, 1900, 106), .speed = K(150)}},
+    .b = {.shape = kSin2, .step = S(1500, 6000, 94), .speed = S(-900, 900, 58)},
     .lo = S(0, 200, 61)}};
 const Preset kDaydream PROGMEM = {.layers = kDaydreamL, .temporal = kSmooth, .tval = K(128), .ixMask = M(pC0Step) | M(pC1Step), .ixA = 32, .ixFlags = ixInv};
 

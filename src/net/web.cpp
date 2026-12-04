@@ -5,7 +5,9 @@
 #include <WebSocketsServer.h>
 #include <ArduinoJson.h>
 
+#if !FX_MINI   // the stepping-stone image leaves the page out so it fits beside a big running image
 #include "net/ui_gz.h"
+#endif
 #include "net/wifi.h"
 #include "net/peers.h"
 #include "sys/app.h"
@@ -140,11 +142,16 @@ bool captive() {
 void handleRoot() {
     if (captive()) return;
     noteSetup();
+#if FX_MINI
+    server.send(200, F("text/plain"), F("Stepping-stone firmware: upload the full one at /update"));
+    return;
+#else
     if (server.header(F("If-None-Match")) == F(UI_ETAG)) { server.send(304); return; }
     server.sendHeader(F("Content-Encoding"), F("gzip"));
     server.sendHeader(F("ETag"), F(UI_ETAG));
     server.sendHeader(F("Cache-Control"), F("no-cache"));
     server.send_P(200, PSTR("text/html"), reinterpret_cast<PGM_P>(kUiGz), kUiGzLen);
+#endif
 }
 
 #if FX_REVIEW_NAMES
