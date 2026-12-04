@@ -56,6 +56,7 @@ enum : uint8_t {
     lCoupled = 4,      // brightness = colour index (dark troughs where the palette index is low)
     lBrightOnly = 8,   // brightness wave only on bright palettes (else full brightness)
     lBandsB = 16,      // bands: one clean colour per brightness-wave cycle (each comet or wave its own colour)
+    lStretch = 32,     // the threshold keeps full brightness: what is left above thr is stretched back to 0..255
 };
 // Limits (no preset hits them; check before writing one that would):
 //  * lRandDir reverses the colour and brightness waves but not a colour wave's warp, so a reversed warped layer is

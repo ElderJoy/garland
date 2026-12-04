@@ -206,7 +206,12 @@ void layerChunk(const Fx& fx, const Layer& L, Res& r, const Rgb* tab, Rgb* col, 
     if (!byB) r.bph += uint32_t(r.bstep) * k;
     const bool mapV = r.thr || r.lo || r.hi != 255;
     const bool full = r.bOff && !(L.flags & lCoupled) && !mapV;
-    if (mapV)
+    if (r.thr && (L.flags & lStretch)) {   // v - thr, stretched back to 0..255 (one multiply per LED)
+        const uint32_t g = 65280u / (255u - (r.thr > 254 ? 254 : r.thr));
+        for (uint8_t i = 0; i < k; ++i) { const uint32_t q = (uint32_t(qsub8(v[i], r.thr)) * g) >> 8; v[i] = uint8_t(q > 255 ? 255 : q); }
+        if (r.lo || r.hi != 255)
+            for (uint8_t i = 0; i < k; ++i) v[i] = mapBri(v[i], r.lo, r.hi);
+    } else if (mapV)
         for (uint8_t i = 0; i < k; ++i) v[i] = mapBri(qsub8(v[i], r.thr), r.lo, r.hi);
     switch (r.mode) {
         case kHue:   // the hue wheel takes brightness as its value (squared, as FastLED does)
